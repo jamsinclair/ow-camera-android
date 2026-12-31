@@ -5,7 +5,13 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+// Pebble Changes Start
+import java.util.HashMap;
+// Pebble Changes End
 import java.util.Locale;
+// Pebble Changes Start
+import java.util.Map;
+// Pebble Changes End
 import java.util.TimeZone;
 
 import android.Manifest;
@@ -680,6 +686,29 @@ public class StorageUtils {
         return result;
     }
 
+    // Pebble Changes Start
+    private static final String DAILY_FILE_NUMBER_PREFERENCES = "daily_file_number";
+    private final Map<Long, Integer> dailyFileNumbersByCaptureTime = new HashMap<>();
+
+    /** Returns a number that makes date-only filenames unique, starting from 1 each day.
+     *  We can't rely on Android to do this, as it fails to save after about 32 files with the same name.
+     *  Files from the same capture (e.g., JPEG and RAW) get the same number.
+     */
+    private synchronized int getDailyFileNumber(String day, Date captureDate) {
+        Integer existingNumber = dailyFileNumbersByCaptureTime.get(captureDate.getTime());
+        if( existingNumber != null )
+            return existingNumber;
+
+        // stored separately from the app's settings, so that resetting or restoring settings doesn't cause numbers to be reused
+        SharedPreferences numberPreferences = context.getSharedPreferences(DAILY_FILE_NUMBER_PREFERENCES, Context.MODE_PRIVATE);
+        boolean isSameDay = day.equals(numberPreferences.getString("day", null));
+        int number = isSameDay ? numberPreferences.getInt("last_number", 0) + 1 : 1;
+        numberPreferences.edit().putString("day", day).putInt("last_number", number).apply();
+        dailyFileNumbersByCaptureTime.put(captureDate.getTime(), number);
+        return number;
+    }
+    // Pebble Changes End
+
     String createMediaFilename(int type, String suffix, int count, String extension, Date current_date) {
         String index = "";
         if( count > 0 ) {
@@ -692,6 +721,14 @@ public class StorageUtils {
         if(includeMilliseconds) {
             dateFormatPattern += ".SSS";
         }
+        // Pebble Changes Start
+        // settings backups always use the full date and time
+        String filenameDateFormat = type == MEDIA_TYPE_PREFS ? "date_time" : sharedPreferences.getString(PreferenceKeys.FilenameDateFormatPreferenceKey, "date_time");
+        boolean isDateOnly = filenameDateFormat.equals("date_only");
+        if( isDateOnly ) {
+            dateFormatPattern = "yyyy-MM-dd";
+        }
+        // Pebble Changes End
         String timeStamp;
         if( useZuluTime ) {
             SimpleDateFormat fmt = new SimpleDateFormat(dateFormatPattern+"'Z'", Locale.US);
@@ -701,6 +738,19 @@ public class StorageUtils {
         else {
             timeStamp = new SimpleDateFormat(dateFormatPattern, Locale.US).format(current_date);
         }
+        // Pebble Changes Start
+        if( isDateOnly ) {
+            // at least 3 digits, as getLatestMediaCore() treats a 1 or 2 digit ending as an image within a burst
+            timeStamp += String.format(Locale.US, "_%03d", getDailyFileNumber(timeStamp, current_date));
+        }
+        else if( filenameDateFormat.equals("unix_time") ) {
+            long milliseconds = current_date.getTime();
+            timeStamp = String.valueOf(milliseconds / 1000);
+            if( includeMilliseconds ) {
+                timeStamp += String.format(Locale.US, ".%03d", milliseconds % 1000);
+            }
+        }
+        // Pebble Changes End
         String mediaFilename;
         switch (type) {
             case MEDIA_TYPE_GYRO_INFO: // gyro info files have same name as the photo (but different extension)

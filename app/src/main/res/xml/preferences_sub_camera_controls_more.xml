@@ -128,6 +128,17 @@
         android:defaultValue="VID_"
         />
 
+    <!-- Pebble Changes Start -->
+    <ListPreference
+        android:key="preference_filename_date_format"
+        android:title="@string/preference_filename_date_format"
+        android:summary="%s"
+        android:entries="@array/preference_filename_date_format_entries"
+        android:entryValues="@array/preference_filename_date_format_values"
+        android:defaultValue="date_time"
+        />
+    <!-- Pebble Changes End -->
+
     <ListPreference
         android:key="preference_save_zulu_time"
         android:title="@string/preference_save_zulu_time"

@@ -1101,4 +1101,8 @@
     <string name="pebble_app_open_failed">Failed to open app on Pebble Watch</string>
     <string name="pebble_connected">Pebble Watch Connected</string>
     <string name="pebble_disconnected">Pebble Watch Disconnected</string>
+    <string name="preference_filename_date_format">Date format for filename</string>
+    <string name="preference_filename_date_format_date_time">Date and time (20261231_153000)</string>
+    <string name="preference_filename_date_format_date_only">Date and daily number (2026-12-31_001)</string>
+    <string name="preference_filename_date_format_unix_time">Unix time in seconds (1798731000)</string>
 </resources>

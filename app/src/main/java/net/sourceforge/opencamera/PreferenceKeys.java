@@ -239,6 +239,10 @@ public class PreferenceKeys {
 
     public static final String SaveIncludeMillisecondsPreferenceKey = "preference_save_include_milliseconds";
 
+    // Pebble Changes Start
+    public static final String FilenameDateFormatPreferenceKey = "preference_filename_date_format";
+    // Pebble Changes End
+
     public static final String ShowZoomSliderControlsPreferenceKey = "preference_show_zoom_slider_controls";
 
     public static final String ShowTakePhotoPreferenceKey = "preference_show_take_photo";

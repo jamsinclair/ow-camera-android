@@ -263,6 +263,18 @@
         <item>audio_mono</item>
         <item>audio_stereo</item>
     </string-array>
+    <!-- Pebble Changes Start -->
+    <string-array name="preference_filename_date_format_entries">
+        <item>@string/preference_filename_date_format_date_time</item>
+        <item>@string/preference_filename_date_format_date_only</item>
+        <item>@string/preference_filename_date_format_unix_time</item>
+    </string-array>
+    <string-array name="preference_filename_date_format_values" translatable="false">
+        <item>date_time</item>
+        <item>date_only</item>
+        <item>unix_time</item>
+    </string-array>
+    <!-- Pebble Changes End -->
     <string-array name="preference_save_zulu_time_entries">
         <item>Local Time</item>
         <item>UTC (Zulu)</item>
