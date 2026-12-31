@@ -3,12 +3,16 @@ package net.sourceforge.opencamera
 import android.content.Context
 import android.util.Log
 
-/** Holds a [PebbleMessageClock] per watch and remembers the learned offsets between app runs. */
+/**
+ * Holds a [PebbleMessageClock] per watch and remembers the learned offsets between app runs.
+ * Only [currentWatchTimestamp] may be called from outside the Pebble message thread.
+ */
 object PebbleWatchClocks {
     private const val TAG = "PebbleWatchClocks"
     private const val PREFS_NAME = "pebble_watch_clock_offsets"
 
     private val clocks = mutableMapOf<String, PebbleMessageClock>()
+    @Volatile
     private var activeClock: PebbleMessageClock? = null
 
     fun acceptMessage(context: Context, watchId: String, watchTimestamp: Long, isCapture: Boolean): Boolean {

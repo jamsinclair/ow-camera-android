@@ -9,6 +9,9 @@ import io.rebble.pebblekit2.common.model.WatchIdentifier
 import io.rebble.pebblekit2.common.model.ReceiveResult
 import android.content.Intent
 import android.util.Log
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 class PebbleListenerService : BasePebbleListenerService() {
     companion object {
@@ -33,7 +36,13 @@ class PebbleListenerService : BasePebbleListenerService() {
         const val EXTRA_CHUNK_NUMBER = "chunk_number"
         const val EXTRA_CHUNK_FORMAT = "chunk_format"
         const val ACTION_PEBBLE_APP_CLOSED = "net.sourceforge.opencamera.PEBBLE_APP_CLOSED"
+
+        private val messageDispatcher = Dispatchers.Default.limitedParallelism(1)
     }
+
+    // Preview conversion can block the main thread, which would make live messages look late.
+    // One at a time, as message order matters and PebbleWatchClocks is not thread safe.
+    override val coroutineScope = CoroutineScope(SupervisorJob() + messageDispatcher)
 
     private fun extractMessageBytes(data: PebbleDictionary): ByteArray? {
         // Check each known message key and extract bytes if present and valid

@@ -21,6 +21,7 @@ class PebbleMessageClock(initialOffset: Long = 0L) {
     }
 
     /** Phone time minus watch time. Negative when the watch is ahead. */
+    @Volatile
     var offset = initialOffset
         private set
 
