@@ -74,7 +74,6 @@
 
     <string name="preference_category_camera_effects">Ефекти</string>
     <string name="preference_auto_stabilise">Авто-стабілізація</string>
-    <string name="preference_auto_stabilise_summary">Зображення буде стабілізуватися. Не рекомендується на слабких пристроях</string>
     <string name="preference_color_effect">Кольоровий ефект</string>
     <string name="preference_color_effect_summary">Застосування обраного ефекту на фотографію</string>
     <string name="preference_scene_mode">Сцена</string>
@@ -223,8 +222,6 @@
     <string name="preference_category_online">Різне</string>
     <string name="preference_online_help">Онлайн допомога</string>
     <string name="preference_online_help_summary">Відкрити сайт Open Camera в веб браузері</string>
-    <string name="preference_use_camera2">Використовувати Camera2 API</string>
-    <string name="preference_use_camera2_summary">Дозволяє використання Camera2 API - додаткові, але експериментальні можливості (потрібно перезавантажити)</string>
     <string name="preference_about">Про додаток</string>
     <string name="preference_about_summary">Інформація</string>
     <string name="preference_reset">Скидання налаштувань</string>
@@ -272,7 +269,6 @@
 
     <string name="audio_control_start">Увімкнути керування звуком</string>
     <string name="audio_control_stop">Вимкнути керування звуком</string>
-    <string name="speech_recognizer_started">Скажіть \"сир\"</string>
     <string name="audio_listener_started">Створіть сильний шум</string>
 
 
@@ -298,8 +294,7 @@
 
 
 
-    <string name="preference_category_photo_debugging">Налаштування відлагодження</string>
-    <string name="preference_category_video_debugging">Налаштування відлагодження</string>
+    <string name="preference_category_debugging">Налаштування відлагодження</string>
 
 
 
@@ -507,6 +502,5 @@
 
     <string name="preference_audio_control_none">Немає</string>
     <string name="preference_audio_control_noise">Низький шум</string>
-    <string name="preference_audio_control_voice">Голосова команда: \"сир\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
 </resources>

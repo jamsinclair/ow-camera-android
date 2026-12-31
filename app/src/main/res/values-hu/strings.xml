@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Kamera hatások</string>
     <string name="preference_auto_stabilise">Auto-stabilizálás</string>
-    <string name="preference_auto_stabilise_summary">A képek elforgatásra kerülnek, így automatikusan jó irányba fognak állni (csak fotók) (a fotózás kicsit lassabb, és kevés memóriájú eszközön sikertelen is lehet)</string>
     <string name="preference_color_effect">Színhatás alkalmazása</string>
     <string name="preference_color_effect_summary">Alkalmazza a kiválasztott színhatást a fotón</string>
     <string name="preference_scene_mode">Alkalmaz egy motívumprogramot</string>
@@ -222,8 +221,6 @@
     <string name="preference_category_online">Egyéb</string>
     <string name="preference_online_help">Online súgó</string>
     <string name="preference_online_help_summary">Open Camera weboldal megnyitása böngészőben</string>
-    <string name="preference_use_camera2">Camera2 API használata</string>
-    <string name="preference_use_camera2_summary">Lehetővé teszi az Camera2 API használatát - extra funkciókat kínál, de nem minden eszközön működik megfelelően (újraindulást eredményez)</string>
     <string name="preference_about">Névjegy</string>
     <string name="preference_about_summary">App és hibakeresési információk</string>
     <string name="preference_reset">Beállítások visszaállítása</string>
@@ -271,7 +268,6 @@
 
     <string name="audio_control_start">Hangfigyelés indítása</string>
     <string name="audio_control_stop">Hangfigyelés leállítása</string>
-    <string name="speech_recognizer_started">Mondd, hogy „csíííz”</string>
     <string name="audio_listener_started">Csinálj hangos zajt</string>
 
     <string name="auto_stabilise_info">Az auto-stabilizálás automatikusan elforgatja a fotókat, hogy szintben legyenek.\n\nNe felejtsd el, hogy a képek így kicsit kisebb felbontásúak lesznek (a forgatás és vágás miatt).</string>
@@ -294,8 +290,7 @@
     <string name="permission_rationale_title">Engedély szükséges</string>
     <string name="permission_rationale_camera">A kamera eléréséhez „kamera engedély” szükséges</string>
 
-    <string name="preference_category_photo_debugging">Hibakeresési lehetőségek</string>
-    <string name="preference_category_video_debugging">Hibakeresési lehetőségek</string>
+    <string name="preference_category_debugging">Hibakeresési lehetőségek</string>
     <string name="preference_camera2_fake_flash">Alternatív vakukezelés használata</string>
     <string name="preference_camera2_fake_flash_summary">Engedélyezd, ha a készülék vakuja hibásan működik Camera2 API-val</string>
 
@@ -503,6 +498,5 @@
 
     <string name="preference_audio_control_none">Nincs</string>
     <string name="preference_audio_control_noise">Hangos zaj</string>
-    <string name="preference_audio_control_voice">Hangutasítás: \"csíííz\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
 </resources>

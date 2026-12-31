@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Efeitos da câmara</string>
     <string name="preference_auto_stabilise">Auto-estabilizar</string>
-    <string name="preference_auto_stabilise_summary">As imagens serão rodadas para serem niveladas automaticamente (apenas fotografias) (mais lento a tirar fotografias, e pode falhar em dispositivos com muito pouca memória)</string>
     <string name="preference_color_effect">Aplicar um efeito de cor</string>
     <string name="preference_color_effect_summary">Aplica o efeito de cor selecionado à fotografia</string>
     <string name="preference_scene_mode">Aplicar um modo de cena</string>
@@ -222,8 +221,6 @@
     <string name="preference_category_online">Diversos</string>
     <string name="preference_online_help">Ajuda online</string>
     <string name="preference_online_help_summary">Abrir o website do Open Camera no seu navegador</string>
-    <string name="preference_use_camera2">Usar API Camera2</string>
-    <string name="preference_use_camera2_summary">Ativa a API Camera2 - oferece funcionalidades extra, mas é atualmente experimental (causará reinício)</string>
     <string name="preference_about">Sobre</string>
     <string name="preference_about_summary">Informações da aplicação e de depuração</string>
     <string name="preference_reset">Repor definições</string>
@@ -270,11 +267,10 @@
     
     <string name="audio_control_start">Iniciar escuta de áudio</string>
     <string name="audio_control_stop">Parar escuta de áudio</string>
-    <string name="speech_recognizer_started">Diga \"cheese\"</string>
     <string name="audio_listener_started">Faça um ruído alto</string>
 
     <string name="auto_stabilise_info">Auto-estabilizar irá rodar automaticamente as fotografias para que aparentem estar niveladas.\n\nNote que isto significa que as imagens sairão com uma resolução ligeramente menor (devido à rotação e ao recorte que é necessário).</string>
-    <string name="raw_info">Ficheiros DNG contêm a informação total descomprimida e não processada da sua câmara.\n\nA maioria das aplicações de galeria não reconhecem DNG, em vez disso as mesmas devem ser usadas com aplicações especializadas.\n\nNote que várias opções de processamento como "Carimbar fotografias" e "Auto-estabilizar" serão aplicadas apenas às imagens JPEG, e não às imagens DNG.\n\nFicheiros DNG utilizam muito espaço; um explorador de ficheiros poderá ser útil para transferir ou eliminar os mesmos.</string>
+    <string name="raw_info">Ficheiros DNG contêm a informação total descomprimida e não processada da sua câmara.\n\nA maioria das aplicações de galeria não reconhecem DNG, em vez disso as mesmas devem ser usadas com aplicações especializadas.\n\nNote que várias opções de processamento como \"Carimbar fotografias\" e \"Auto-estabilizar\" serão aplicadas apenas às imagens JPEG, e não às imagens DNG.\n\nFicheiros DNG utilizam muito espaço; um explorador de ficheiros poderá ser útil para transferir ou eliminar os mesmos.</string>
 
     <string name="dont_show_again">Não mostrar novamente</string>
 
@@ -422,6 +418,5 @@
 
     <string name="preference_audio_control_none">Nenhum</string>
     <string name="preference_audio_control_noise">Ruído alto</string>
-    <string name="preference_audio_control_voice">Comando de voz: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
 </resources>

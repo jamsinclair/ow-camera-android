@@ -2,8 +2,9 @@ package net.sourceforge.opencamera.test;
 
 import android.media.CamcorderProfile;
 
-import net.sourceforge.opencamera.MainActivity;
 import net.sourceforge.opencamera.MyApplicationInterface;
+import net.sourceforge.opencamera.Preshots;
+import net.sourceforge.opencamera.SaveLocationHandler;
 import net.sourceforge.opencamera.cameracontroller.CameraController;
 import net.sourceforge.opencamera.cameracontroller.CameraController2;
 import net.sourceforge.opencamera.HDRProcessor;
@@ -13,6 +14,7 @@ import net.sourceforge.opencamera.preview.Preview;
 import net.sourceforge.opencamera.preview.VideoQualityHandler;
 import net.sourceforge.opencamera.TextFormatter;
 import net.sourceforge.opencamera.ui.DrawPreview;
+import net.sourceforge.opencamera.ui.HorizontalWheelView;
 import net.sourceforge.opencamera.ui.MainUI;
 import net.sourceforge.opencamera.ui.PopupView;
 
@@ -891,31 +893,31 @@ public class UnitTest {
      */
     @Test
     public void testprocessUserSaveLocation() {
-        assertEquals("OpenCamera", MainActivity.processUserSaveLocation("OpenCamera"));
+        assertEquals("OpenCamera", SaveLocationHandler.processUserSaveLocation("OpenCamera"));
 
-        assertEquals("OpenCamera", MainActivity.processUserSaveLocation("OpenCamera/"));
+        assertEquals("OpenCamera", SaveLocationHandler.processUserSaveLocation("OpenCamera/"));
 
-        assertEquals("", MainActivity.processUserSaveLocation(""));
+        assertEquals("", SaveLocationHandler.processUserSaveLocation(""));
 
-        assertEquals("", MainActivity.processUserSaveLocation("/"));
+        assertEquals("", SaveLocationHandler.processUserSaveLocation("/"));
 
-        assertEquals("blah_a/blah_b", MainActivity.processUserSaveLocation("blah_a/blah_b"));
+        assertEquals("blah_a/blah_b", SaveLocationHandler.processUserSaveLocation("blah_a/blah_b"));
 
-        assertEquals("blah_a/blah_b", MainActivity.processUserSaveLocation("blah_a/blah_b/"));
+        assertEquals("blah_a/blah_b", SaveLocationHandler.processUserSaveLocation("blah_a/blah_b/"));
 
-        assertEquals("blah_a/blah_b", MainActivity.processUserSaveLocation("blah_a//blah_b"));
+        assertEquals("blah_a/blah_b", SaveLocationHandler.processUserSaveLocation("blah_a//blah_b"));
 
-        assertEquals("blah_a/blah_b", MainActivity.processUserSaveLocation("blah_a///blah_b"));
+        assertEquals("blah_a/blah_b", SaveLocationHandler.processUserSaveLocation("blah_a///blah_b"));
 
-        assertEquals("blah_a/blah_b/blah_c", MainActivity.processUserSaveLocation("blah_a///blah_b/blah_c//"));
+        assertEquals("blah_a/blah_b/blah_c", SaveLocationHandler.processUserSaveLocation("blah_a///blah_b/blah_c//"));
 
-        assertEquals("OpenCamera", MainActivity.processUserSaveLocation("/OpenCamera"));
+        assertEquals("OpenCamera", SaveLocationHandler.processUserSaveLocation("/OpenCamera"));
 
-        assertEquals("OpenCamera", MainActivity.processUserSaveLocation("//OpenCamera"));
+        assertEquals("OpenCamera", SaveLocationHandler.processUserSaveLocation("//OpenCamera"));
 
-        assertEquals("OpenCamera", MainActivity.processUserSaveLocation("///OpenCamera"));
+        assertEquals("OpenCamera", SaveLocationHandler.processUserSaveLocation("///OpenCamera"));
 
-        assertEquals("blah_a/blah_b/blah_c", MainActivity.processUserSaveLocation("/blah_a///blah_b/blah_c//"));
+        assertEquals("blah_a/blah_b/blah_c", SaveLocationHandler.processUserSaveLocation("/blah_a///blah_b/blah_c//"));
 
     }
 
@@ -929,46 +931,46 @@ public class UnitTest {
         // - needed as Environment is not mocked.
         final String dcim_path = "/storage/emulated/0/DCIM";
 
-        MainActivity.CheckSaveLocationResult res;
+        SaveLocationHandler.CheckSaveLocationResult res;
 
-        res = MainActivity.checkSaveLocation("");
-        assertEquals(new MainActivity.CheckSaveLocationResult(true, null), res);
+        res = SaveLocationHandler.checkSaveLocation("");
+        assertEquals(new SaveLocationHandler.CheckSaveLocationResult(true, null), res);
 
-        res = MainActivity.checkSaveLocation("OpenCamera");
-        assertEquals(new MainActivity.CheckSaveLocationResult(true, null), res);
+        res = SaveLocationHandler.checkSaveLocation("OpenCamera");
+        assertEquals(new SaveLocationHandler.CheckSaveLocationResult(true, null), res);
 
-        res = MainActivity.checkSaveLocation("blah_a/blah_b");
-        assertEquals(new MainActivity.CheckSaveLocationResult(true, null), res);
+        res = SaveLocationHandler.checkSaveLocation("blah_a/blah_b");
+        assertEquals(new SaveLocationHandler.CheckSaveLocationResult(true, null), res);
 
-        res = MainActivity.checkSaveLocation("OpenCamera/");
-        assertEquals(new MainActivity.CheckSaveLocationResult(true, null), res);
+        res = SaveLocationHandler.checkSaveLocation("OpenCamera/");
+        assertEquals(new SaveLocationHandler.CheckSaveLocationResult(true, null), res);
 
-        res = MainActivity.checkSaveLocation("blah_a/blah_b/");
-        assertEquals(new MainActivity.CheckSaveLocationResult(true, null), res);
+        res = SaveLocationHandler.checkSaveLocation("blah_a/blah_b/");
+        assertEquals(new SaveLocationHandler.CheckSaveLocationResult(true, null), res);
 
-        res = MainActivity.checkSaveLocation("/storage/emulated/0/DCIM/OpenCamera/subfolder/", dcim_path);
-        assertEquals(new MainActivity.CheckSaveLocationResult(false, "OpenCamera/subfolder/"), res);
+        res = SaveLocationHandler.checkSaveLocation("/storage/emulated/0/DCIM/OpenCamera/subfolder/", dcim_path);
+        assertEquals(new SaveLocationHandler.CheckSaveLocationResult(false, "OpenCamera/subfolder/"), res);
 
-        res = MainActivity.checkSaveLocation("/storage/emulated/0/DCIM/OpenCamera/subfolder", dcim_path);
-        assertEquals(new MainActivity.CheckSaveLocationResult(false, "OpenCamera/subfolder"), res);
+        res = SaveLocationHandler.checkSaveLocation("/storage/emulated/0/DCIM/OpenCamera/subfolder", dcim_path);
+        assertEquals(new SaveLocationHandler.CheckSaveLocationResult(false, "OpenCamera/subfolder"), res);
 
-        res = MainActivity.checkSaveLocation("/storage/emulated/0/DCIM/OpenCamera/", dcim_path);
-        assertEquals(new MainActivity.CheckSaveLocationResult(false, "OpenCamera/"), res);
+        res = SaveLocationHandler.checkSaveLocation("/storage/emulated/0/DCIM/OpenCamera/", dcim_path);
+        assertEquals(new SaveLocationHandler.CheckSaveLocationResult(false, "OpenCamera/"), res);
 
-        res = MainActivity.checkSaveLocation("/storage/emulated/0/DCIM/OpenCamera", dcim_path);
-        assertEquals(new MainActivity.CheckSaveLocationResult(false, "OpenCamera"), res);
+        res = SaveLocationHandler.checkSaveLocation("/storage/emulated/0/DCIM/OpenCamera", dcim_path);
+        assertEquals(new SaveLocationHandler.CheckSaveLocationResult(false, "OpenCamera"), res);
 
-        res = MainActivity.checkSaveLocation("/storage/emulated/0/DCIM/", dcim_path);
-        assertEquals(new MainActivity.CheckSaveLocationResult(false, ""), res);
+        res = SaveLocationHandler.checkSaveLocation("/storage/emulated/0/DCIM/", dcim_path);
+        assertEquals(new SaveLocationHandler.CheckSaveLocationResult(false, ""), res);
 
-        res = MainActivity.checkSaveLocation("/storage/emulated/0/DCIM", dcim_path);
-        assertEquals(new MainActivity.CheckSaveLocationResult(false, ""), res);
+        res = SaveLocationHandler.checkSaveLocation("/storage/emulated/0/DCIM", dcim_path);
+        assertEquals(new SaveLocationHandler.CheckSaveLocationResult(false, ""), res);
 
-        res = MainActivity.checkSaveLocation("/storage/emulated/0/Pictures", dcim_path);
-        assertEquals(new MainActivity.CheckSaveLocationResult(false, null), res);
+        res = SaveLocationHandler.checkSaveLocation("/storage/emulated/0/Pictures", dcim_path);
+        assertEquals(new SaveLocationHandler.CheckSaveLocationResult(false, null), res);
 
-        res = MainActivity.checkSaveLocation("/storage/emulated/0", dcim_path);
-        assertEquals(new MainActivity.CheckSaveLocationResult(false, null), res);
+        res = SaveLocationHandler.checkSaveLocation("/storage/emulated/0", dcim_path);
+        assertEquals(new SaveLocationHandler.CheckSaveLocationResult(false, null), res);
     }
 
     @Test
@@ -1176,7 +1178,7 @@ public class UnitTest {
 
     private void checkAdjustResolutionForVideoCapabilities(int video_width, int video_height, ImageSaver.IntRange supported_widths, ImageSaver.IntRange supported_heights, int width_alignment, int height_alignment, int expected_width, int expected_height) {
         Log.d(TAG, "test size: " + video_width + " x " + video_height);
-        CameraController.Size size = ImageSaver.adjustResolutionForVideoCapabilities(video_width, video_height, supported_widths, supported_heights, width_alignment, height_alignment);
+        CameraController.Size size = Preshots.adjustResolutionForVideoCapabilities(video_width, video_height, supported_widths, supported_heights, width_alignment, height_alignment);
         Log.d(TAG, "    adjusted size: " + size.width + " x " + size.height);
         assertEquals(expected_width, size.width);
         assertEquals(expected_height, size.height);
@@ -1260,5 +1262,43 @@ public class UnitTest {
 
         assertFalse(CameraController2.sizeSubset(new int[]{1920, 1280}, new int[]{1080, 720}, new int[]{1920}, new int[]{1080}));
         assertFalse(CameraController2.sizeSubset(new int[]{1920, 1280}, new int[]{1080, 720}, new int[]{2380}, new int[]{720}));
+    }
+
+    public void roundTripHorizontalWheelView(int value, int min_scroll, int min_value, int tickSpacing, int snapSpacing, List<Integer> snap_values) {
+        int x = HorizontalWheelView.getXFromValue(value, min_scroll, min_value, tickSpacing, snapSpacing, snap_values);
+        assertEquals(value, HorizontalWheelView.getValueFromX(x, min_value, tickSpacing, snapSpacing, snap_values));
+    }
+
+    /** Testing for HorizontalWheelView, specifically the snapping behaviour.
+     */
+    @Test
+    public void testHorizontalWheelView() {
+        final int min_scroll = 0;
+        final int min_value = 0;
+        final int tickSpacing = 40;
+        final int snapSpacing = 24;
+        List<Integer> snap_values = new ArrayList<>();
+        {
+            snap_values.add(5);
+            snap_values.add(10);
+            snap_values.add(15);
+            snap_values.add(20);
+            snap_values.add(25);
+        }
+
+        assertEquals(0, HorizontalWheelView.getXFromValue(0, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(4*tickSpacing, HorizontalWheelView.getXFromValue(4, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(5*tickSpacing+snapSpacing/2, HorizontalWheelView.getXFromValue(5, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(6*tickSpacing+snapSpacing, HorizontalWheelView.getXFromValue(6, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(10*tickSpacing+snapSpacing+snapSpacing/2, HorizontalWheelView.getXFromValue(10, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(14*tickSpacing+2*snapSpacing, HorizontalWheelView.getXFromValue(14, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(15*tickSpacing+2*snapSpacing+snapSpacing/2, HorizontalWheelView.getXFromValue(15, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(16*tickSpacing+3*snapSpacing, HorizontalWheelView.getXFromValue(16, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(25*tickSpacing+4*snapSpacing+snapSpacing/2, HorizontalWheelView.getXFromValue(25, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(26*tickSpacing+5*snapSpacing, HorizontalWheelView.getXFromValue(26, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+
+        for(int i=0;i<30;i++) {
+            roundTripHorizontalWheelView(i, min_scroll, min_value, tickSpacing, snapSpacing, snap_values);
+        }
     }
 }

@@ -73,7 +73,6 @@
     
     <string name="preference_category_camera_effects">Effets photo</string>
     <string name="preference_auto_stabilise">Auto-stabilisateur</string>
-    <string name="preference_auto_stabilise_summary">Les photos seront pivotées de sorte qu\'elles soient automatiquement de niveau (photos seulement) (plus lent pour prendre des photos, et peut échouer sur les appareils avec trop peu de mémoire)</string>
     <string name="preference_color_effect">Appliquer un effet couleur</string>
     <string name="preference_color_effect_summary">Applique un effet couleur sur la photo</string>
     <string name="preference_scene_mode">Appliquer le mode scène</string>
@@ -218,8 +217,6 @@
     <string name="preference_category_online">Divers</string>
     <string name="preference_online_help">Aide en ligne</string>
     <string name="preference_online_help_summary">Ouvre le site web de Open Camera dans votre navigateur</string>
-    <string name="preference_use_camera2">Utiliser l\'API Camera2</string>
-    <string name="preference_use_camera2_summary">Active l\'API Camera2 - permet d\'utiliser des fonctionnalités supplémentaires, mais reste encore expérimental (peut provoquer un redémarrage)</string>
     <string name="preference_about">À propos</string>
     <string name="preference_about_summary">Informations de l\'application et de debug</string>
     <string name="preference_reset">Réinitialiser les paramètres</string>
@@ -267,7 +264,6 @@
 
     <string name="audio_control_start">Démarrer l\'écoute de l\'audio</string>
     <string name="audio_control_stop">Arrêter l\'écoute de l\'audio</string>
-    <string name="speech_recognizer_started">Dire «\u00A0cheese\u00A0»</string>
     <string name="audio_listener_started">Faire un bruit fort</string>
     <string name="auto_stabilise_info">L\'auto-stabilisateur va automatiquement faire pivoter les photos pour qu\'elles
         apparaîssent de niveau.\n\nNotez que cela implique que les images apparaîtront avec une résolution légèrement
@@ -448,6 +444,5 @@
 
     <string name="preference_audio_control_none">Aucun</string>
     <string name="preference_audio_control_noise">Bruit fort</string>
-    <string name="preference_audio_control_voice">Commande vocale : « cheese »</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
 </resources>

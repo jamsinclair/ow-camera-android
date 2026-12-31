@@ -17,6 +17,8 @@ import java.util.TimeZone;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
 import android.content.ContentUris;
 //import android.content.ContentValues;
 import android.content.Context;
@@ -961,8 +963,9 @@ public class StorageUtils {
         final long date;
         //final int orientation; // for mediastore==true, video==false only
         final String filename; // this should correspond to DISPLAY_NAME (so available with scoped storage) - so this includes file extension, but not full path
+        final String bucket_id; // for mediastore==true only
 
-        Media(boolean mediastore, long id, boolean video, Uri uri, long date/*, int orientation*/, String filename) {
+        Media(boolean mediastore, long id, boolean video, Uri uri, long date/*, int orientation*/, String filename, String bucket_id) {
             this.mediastore = mediastore;
             this.id = id;
             this.video = video;
@@ -970,6 +973,7 @@ public class StorageUtils {
             this.date = date;
             //this.orientation = orientation;
             this.filename = filename;
+            this.bucket_id = bucket_id;
         }
 
         /** Returns a mediastore uri. If this Media object was not created by a mediastore uri, then
@@ -1306,7 +1310,7 @@ public class StorageUtils {
                 if( MyDebug.LOG )
                     Log.d(TAG, "video: " + video);
 
-                media = new Media(true, id, video, uri, date/*, orientation*/, filename);
+                media = new Media(true, id, video, uri, date/*, orientation*/, filename, bucket_id);
 
                 if( MyDebug.LOG ) {
                     // debug
@@ -1494,7 +1498,7 @@ public class StorageUtils {
                         }
                     }
 
-                    media = new Media(false,0, latest_is_video, latest_uri, latest_date/*, 0*/, latest_filename);
+                    media = new Media(false,0, latest_is_video, latest_uri, latest_date/*, 0*/, latest_filename, null);
                 }
 
                 /*if( MyDebug.LOG ) {
@@ -1533,7 +1537,7 @@ public class StorageUtils {
     private Media getLatestMedia(UriType uri_type) {
         if( MyDebug.LOG )
             Log.d(TAG, "getLatestMedia: " + uri_type);
-        if( !MainActivity.useScopedStorage() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED ) {
+        if( !MainActivity.useScopedStorage() /*&& Build.VERSION.SDK_INT >= Build.VERSION_CODES.M*/ && ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED ) {
             // needed for Android 6, in case users deny storage permission, otherwise we get java.lang.SecurityException from ContentResolver.query()
             // see https://developer.android.com/training/permissions/requesting.html
             // we now request storage permission before opening the camera, but keep this here just in case
@@ -1604,7 +1608,20 @@ public class StorageUtils {
                 Log.d(TAG, "latest image date: " + image_media.date + " : " + new Date(image_media.date));
                 Log.d(TAG, "latest video date: " + video_media.date + " : " + new Date(video_media.date));
             }
-            if( image_media.date >= video_media.date ) {
+            // getLatestMedia() will fall back to looking in other folders if none present in the save location -
+            // but we still want to prefer an image/video in the save location, even if there was a new video/image
+            // elsewhere
+            if( image_media.bucket_id != null && video_media.bucket_id == null ) {
+                if( MyDebug.LOG )
+                    Log.d(TAG, "only the image is in the save location");
+                media = image_media;
+            }
+            else if( image_media.bucket_id == null && video_media.bucket_id != null ) {
+                if( MyDebug.LOG )
+                    Log.d(TAG, "only the video is in the save location");
+                media = video_media;
+            }
+            else if( image_media.date >= video_media.date ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "latest image is newer");
                 media = image_media;
@@ -1647,7 +1664,7 @@ public class StorageUtils {
 
     // only valid if isUsingSAF()
     private long freeMemorySAF() {
-        Uri treeUri = applicationInterface.getStorageUtils().getTreeUriSAF();
+        Uri treeUri = getTreeUriSAF();
         ParcelFileDescriptor pfd = null;
         if( MyDebug.LOG )
             Log.d(TAG, "treeUri: " + treeUri);
@@ -1699,7 +1716,7 @@ public class StorageUtils {
     public long freeMemory() { // return free memory in MB
         if( MyDebug.LOG )
             Log.d(TAG, "freeMemory");
-        if( applicationInterface.getStorageUtils().isUsingSAF() ) {
+        if( isUsingSAF() ) {
             // if we fail for SAF, don't fall back to the methods below, as this may be incorrect (especially for external SD card)
             return freeMemorySAF();
         }
@@ -1735,5 +1752,142 @@ public class StorageUtils {
             }
         }
         return -1;
+    }
+
+    void openGallery() {
+        if( MyDebug.LOG )
+            Log.d(TAG, "openGallery");
+        //Intent intent = new Intent(Intent.ACTION_VIEW, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+        Uri uri = getLastMediaScanned();
+        boolean is_raw = uri != null && getLastMediaScannedIsRaw();
+        if( MyDebug.LOG && uri != null ) {
+            Log.d(TAG, "found cached most recent uri: " + uri);
+            Log.d(TAG, "    is_raw: " + is_raw);
+        }
+        if( uri == null ) {
+            if( MyDebug.LOG )
+                Log.d(TAG, "go to latest media");
+            StorageUtils.Media media = getLatestMedia();
+            if( media != null ) {
+                if( MyDebug.LOG ) {
+                    Log.d(TAG, "latest uri:" + media.uri);
+                    Log.d(TAG, "filename: " + media.filename);
+                }
+                uri = media.getMediaStoreUri(context);
+                if( MyDebug.LOG )
+                    Log.d(TAG, "media uri:" + uri);
+                is_raw = media.filename != null && StorageUtils.filenameIsRaw(media.filename);
+                if( MyDebug.LOG )
+                    Log.d(TAG, "is_raw:" + is_raw);
+            }
+        }
+
+        if( uri != null && !MainActivity.useScopedStorage() ) {
+            // check uri exists
+            // note, with scoped storage this isn't reliable when using SAF - since we don't actually have permission to access mediastore URIs that
+            // were created via Storage Access Framework, even though Open Camera was the application that saved them(!)
+            try {
+                ContentResolver cr = context.getContentResolver();
+                ParcelFileDescriptor pfd = cr.openFileDescriptor(uri, "r");
+                if( pfd == null ) {
+                    if( MyDebug.LOG )
+                        Log.d(TAG, "uri no longer exists (1): " + uri);
+                    uri = null;
+                    is_raw = false;
+                }
+                else {
+                    pfd.close();
+                }
+            }
+            catch(IOException e) {
+                if( MyDebug.LOG )
+                    Log.d(TAG, "uri no longer exists (2): " + uri);
+                uri = null;
+                is_raw = false;
+            }
+        }
+        if( uri == null ) {
+            uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+            is_raw = false;
+        }
+        if( !((MainActivity)context).is_test ) {
+            // don't do if testing, as unclear how to exit activity to finish test (for testGallery())
+            if( MyDebug.LOG )
+                Log.d(TAG, "launch uri:" + uri);
+            boolean done = false;
+            if( !is_raw ) {
+                SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+                String preference_gallery = sharedPreferences.getString(PreferenceKeys.GalleryPreferenceKey, "preference_gallery_include_legacy");
+                // com.android.camera.action.REVIEW is an unofficial intent that effectively became a
+                // standard for gallery apps. The advantage over Intent.ACTION_VIEW is that
+                // (a) video files are viewed without autoplaying, (b) it's restricted to gallery apps
+                // (Intent.ACTION_VIEW tends to also include image editors and general video players).
+                // MediaStore.ACTION_REVIEW is a newer intent that has the same two benefits of
+                // com.android.camera.action.REVIEW - however some older gallery apps support
+                // com.android.camera.action.REVIEW but not MediaStore.ACTION_REVIEW!
+                // So we try com.android.camera.action.REVIEW first.
+                // But this behaviour can be changed via preference_gallery:
+                // - preference_gallery_include_legacy: com.android.camera.action.REVIEW, MediaStore.ACTION_REVIEW, Intent.ACTION_VIEW
+                // - preference_gallery_exclude_legacy: MediaStore.ACTION_REVIEW, Intent.ACTION_VIEW
+                // - preference_gallery_all_editors: Intent.ACTION_VIEW
+
+                // Also note Google Photos at least has problems with going to a RAW photo (in RAW only mode),
+                // unless we first pause and resume Open Camera.
+                // Update: on Galaxy S10e with Android 11 at least, no longer seem to have problems with RAW, but leave
+                // the check for is_raw just in case for older devices.
+
+                if( preference_gallery.equals("preference_gallery_include_legacy") ) {
+                    if( MyDebug.LOG )
+                        Log.d(TAG, "try REVIEW_ACTION");
+                    try {
+                        final String REVIEW_ACTION = "com.android.camera.action.REVIEW";
+                        Intent intent = new Intent(REVIEW_ACTION, uri);
+                        context.startActivity(intent);
+                        done = true;
+                    }
+                    catch(ActivityNotFoundException e) {
+                        MyDebug.logStackTrace(TAG, "failed to start REVIEW_ACTION intent", e);
+                    }
+                    catch(SecurityException e) {
+                        // have received this crash from Google Play - don't display a toast, simply do nothing
+                        MyDebug.logStackTrace(TAG, "SecurityException from REVIEW_ACTION startActivity", e);
+                    }
+                }
+
+                if( !done && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && ( preference_gallery.equals("preference_gallery_include_legacy") || preference_gallery.equals("preference_gallery_exclude_legacy") ) ) {
+                    if( MyDebug.LOG )
+                        Log.d(TAG, "try MediaStore.ACTION_REVIEW");
+                    try {
+                        Intent intent = new Intent(MediaStore.ACTION_REVIEW, uri);
+                        context.startActivity(intent);
+                        done = true;
+                    }
+                    catch(ActivityNotFoundException e) {
+                        MyDebug.logStackTrace(TAG, "failed to start ACTION_REVIEW intent", e);
+                    }
+                    catch(SecurityException e) {
+                        // no known crashes, but catch to be consistent with other calls to context.startActivity
+                        // (see above and below)
+                        MyDebug.logStackTrace(TAG, "SecurityException from ACTION_REVIEW startActivity", e);
+                    }
+                }
+            }
+            if( !done ) {
+                if( MyDebug.LOG )
+                    Log.d(TAG, "try ACTION_VIEW");
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                    context.startActivity(intent);
+                }
+                catch(ActivityNotFoundException e) {
+                    MyDebug.logStackTrace(TAG, "failed to start ACTION_VIEW intent", e);
+                    ((MainActivity)context).getPreview().showToast(null, R.string.no_gallery_app);
+                }
+                catch(SecurityException e) {
+                    // have received this crash from Google Play - don't display a toast, simply do nothing
+                    MyDebug.logStackTrace(TAG, "SecurityException from ACTION_VIEW startActivity", e);
+                }
+            }
+        }
     }
 }

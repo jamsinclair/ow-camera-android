@@ -1,16 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string-array name="focus_mode_icons">
-        <item>drawable/focus_mode_auto</item>
-        <item>drawable/focus_mode_infinity</item>
-        <item>drawable/baseline_filter_vintage_white_48</item>
-        <item>drawable/focus_mode_locked</item>
-        <item>drawable/focus_mode_manual</item>
-        <item>drawable/focus_mode_fixed</item>
-        <item>drawable/focus_mode_edof</item>
-        <item>drawable/focus_mode_continuous_picture</item>
-        <item>drawable/focus_mode_continuous_video</item>
-    </string-array>
     <string-array name="focus_mode_entries">
         <item>Enfocament Automàtic</item>
         <item>Enfocament Infinit</item>
@@ -216,16 +205,6 @@
         <item>20</item>
         <item>22</item>
         <item>24</item>
-    </string-array>
-    <string-array name="preference_stamp_style_entries">
-        <item>@string/preference_stamp_style_plain</item>
-        <item>@string/preference_stamp_style_shadowed</item>
-        <item>@string/preference_stamp_style_background</item>
-    </string-array>
-    <string-array name="preference_stamp_style_values">
-        <item>preference_stamp_style_plain</item>
-        <item>preference_stamp_style_shadowed</item>
-        <item>preference_stamp_style_background</item>
     </string-array>
     <string-array name="preference_video_restart_entries">
         <item>No repeteixis</item>

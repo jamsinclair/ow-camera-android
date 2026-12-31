@@ -9,12 +9,7 @@
 
     <supports-screens android:xlargeScreens="true" android:largeScreens="true" android:normalScreens="true" android:smallScreens="true" android:anyDensity="true"/>
 
-    <uses-permission android:name="android.permission.BLUETOOTH"
-        android:maxSdkVersion="30"
-        />
-    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"
-        android:maxSdkVersion="30"
-        />
+    <!-- if adding permissions, remember to review privacy policy; also features accessing sensitive information must be listed in Google Play listing -->
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
         android:usesPermissionFlags="neverForLocation"
         tools:targetApi="s" />
@@ -26,6 +21,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- see note above if adding permissions -->
 
     <uses-feature android:name="android.hardware.camera" />
     <uses-feature android:name="android.hardware.microphone" />
@@ -148,6 +144,7 @@
         <service android:name="net.sourceforge.opencamera.remotecontrol.BluetoothLeService"
             android:enabled="true"
             android:exported="false"
+            tools:targetApi="31"
             />
         <!-- Pebble Changes Start -->
         <service android:name="net.sourceforge.opencamera.PebbleListenerService"

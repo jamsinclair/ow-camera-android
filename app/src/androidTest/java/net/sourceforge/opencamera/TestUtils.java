@@ -11,8 +11,11 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.graphics.Matrix;
+import android.graphics.PointF;
 import android.hardware.camera2.CameraExtensionCharacteristics;
+import android.hardware.camera2.params.TonemapCurve;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -25,6 +28,8 @@ import android.view.View;
 
 import androidx.exifinterface.media.ExifInterface;
 
+import net.sourceforge.opencamera.cameracontroller.CameraController;
+import net.sourceforge.opencamera.cameracontroller.CameraController2;
 import net.sourceforge.opencamera.preview.Preview;
 
 import java.io.File;
@@ -839,7 +844,7 @@ public class TestUtils {
         else if( touch_to_focus ) {
             Log.d(TAG, "can_focus_area?: " + can_focus_area);
             Log.d(TAG, "hasFocusArea?: " + preview.hasFocusArea());
-            if( single_tap_photo || double_tap_photo ) {
+            if( single_tap_photo /*|| double_tap_photo*/ ) {
                 assertFalse(preview.hasFocusArea());
                 assertNull(preview.getCameraController().getFocusAreas());
                 assertNull(preview.getCameraController().getMeteringAreas());
@@ -1139,7 +1144,7 @@ public class TestUtils {
         }
     }
 
-    public static void checkFilesAfterTakePhoto(MainActivity activity, final boolean is_raw, final boolean test_wait_capture_result, final String [] files) throws InterruptedException {
+    public static void checkFilesAfterTakePhoto(MainActivity activity, final boolean is_raw, final boolean test_wait_capture_result, final String [] files, boolean is_instrumented_test) throws InterruptedException {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(activity);
         boolean is_dro = activity.supportsDRO() && sharedPreferences.getString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_std").equals("preference_photo_mode_dro");
         boolean is_hdr = activity.supportsHDR() && sharedPreferences.getString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_std").equals("preference_photo_mode_hdr");
@@ -1182,7 +1187,7 @@ public class TestUtils {
         else if( is_fast_burst ) {
             suffix = "_" + (n_fast_burst_images-1); // when burst numbering starts from _0
             //suffix = "_" + (n_fast_burst_images); // when burst numbering starts from _1
-            max_time_s = 6; // takes longer to save 20 images!
+            max_time_s = 7; // takes longer to save 20 images!
         }
         else if( is_x_night ) {
             suffix = "_Night";
@@ -1204,7 +1209,9 @@ public class TestUtils {
         int exp_n_new_files = getExpNNewFiles(activity, is_raw);
         assertEquals(n_new_files, exp_n_new_files);
         checkFilenames(activity, is_raw, files, files2);
-        Thread.sleep(1500); // wait until we've scanned
+        if( !is_instrumented_test ) {
+            Thread.sleep(1500); // wait until we've scanned (n.b., for InstrumentedTests this won't help as this will be on the UI thread - instead the caller does the Thread.sleep before onActivity())
+        }
         if( test_wait_capture_result ) {
             // if test_wait_capture_result, then it may take longer before we've scanned
         }
@@ -1352,8 +1359,9 @@ public class TestUtils {
         if( info.focus_value.equals("focus_mode_auto") || info.focus_value.equals("focus_mode_macro") ) {
             info.manual_can_auto_focus = true;
         }
-        else if( info.focus_value.equals("focus_mode_continuous_picture") && !single_tap_photo && !double_tap_photo ) {
-            // if single_tap_photo or double_tap_photo, and continuous mode, we go straight to taking a photo rather than doing a touch to focus
+        else if( info.focus_value.equals("focus_mode_continuous_picture") && !single_tap_photo ) {
+            // if single_tap_photo and continuous mode, we go straight to taking a photo rather than doing a touch to focus
+            // double_tap_photo does support auto focus, but note this will be after a short pause
             info.manual_can_auto_focus = true;
         }
 
@@ -1375,7 +1383,7 @@ public class TestUtils {
         Log.d(TAG, "1 count_cameraAutoFocus: " + preview.count_cameraAutoFocus);
         assertEquals((manual_can_auto_focus ? saved_count + 1 : saved_count), preview.count_cameraAutoFocus);
         Log.d(TAG, "has focus area?: " + preview.hasFocusArea());
-        if( single_tap_photo || double_tap_photo ) {
+        if( single_tap_photo /*|| double_tap_photo*/ ) {
             assertFalse(preview.hasFocusArea());
             assertNull(preview.getCameraController().getFocusAreas());
             assertNull(preview.getCameraController().getMeteringAreas());
@@ -1402,7 +1410,7 @@ public class TestUtils {
         String new_focus_value_ui = preview.getCurrentFocusValue();
         //noinspection StringEquality
         assertTrue(new_focus_value_ui == focus_value_ui || new_focus_value_ui.equals(focus_value_ui)); // also need to do == check, as strings may be null if focus not supported
-        if( focus_value.equals("focus_mode_continuous_picture") && !single_tap_photo && !double_tap_photo && preview.supportsFocus() && preview.getSupportedFocusValues().contains("focus_mode_auto") )
+        if( focus_value.equals("focus_mode_continuous_picture") && !single_tap_photo /*&& !double_tap_photo*/ && preview.supportsFocus() && preview.getSupportedFocusValues().contains("focus_mode_auto") )
             assertEquals("focus_mode_auto", preview.getCameraController().getFocusValue()); // continuous focus mode switches to auto focus on touch (unless single_tap_photo, or auto focus not supported)
         else
             assertEquals(preview.getCameraController().getFocusValue(), focus_value);
@@ -1505,6 +1513,33 @@ public class TestUtils {
         }
     }
 
+    private static void checkZoomSticky(Preview preview, boolean expect_sticky) {
+        float prev_zoom_ratio = -1.0f;
+        if( preview.usingCamera2API() && preview.supportsZoom() ) {
+            for(int i=0;i<preview.getMaxZoom();i++) {
+                float this_zoom_ratio = preview.getZoomRatio(i);
+                if( prev_zoom_ratio != -1.0f ) {
+                    final float eps = 1.0e-3f;
+                    double log_zoom = Math.log(this_zoom_ratio) / Math.log(2.0);
+                    double log_zoom_i = Math.floor(log_zoom+eps);
+                    boolean is_power_2 = Math.abs(log_zoom - log_zoom_i) < eps;
+                    if( prev_zoom_ratio == this_zoom_ratio ) {
+                        assertTrue(expect_sticky);
+                        // also check this_zoom_ratio is power of 2
+                        assertTrue(is_power_2);
+                    }
+                    else if( expect_sticky ) {
+                        // if this_zoom_ratio is power of 2, check the next zoom_ratio is equal
+                        if( is_power_2 ) {
+                            assertTrue(i+1 < preview.getMaxZoom() && this_zoom_ratio == preview.getZoomRatio(i+1));
+                        }
+                    }
+                }
+                prev_zoom_ratio = this_zoom_ratio;
+            }
+        }
+    }
+
     public static void preTakeVideoChecks(MainActivity activity, boolean immersive_mode) {
         Preview preview = activity.getPreview();
 
@@ -1552,6 +1587,8 @@ public class TestUtils {
         assertEquals(popupButton.getVisibility(), (immersive_mode ? View.GONE : View.VISIBLE));
         assertEquals(trashButton.getVisibility(), View.GONE);
         assertEquals(shareButton.getVisibility(), View.GONE);
+
+        checkZoomSticky(preview, true);
     }
 
     public static void takeVideoRecordingChecks(MainActivity activity, boolean immersive_mode, int exposureVisibility, int exposureLockVisibility) {
@@ -1592,6 +1629,8 @@ public class TestUtils {
         assertEquals(exposureLockButton.getVisibility(), exposureLockVisibility);
         assertEquals(trashButton.getVisibility(), View.GONE);
         assertEquals(shareButton.getVisibility(), View.GONE);
+
+        checkZoomSticky(preview, false);
     }
 
     public static void checkFilesAfterTakeVideo(MainActivity activity, boolean allow_failure, boolean has_cb, long time_ms, int n_non_video_files, boolean failed_to_start, int exp_n_new_files, int n_new_files) {
@@ -1673,9 +1712,126 @@ public class TestUtils {
         assertEquals(takePhotoVideoButton.getVisibility(), View.GONE);
 
         assertTrue( preview.getCameraController() == null || preview.getCameraController().count_camera_parameters_exception == 0 );
+
+        checkZoomSticky(preview, true);
     }
 
     public interface VideoTestCallback {
         int doTest(); // return expected number of new files (or -1 to indicate not to check this)
+    }
+
+    public static void checkOptimalPreviewSize(Preview preview) {
+        Log.d(TAG, "preview size: " + preview.getCameraController().getPreviewSize().width + ", " + preview.getCameraController().getPreviewSize().height);
+        List<CameraController.Size> sizes = preview.getSupportedPreviewSizes();
+        CameraController.Size best_size = preview.getOptimalPreviewSize(sizes);
+        Log.d(TAG, "best size: " + best_size.width + ", " + best_size.height);
+        assertEquals(best_size.width, preview.getCameraController().getPreviewSize().width);
+        assertEquals(best_size.height, preview.getCameraController().getPreviewSize().height);
+    }
+
+    public static void checkOptimalVideoPictureSize(Preview preview, double targetRatio) {
+        // even the picture resolution should have same aspect ratio for video - otherwise have problems on Nexus 7 with Android 4.4.3
+        Log.d(TAG, "video picture size: " + preview.getCameraController().getPictureSize().width + ", " + preview.getCameraController().getPictureSize().height);
+        List<CameraController.Size> sizes = preview.getSupportedPictureSizes(false);
+        CameraController.Size best_size = preview.getOptimalVideoPictureSize(sizes, targetRatio);
+        Log.d(TAG, "best size: " + best_size.width + ", " + best_size.height);
+        assertEquals(best_size.width, preview.getCameraController().getPictureSize().width);
+        assertEquals(best_size.height, preview.getCameraController().getPictureSize().height);
+    }
+
+    public static void checkSquareAspectRatio(MainActivity activity) {
+        Preview preview = activity.getPreview();
+        Log.d(TAG, "preview size: " + preview.getCameraController().getPreviewSize().width + ", " + preview.getCameraController().getPreviewSize().height);
+        Log.d(TAG, "frame size: " + preview.getView().getWidth() + ", " + preview.getView().getHeight());
+        double frame_aspect_ratio = ((double)preview.getView().getWidth()) / (double)preview.getView().getHeight();
+        double preview_aspect_ratio = ((double)preview.getCameraController().getPreviewSize().width) / (double)preview.getCameraController().getPreviewSize().height;
+        if( activity.getSystemOrientation() == MainActivity.SystemOrientation.PORTRAIT ) {
+            frame_aspect_ratio = 1.0f / frame_aspect_ratio;
+        }
+        Log.d(TAG, "frame_aspect_ratio: " + frame_aspect_ratio);
+        Log.d(TAG, "preview_aspect_ratio: " + preview_aspect_ratio);
+        // we calculate etol like this, due to errors from rounding
+        //double etol = 1.0f / Math.min((double)preview.getWidth(), (double)preview.getHeight()) + 1.0e-5;
+        double min_dim = Math.min(preview.getView().getWidth(), (double)preview.getView().getHeight());
+        min_dim = Math.min(min_dim, preview.getCameraController().getPreviewSize().width);
+        min_dim = Math.min(min_dim, preview.getCameraController().getPreviewSize().height);
+        double etol = 1.0f / min_dim + 1.0e-5;
+        //double etol = (double)preview.getView().getWidth() / (double)(preview.getView().getHeight() * (preview.getView().getHeight()-1) ) + 1.0e-5;
+        Log.d(TAG, "min_dim: " + min_dim);
+        Log.d(TAG, "etol: " + etol);
+        assertTrue( Math.abs(frame_aspect_ratio - preview_aspect_ratio) <= etol );
+    }
+
+    private static int tonemapConvert(int in, TonemapCurve curve, int channel) {
+        float in_f = in/255.0f;
+        float out_f = 0.0f;
+        // first need to undo the gamma that's already been applied to the test input images (since the tonemap curve also reapplies gamma)
+        in_f = (float)Math.pow(in_f, 2.2f);
+        boolean found = false;
+        for(int i=0;i<curve.getPointCount(channel)-1 && !found;i++) {
+            PointF p0 = curve.getPoint(channel, i);
+            PointF p1 = curve.getPoint(channel, i+1);
+            if( in_f >= p0.x && in_f <= p1.x ) {
+                found = true;
+                float alpha = (in_f - p0.x) / (p1.x - p0.x);
+                out_f = p0.y + alpha * (p1.y - p0.y);
+            }
+        }
+        if( !found ) {
+            Log.d(TAG, "failed to convert: " + in_f);
+            throw new RuntimeException();
+        }
+        return (int)(255.0f * out_f + 0.5f);
+    }
+
+    public static HistogramDetails testLogProfile(MainActivity activity, String image_path, String output_name) throws InterruptedException {
+        Bitmap bitmap = getBitmapFromFile(activity, image_path);
+
+        CameraController2 camera_controller2 = (CameraController2)activity.getPreview().getCameraController();
+        TonemapCurve curve = camera_controller2.testGetTonemapCurve();
+
+        // compute lookup tables for faster operation
+        int [][] tonemap_lut = new int[3][];
+        for(int channel=0;channel<3;channel++) {
+            Log.d(TAG, "compute tonemap_lut: " + channel);
+            tonemap_lut[channel] = new int[256];
+            for(int i=0;i<256;i++) {
+                tonemap_lut[channel][i] = tonemapConvert(i, curve, channel);
+            }
+        }
+
+        int [] buffer = new int[bitmap.getWidth()];
+        for(int y=0;y<bitmap.getHeight();y++) {
+            if( y % 100 == 0 ) {
+                Log.d(TAG, "processing y = " + y + " / " + bitmap.getHeight());
+            }
+            bitmap.getPixels(buffer, 0, bitmap.getWidth(), 0, y, bitmap.getWidth(), 1);
+            for(int x=0;x<bitmap.getWidth();x++) {
+                //Log.d(TAG, "    processing x = " + x + " / " + bitmap.getWidth());
+                int color = buffer[x];
+                int r = Color.red(color);
+                int g = Color.green(color);
+                int b = Color.blue(color);
+                int a = Color.alpha(color);
+                /*r = tonemapConvert(r, curve, 0);
+                g = tonemapConvert(g, curve, 1);
+                b = tonemapConvert(b, curve, 2);*/
+                r = tonemap_lut[0][r];
+                g = tonemap_lut[1][g];
+                b = tonemap_lut[2][b];
+
+                buffer[x] = Color.argb(a, r, g, b);
+            }
+            bitmap.setPixels(buffer, 0, bitmap.getWidth(), 0, y, bitmap.getWidth(), 1);
+        }
+
+        saveBitmap(activity, bitmap, output_name);
+        HistogramDetails hdrHistogramDetails = checkHistogram(activity, bitmap);
+        bitmap.recycle();
+        System.gc();
+
+        Thread.sleep(500);
+
+        return hdrHistogramDetails;
     }
 }

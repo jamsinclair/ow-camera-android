@@ -47,6 +47,75 @@
 <p>&lt; <small><a href="index.html">Main Page.</a></small></p>
 
 <pre>
+Version 1.57 (2026/12/01)
+
+FIXED   Catch SecurityException crash from gallery.
+FIXED   ANR from touching to focus if preview is slow to start.
+FIXED   ANR from clicking switch multi camera button with Camera2 API when camera is opening in
+        background.
+FIXED   ANR on some devices when stopping video (due to trying to create video thumbnail).
+FIXED   ANR on some devices in onPause from releasing SoundPool.
+FIXED   Correct display of auto-level indicator in landscape orientation.
+ADDED   Display on-screen icon if preview shots is enabled.
+UPDATED New wheels for manual exposure controls instead of seekbars.
+UPDATED Back button closes exposure UI if open.
+UPDATED Re-layout icons when video recording starts, for icons that are hidden during video
+        recording.
+UPDATED Border effect for taking photos is now shown rotated when auto-level is enabled.
+UPDATED Photos no longer save on UI thread when Open Camera is called via another application's
+        intent.
+
+Version 1.56.2 (2026/05/27)
+
+FIXED   Catch IllegalArgumentException from setRepeatingRequest() for Camera2 API.
+FIXED   Another crash in 1.56 to do with stopping video when going to settings.
+
+Version 1.56.1 (2026/05/24)
+
+FIXED   Attempt to fix increase in Camera2 IllegalArgumentException in version 1.56 related to
+        zooming when previewBuilder has no surface targets.
+FIXED   Crash in version 1.56 to do with stopping video when going to settings.
+
+Version 1.56 (2026/05/18)
+
+FIXED   Crash in version 1.55 in some cases if camera closed while preview still starting with
+        Camera2 API.
+FIXED   Crash on some devices if going to background while in video mode with old camera API.
+FIXED   Crash on some devices if going to background while recording video with Camera2 API.
+FIXED   Don't trigger haptic feedback when recording video.
+FIXED   ANR on some devices due to trying to create video thumbnail, if going to background whilst
+        recording video.
+FIXED   ANR or slow start up on some devices (e.g. Nokia G42, Pixel 5a) with Camera2 API.
+FIXED   Avoid backlog of captures when long pressing for continuous burst (for Camera2 API).
+FIXED   Disable Storage Access Framework if user force exits the application during the save
+        location dialog.
+FIXED   If the save folder contains either only photos or only videos, the gallery thumbnail could
+        show a video or photo from a different folder if more recent.
+FIXED   Ensure location for geotagging with photo stamp is consistent with the location data stored
+        in the photo.
+FIXED   Alignment of text for ISO buttons on exposure panel.
+FIXED   Missing quotation marks in some user interface text.
+ADDED   Optional on-screen icon for locking orientation to portrait/landscape.
+ADDED   Optional on-screen icon for preview shots.
+ADDED   New option Settings/More camera controls/Bluetooth LE remote control/
+        "Remote control action during video recording" to choose between stopping or pausing video
+        (thanks to 0nefinity).
+ADDED   New debug option Settings/More camera controls/Gallery. Try this if your preferred gallery
+        app is not shown when clicking on the photo/video thumbnail.
+UPDATED Now requires Android 6+, Android 5 no longer supported.
+UPDATED Bluetooth remote control now requires Android 12+ (due to upcoming increasingly strict
+        rules on location permission).
+UPDATED No longer make the zoom seekbar "sticky" for 1x and powers of 2 when recording video
+        (Camera2 API).
+UPDATED Grids now rotate when auto-level is enabled.
+UPDATED For "Repeat mode interval", measure time between each photo was started, rather than
+        measuring time from when the last photo was completed.
+UPDATED Exif tags now supported for WebP and PNG image formats.
+UPDATED Panorama photos now store XMP metadata to mark these as panorama images (JPEG formats only).
+UPDATED Photos no longer save on UI thread when using "Pause after taking photo" option.
+UPDATED Active modes on popup menu now displayed at full brightness.
+UPDATED Made scrollbar in popup menu brighter
+
 Version 1.55 (2025/08/18)
 
 FIXED   Crash on some devices when starting preview using camera vendor extensions, now fail
@@ -1939,7 +2008,6 @@ First release.
 <hr>
 <p><a href="privacy_oc.html">Open Camera Privacy Policy.</a></p>
 <p>This website uses icons from third party sources, see <a href="index.html#licence">licences.</a></p>
-<p><a href="https://sourceforge.net/projects/opencamera/">Open Camera on Sourceforge.</a></p>
 <hr>
 
 </body>

@@ -13,11 +13,12 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import net.sourceforge.opencamera.GyroSensor;
-import net.sourceforge.opencamera.ImageSaver;
+import net.sourceforge.opencamera.ImageUtils;
 import net.sourceforge.opencamera.LocationSupplier;
 import net.sourceforge.opencamera.MainActivity;
 import net.sourceforge.opencamera.MyApplicationInterface;
 import net.sourceforge.opencamera.MyDebug;
+import net.sourceforge.opencamera.PostProcessing;
 import net.sourceforge.opencamera.PreferenceKeys;
 import net.sourceforge.opencamera.preview.ApplicationInterface;
 import net.sourceforge.opencamera.R;
@@ -42,6 +43,7 @@ import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.net.Uri;
 import android.os.BatteryManager;
@@ -53,6 +55,8 @@ import android.util.Pair;
 import android.view.Surface;
 import android.view.View;
 import android.widget.RelativeLayout;
+
+import androidx.appcompat.content.res.AppCompatResources;
 
 public class DrawPreview {
     private static final String TAG = "DrawPreview";
@@ -112,6 +116,7 @@ public class DrawPreview {
     private boolean is_high_speed;
     private float capture_rate_factor;
     private boolean auto_stabilise_pref;
+    private boolean preshots_pref;
     private String preference_grid_pref;
     private String ghost_image_pref;
     private String ghost_selected_image_pref = "";
@@ -135,11 +140,13 @@ public class DrawPreview {
     private final float scale_font; // SP scaling
     private final float scale_dp; // DP scaling
     private final float stroke_width; // stroke_width used for various UI elements
+    private final float take_photo_border_stroke_width; // stroke_width used for border effect when taking a photo
     private Calendar calendar;
     private DateFormat dateFormatTimeInstance;
     private final String ybounds_text;
     private final int [] temp_histogram_channel = new int[256];
     private final LocationSupplier.LocationInfo locationInfo = new LocationSupplier.LocationInfo();
+    private boolean has_auto_stabilise_crop;
     private final int [] auto_stabilise_crop = new int [2];
     //private final DecimalFormat decimal_format_1dp_force0 = new DecimalFormat("0.0");
     // cached Rects for drawTextWithBackground() calls
@@ -263,6 +270,7 @@ public class DrawPreview {
     private Bitmap high_speed_fps_bitmap;
     private Bitmap slow_motion_bitmap;
     private Bitmap time_lapse_bitmap;
+    private final Drawable preshots_drawable;
     private Bitmap rotate_left_bitmap;
     private Bitmap rotate_right_bitmap;
 
@@ -342,6 +350,7 @@ public class DrawPreview {
         //noinspection PointlessArithmeticExpression
         this.stroke_width = (1.0f * scale_dp + 0.5f); // convert dps to pixels
         p.setStrokeWidth(this.stroke_width);
+        this.take_photo_border_stroke_width = (5.0f * scale_dp + 0.5f); // convert dps to pixels
 
         location_bitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.ic_gps_fixed_white_48dp);
         location_off_bitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.ic_gps_off_white_48dp);
@@ -365,6 +374,7 @@ public class DrawPreview {
         high_speed_fps_bitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.ic_fast_forward_white_48dp);
         slow_motion_bitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.ic_slow_motion_video_white_48dp);
         time_lapse_bitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.ic_timelapse_white_48dp);
+        preshots_drawable = AppCompatResources.getDrawable(getContext(), R.drawable.motion_photos_on_48px);
         rotate_left_bitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.baseline_rotate_left_white_48);
         rotate_right_bitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.baseline_rotate_right_white_48);
 
@@ -702,6 +712,8 @@ public class DrawPreview {
 
         auto_stabilise_pref = applicationInterface.getAutoStabilisePref();
 
+        preshots_pref = applicationInterface.getPreShotsPref(photoMode);
+
         preference_grid_pref = sharedPreferences.getString(PreferenceKeys.ShowGridPreferenceKey, "preference_grid_none");
 
         ghost_image_pref = sharedPreferences.getString(PreferenceKeys.GhostImagePreferenceKey, "preference_ghost_image_off");
@@ -896,7 +908,7 @@ public class DrawPreview {
 
         // now need to take exif orientation into account, as some devices or camera apps store the orientation in the exif tag,
         // which getBitmap() doesn't account for
-        bitmap = main_activity.rotateForExif(bitmap, uri);
+        bitmap = ImageUtils.rotateForExif(getContext(), bitmap, uri);
 
         return bitmap;
     }
@@ -916,40 +928,91 @@ public class DrawPreview {
         if( camera_controller == null ) {
             return;
         }
+        if( preference_grid_pref.equals("preference_grid_none") ) {
+            return;
+        }
+        if( preview.isPreviewPaused() ) {
+            // in practice the grid would be covered up by the last image being shown anyway, but more explicitly
+            // to return here (and saves drawing something that won't be seen)
+            return;
+        }
+
+        boolean canvas_rotated = false;
+        int w2 = canvas.getWidth();
+        int h2 = canvas.getHeight();
+        if( has_auto_stabilise_crop ) {
+            // rotate the grid
+            w2 = auto_stabilise_crop[0];
+            h2 = auto_stabilise_crop[1];
+            //double level_angle = preview.getLevelAngle();
+            // here we intentionally use getOrigLevelAngle() rather than getLevelAngle(), to get the grid orientation correct
+            double level_angle = preview.getOrigLevelAngle();
+            // needed to get rotation right for golden spiral grids
+            // see http://android-developers.blogspot.co.uk/2010/09/one-screen-turn-deserves-another.html
+            int rotation = main_activity.getDisplayRotation(false);
+            switch (rotation) {
+                case Surface.ROTATION_90:
+                    level_angle += 90.0;
+                    w2 = auto_stabilise_crop[1];
+                    h2 = auto_stabilise_crop[0];
+                    break;
+                case Surface.ROTATION_270:
+                    level_angle -= 90.0;
+                    w2 = auto_stabilise_crop[1];
+                    h2 = auto_stabilise_crop[0];
+                    break;
+                case Surface.ROTATION_180:
+                    level_angle += 180.0;
+                    break;
+                case Surface.ROTATION_0:
+                default:
+                    break;
+            }
+            int current_orientation = preview.getCurrentOrientation();
+            if( current_orientation == 90 || current_orientation == 270 ) {
+                int temp = w2;
+                w2 = h2;
+                h2 = temp;
+            }
+            canvas.save();
+            canvas.rotate((float)-level_angle, canvas.getWidth()/2.0f, canvas.getHeight()/2.0f);
+            canvas.translate((canvas.getWidth()-w2)/2.0f, (canvas.getHeight()-h2)/2.0f);
+            canvas_rotated = true;
+        }
 
         p.setStrokeWidth(stroke_width);
 
         switch( preference_grid_pref ) {
             case "preference_grid_3x3":
                 p.setColor(Color.WHITE);
-                canvas.drawLine(canvas.getWidth() / 3.0f, 0.0f, canvas.getWidth() / 3.0f, canvas.getHeight() - 1.0f, p);
-                canvas.drawLine(2.0f * canvas.getWidth() / 3.0f, 0.0f, 2.0f * canvas.getWidth() / 3.0f, canvas.getHeight() - 1.0f, p);
-                canvas.drawLine(0.0f, canvas.getHeight() / 3.0f, canvas.getWidth() - 1.0f, canvas.getHeight() / 3.0f, p);
-                canvas.drawLine(0.0f, 2.0f * canvas.getHeight() / 3.0f, canvas.getWidth() - 1.0f, 2.0f * canvas.getHeight() / 3.0f, p);
+                canvas.drawLine(w2 / 3.0f, 0.0f, w2 / 3.0f, h2 - 1.0f, p);
+                canvas.drawLine(2.0f * w2 / 3.0f, 0.0f, 2.0f * w2 / 3.0f, h2 - 1.0f, p);
+                canvas.drawLine(0.0f, h2 / 3.0f, w2 - 1.0f, h2 / 3.0f, p);
+                canvas.drawLine(0.0f, 2.0f * h2 / 3.0f, w2 - 1.0f, 2.0f * h2 / 3.0f, p);
                 break;
             case "preference_grid_phi_3x3":
                 p.setColor(Color.WHITE);
-                canvas.drawLine(canvas.getWidth() / 2.618f, 0.0f, canvas.getWidth() / 2.618f, canvas.getHeight() - 1.0f, p);
-                canvas.drawLine(1.618f * canvas.getWidth() / 2.618f, 0.0f, 1.618f * canvas.getWidth() / 2.618f, canvas.getHeight() - 1.0f, p);
-                canvas.drawLine(0.0f, canvas.getHeight() / 2.618f, canvas.getWidth() - 1.0f, canvas.getHeight() / 2.618f, p);
-                canvas.drawLine(0.0f, 1.618f * canvas.getHeight() / 2.618f, canvas.getWidth() - 1.0f, 1.618f * canvas.getHeight() / 2.618f, p);
+                canvas.drawLine(w2 / 2.618f, 0.0f, w2 / 2.618f, h2 - 1.0f, p);
+                canvas.drawLine(1.618f * w2 / 2.618f, 0.0f, 1.618f * w2 / 2.618f, h2 - 1.0f, p);
+                canvas.drawLine(0.0f, h2 / 2.618f, w2 - 1.0f, h2 / 2.618f, p);
+                canvas.drawLine(0.0f, 1.618f * h2 / 2.618f, w2 - 1.0f, 1.618f * h2 / 2.618f, p);
                 break;
             case "preference_grid_4x2":
                 p.setColor(Color.GRAY);
-                canvas.drawLine(canvas.getWidth() / 4.0f, 0.0f, canvas.getWidth() / 4.0f, canvas.getHeight() - 1.0f, p);
-                canvas.drawLine(canvas.getWidth() / 2.0f, 0.0f, canvas.getWidth() / 2.0f, canvas.getHeight() - 1.0f, p);
-                canvas.drawLine(3.0f * canvas.getWidth() / 4.0f, 0.0f, 3.0f * canvas.getWidth() / 4.0f, canvas.getHeight() - 1.0f, p);
-                canvas.drawLine(0.0f, canvas.getHeight() / 2.0f, canvas.getWidth() - 1.0f, canvas.getHeight() / 2.0f, p);
+                canvas.drawLine(w2 / 4.0f, 0.0f, w2 / 4.0f, h2 - 1.0f, p);
+                canvas.drawLine(w2 / 2.0f, 0.0f, w2 / 2.0f, h2 - 1.0f, p);
+                canvas.drawLine(3.0f * w2 / 4.0f, 0.0f, 3.0f * w2 / 4.0f, h2 - 1.0f, p);
+                canvas.drawLine(0.0f, h2 / 2.0f, w2 - 1.0f, h2 / 2.0f, p);
                 p.setColor(Color.WHITE);
                 int crosshairs_radius = (int) (20 * scale_dp + 0.5f); // convert dps to pixels
 
-                canvas.drawLine(canvas.getWidth() / 2.0f, canvas.getHeight() / 2.0f - crosshairs_radius, canvas.getWidth() / 2.0f, canvas.getHeight() / 2.0f + crosshairs_radius, p);
-                canvas.drawLine(canvas.getWidth() / 2.0f - crosshairs_radius, canvas.getHeight() / 2.0f, canvas.getWidth() / 2.0f + crosshairs_radius, canvas.getHeight() / 2.0f, p);
+                canvas.drawLine(w2 / 2.0f, h2 / 2.0f - crosshairs_radius, w2 / 2.0f, h2 / 2.0f + crosshairs_radius, p);
+                canvas.drawLine(w2 / 2.0f - crosshairs_radius, h2 / 2.0f, w2 / 2.0f + crosshairs_radius, h2 / 2.0f, p);
                 break;
             case "preference_grid_crosshair":
                 p.setColor(Color.WHITE);
-                canvas.drawLine(canvas.getWidth() / 2.0f, 0.0f, canvas.getWidth() / 2.0f, canvas.getHeight() - 1.0f, p);
-                canvas.drawLine(0.0f, canvas.getHeight() / 2.0f, canvas.getWidth() - 1.0f, canvas.getHeight() / 2.0f, p);
+                canvas.drawLine(w2 / 2.0f, 0.0f, w2 / 2.0f, h2 - 1.0f, p);
+                canvas.drawLine(0.0f, h2 / 2.0f, w2 - 1.0f, h2 / 2.0f, p);
                 break;
             case "preference_grid_golden_spiral_right":
             case "preference_grid_golden_spiral_left":
@@ -958,16 +1021,16 @@ public class DrawPreview {
                 canvas.save();
                 switch( preference_grid_pref ) {
                     case "preference_grid_golden_spiral_left":
-                        canvas.scale(-1.0f, 1.0f, canvas.getWidth() * 0.5f, canvas.getHeight() * 0.5f);
+                        canvas.scale(-1.0f, 1.0f, w2 * 0.5f, h2 * 0.5f);
                         break;
                     case "preference_grid_golden_spiral_right":
                         // no transformation needed
                         break;
                     case "preference_grid_golden_spiral_upside_down_left":
-                        canvas.rotate(180.0f, canvas.getWidth() * 0.5f, canvas.getHeight() * 0.5f);
+                        canvas.rotate(180.0f, w2 * 0.5f, h2 * 0.5f);
                         break;
                     case "preference_grid_golden_spiral_upside_down_right":
-                        canvas.scale(1.0f, -1.0f, canvas.getWidth() * 0.5f, canvas.getHeight() * 0.5f);
+                        canvas.scale(1.0f, -1.0f, w2 * 0.5f, h2 * 0.5f);
                         break;
                 }
                 p.setColor(Color.WHITE);
@@ -976,8 +1039,8 @@ public class DrawPreview {
                 int fibb = 34;
                 int fibb_n = 21;
                 int left = 0, top = 0;
-                int full_width = canvas.getWidth();
-                int full_height = canvas.getHeight();
+                int full_width = w2;
+                int full_height = h2;
                 int width = (int) (full_width * ((double) fibb_n) / (double) (fibb));
                 int height = full_height;
 
@@ -1060,30 +1123,34 @@ public class DrawPreview {
             case "preference_grid_golden_triangle_1":
             case "preference_grid_golden_triangle_2":
                 p.setColor(Color.WHITE);
-                double theta = Math.atan2(canvas.getWidth(), canvas.getHeight());
-                double dist = canvas.getHeight() * Math.cos(theta);
+                double theta = Math.atan2(w2, h2);
+                double dist = h2 * Math.cos(theta);
                 float dist_x = (float) (dist * Math.sin(theta));
                 float dist_y = (float) (dist * Math.cos(theta));
                 if( preference_grid_pref.equals("preference_grid_golden_triangle_1") ) {
-                    canvas.drawLine(0.0f, canvas.getHeight() - 1.0f, canvas.getWidth() - 1.0f, 0.0f, p);
-                    canvas.drawLine(0.0f, 0.0f, dist_x, canvas.getHeight() - dist_y, p);
-                    canvas.drawLine(canvas.getWidth() - 1.0f - dist_x, dist_y - 1.0f, canvas.getWidth() - 1.0f, canvas.getHeight() - 1.0f, p);
+                    canvas.drawLine(0.0f, h2 - 1.0f, w2 - 1.0f, 0.0f, p);
+                    canvas.drawLine(0.0f, 0.0f, dist_x, h2 - dist_y, p);
+                    canvas.drawLine(w2 - 1.0f - dist_x, dist_y - 1.0f, w2 - 1.0f, h2 - 1.0f, p);
                 }
                 else {
-                    canvas.drawLine(0.0f, 0.0f, canvas.getWidth() - 1.0f, canvas.getHeight() - 1.0f, p);
-                    canvas.drawLine(canvas.getWidth() - 1.0f, 0.0f, canvas.getWidth() - 1.0f - dist_x, canvas.getHeight() - dist_y, p);
-                    canvas.drawLine(dist_x, dist_y - 1.0f, 0.0f, canvas.getHeight() - 1.0f, p);
+                    canvas.drawLine(0.0f, 0.0f, w2 - 1.0f, h2 - 1.0f, p);
+                    canvas.drawLine(w2 - 1.0f, 0.0f, w2 - 1.0f - dist_x, h2 - dist_y, p);
+                    canvas.drawLine(dist_x, dist_y - 1.0f, 0.0f, h2 - 1.0f, p);
                 }
                 break;
             case "preference_grid_diagonals":
                 p.setColor(Color.WHITE);
-                canvas.drawLine(0.0f, 0.0f, canvas.getHeight() - 1.0f, canvas.getHeight() - 1.0f, p);
-                canvas.drawLine(canvas.getHeight() - 1.0f, 0.0f, 0.0f, canvas.getHeight() - 1.0f, p);
-                int diff = canvas.getWidth() - canvas.getHeight();
+                canvas.drawLine(0.0f, 0.0f, h2 - 1.0f, h2 - 1.0f, p);
+                canvas.drawLine(h2 - 1.0f, 0.0f, 0.0f, h2 - 1.0f, p);
+                int diff = w2 - h2;
                 // n.b., diff is -ve in portrait orientation
-                canvas.drawLine(diff, 0.0f, diff + canvas.getHeight() - 1.0f, canvas.getHeight() - 1.0f, p);
-                canvas.drawLine(diff + canvas.getHeight() - 1.0f, 0.0f, diff, canvas.getHeight() - 1.0f, p);
+                canvas.drawLine(diff, 0.0f, diff + h2 - 1.0f, h2 - 1.0f, p);
+                canvas.drawLine(diff + h2 - 1.0f, 0.0f, diff, h2 - 1.0f, p);
                 break;
+        }
+
+        if( canvas_rotated ) {
+            canvas.restore();
         }
     }
 
@@ -1193,12 +1260,12 @@ public class DrawPreview {
         int ui_rotation = preview.getUIRotation();
 
         // set up text etc for the multiple lines of "info" (time, free mem, etc)
-        p.setTextSize(16 * scale_font + 0.5f); // convert dps to pixels
+        p.setTextSize(16 * scale_font + 0.5f); // convert sp to pixels
         p.setTextAlign(Paint.Align.LEFT);
         int location_x = top_x;
         int location_y = top_y;
-        final int gap_x = (int) (8 * scale_font + 0.5f); // convert dps to pixels
-        final int gap_y = (int) (0 * scale_font + 0.5f); // convert dps to pixels
+        final int gap_x = (int) (8 * scale_font + 0.5f); // convert sp to pixels
+        final int gap_y = (int) (0 * scale_font + 0.5f); // convert sp to pixels
         final int icon_gap_y = (int) (2 * scale_dp + 0.5f); // convert dps to pixels
         if( ui_rotation == 90 || ui_rotation == 270 ) {
             // n.b., this is only for when lock_to_landscape==true, so we don't look at device_ui_rotation
@@ -1313,7 +1380,7 @@ public class DrawPreview {
 
         // Now draw additional info on the lower left corner if needed
         int y_offset = (int) (27 * scale_font + 0.5f);
-        p.setTextSize(24 * scale_font + 0.5f); // convert dps to pixels
+        p.setTextSize(24 * scale_font + 0.5f); // convert sp to pixels
         if (OSDLine1 != null && !OSDLine1.isEmpty() ) {
             applicationInterface.drawTextWithBackground(canvas, p, OSDLine1,
                     Color.WHITE, Color.BLACK,  location_x, bottom_y - y_offset,
@@ -1339,7 +1406,7 @@ public class DrawPreview {
                     long exposure_time = camera_controller.captureResultExposureTime();
                     if( !iso_exposure_string.isEmpty() )
                         iso_exposure_string += " ";
-                    iso_exposure_string += preview.getExposureTimeString(exposure_time);
+                    iso_exposure_string += preview.getExposureTimeString(exposure_time, true);
                 }
                 if( preview.isVideoRecording() && camera_controller.captureResultHasFrameDuration() ) {
                     long frame_duration = camera_controller.captureResultFrameDuration();
@@ -1396,7 +1463,7 @@ public class DrawPreview {
         }
 
         // padding to align with earlier text
-        final int flash_padding = (int) (1 * scale_font + 0.5f); // convert dps to pixels
+        final int flash_padding = (int) (1 * scale_font + 0.5f); // convert sp to pixels
 
         if( camera_controller != null ) {
             // draw info icons
@@ -1611,6 +1678,24 @@ public class DrawPreview {
                 }
             }
 
+            if( preshots_pref ) {
+                icon_dest.set(location_x2, location_y, location_x2 + icon_size, location_y + icon_size);
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(Color.BLACK);
+                p.setAlpha(64);
+                canvas.drawRect(icon_dest, p);
+                p.setAlpha(255);
+                preshots_drawable.setBounds(icon_dest);
+                preshots_drawable.draw(canvas);
+
+                if( device_ui_rotation == 180 ) {
+                    location_x2 -= icon_size + flash_padding;
+                }
+                else {
+                    location_x2 += icon_size + flash_padding;
+                }
+            }
+
             if( time_ms > last_need_flash_indicator_time + 100 ) {
                 need_flash_indicator = false;
                 String flash_value = preview.getCurrentFlashValue();
@@ -1807,12 +1892,12 @@ public class DrawPreview {
         canvas.save();
         canvas.rotate(ui_rotation, canvas.getWidth()/2.0f, canvas.getHeight()/2.0f);
 
-        if( camera_controller != null && !preview.isPreviewPaused() ) {
+        if( camera_controller != null  ) {
 			/*canvas.drawText("PREVIEW", canvas.getWidth() / 2,
 					canvas.getHeight() / 2, p);*/
 
-            int gap_y = (int) (20 * scale_font + 0.5f); // convert dps to pixels
-            int text_y = (int) (16 * scale_font + 0.5f); // convert dps to pixels
+            int gap_y = (int) (20 * scale_font + 0.5f); // convert sp to pixels
+            int text_y = (int) (16 * scale_font + 0.5f); // convert sp to pixels
             boolean avoid_ui = false;
             // fine tuning to adjust placement of text with respect to the GUI, depending on orientation
             if( ui_placement == MainUI.UIPlacement.UIPLACEMENT_TOP && ( device_ui_rotation == 0 || device_ui_rotation == 180 ) ) {
@@ -1912,20 +1997,22 @@ public class DrawPreview {
                 }*/
             }
 
+            boolean is_preview_paused = preview.isPreviewPaused();
             boolean draw_angle = has_level_angle && show_angle_pref;
             boolean draw_geo_direction = has_geo_direction && show_geo_direction_pref;
-            if( draw_angle ) {
+
+            if( draw_angle && !is_preview_paused ) {
                 int color = Color.WHITE;
-                p.setTextSize(14 * scale_font + 0.5f); // convert dps to pixels
+                p.setTextSize(14 * scale_font + 0.5f); // convert sp to pixels
                 int pixels_offset_x;
                 if( draw_geo_direction ) {
-                    pixels_offset_x = - (int) (35 * scale_font + 0.5f); // convert dps to pixels
+                    pixels_offset_x = - (int) (35 * scale_font + 0.5f); // convert sp to pixels
                     p.setTextAlign(Paint.Align.LEFT);
                 }
                 else {
                     //p.setTextAlign(Paint.Align.CENTER);
                     // slightly better for performance to use Align.LEFT, due to avoid measureText() call in drawTextWithBackground()
-                    pixels_offset_x = - (int) ((level_angle<0 ? 16 : 14) * scale_font + 0.5f); // convert dps to pixels
+                    pixels_offset_x = - (int) ((level_angle<0 ? 16 : 14) * scale_font + 0.5f); // convert sp to pixels
                     p.setTextAlign(Paint.Align.LEFT);
                 }
                 if( Math.abs(level_angle) <= close_level_angle ) {
@@ -1961,18 +2048,19 @@ public class DrawPreview {
                 applicationInterface.drawTextWithBackground(canvas, p, angle_string, color, Color.BLACK, canvas.getWidth() / 2 + pixels_offset_x, text_base_y, MyApplicationInterface.Alignment.ALIGNMENT_BOTTOM, null, MyApplicationInterface.Shadow.SHADOW_OUTLINE, Math.abs(cached_angle) < 10.0 ? text_bounds_angle_single : text_bounds_angle_double);
                 p.setUnderlineText(false);
             }
-            if( draw_geo_direction ) {
+
+            if( draw_geo_direction && !is_preview_paused ) {
                 int color = Color.WHITE;
-                p.setTextSize(14 * scale_font + 0.5f); // convert dps to pixels
+                p.setTextSize(14 * scale_font + 0.5f); // convert sp to pixels
                 int pixels_offset_x;
                 if( draw_angle ) {
-                    pixels_offset_x = (int) (10 * scale_font + 0.5f); // convert dps to pixels
+                    pixels_offset_x = (int) (10 * scale_font + 0.5f); // convert sp to pixels
                     p.setTextAlign(Paint.Align.LEFT);
                 }
                 else {
                     //p.setTextAlign(Paint.Align.CENTER);
                     // slightly better for performance to use Align.LEFT, due to avoid measureText() call in drawTextWithBackground()
-                    pixels_offset_x = - (int) (14 * scale_font + 0.5f); // convert dps to pixels
+                    pixels_offset_x = - (int) (14 * scale_font + 0.5f); // convert sp to pixels
                     p.setTextAlign(Paint.Align.LEFT);
                 }
                 float geo_angle = (float)Math.toDegrees(geo_direction);
@@ -1982,12 +2070,13 @@ public class DrawPreview {
                 String string = String.valueOf(Math.round(geo_angle)) + (char)0x00B0;
                 applicationInterface.drawTextWithBackground(canvas, p, string, color, Color.BLACK, canvas.getWidth() / 2 + pixels_offset_x, text_base_y, MyApplicationInterface.Alignment.ALIGNMENT_BOTTOM, ybounds_text, MyApplicationInterface.Shadow.SHADOW_OUTLINE);
             }
-            if( preview.isOnTimer() ) {
+
+            if( preview.isOnTimer() && !is_preview_paused ) {
                 long remaining_time = (preview.getTimerEndTime() - time_ms + 999)/1000;
                 if( MyDebug.LOG )
                     Log.d(TAG, "remaining_time: " + remaining_time);
                 if( remaining_time > 0 ) {
-                    p.setTextSize(42 * scale_font + 0.5f); // convert dps to pixels
+                    p.setTextSize(42 * scale_font + 0.5f); // convert sp to pixels
                     p.setTextAlign(Paint.Align.CENTER);
                     String time_s;
                     if( remaining_time < 60 ) {
@@ -2000,12 +2089,12 @@ public class DrawPreview {
                     applicationInterface.drawTextWithBackground(canvas, p, time_s, Color.rgb(244, 67, 54), Color.BLACK, canvas.getWidth() / 2, canvas.getHeight() / 2); // Red 500
                 }
             }
-            else if( preview.isVideoRecording() ) {
+            else if( preview.isVideoRecording() && !is_preview_paused ) {
                 long video_time = preview.getVideoTime(false);
                 String time_s = getTimeStringFromSeconds(video_time/1000);
             	/*if( MyDebug.LOG )
 					Log.d(TAG, "video_time: " + video_time + " " + time_s);*/
-                p.setTextSize(14 * scale_font + 0.5f); // convert dps to pixels
+                p.setTextSize(14 * scale_font + 0.5f); // convert sp to pixels
                 p.setTextAlign(Paint.Align.CENTER);
                 int pixels_offset_y = 2*text_y; // avoid overwriting the zoom
                 int color = Color.rgb(244, 67, 54); // Red 500
@@ -2075,11 +2164,11 @@ public class DrawPreview {
                     }
                 }
             }
-            else if( taking_picture && capture_started ) {
+            else if( taking_picture && capture_started && !is_preview_paused ) {
                 if( camera_controller.isCapturingBurst() ) {
                     int n_burst_taken = camera_controller.getNBurstTaken() + 1;
                     int n_burst_total = camera_controller.getBurstTotal();
-                    p.setTextSize(14 * scale_font + 0.5f); // convert dps to pixels
+                    p.setTextSize(14 * scale_font + 0.5f); // convert sp to pixels
                     p.setTextAlign(Paint.Align.CENTER);
                     int pixels_offset_y = 2*text_y; // avoid overwriting the zoom
                     if( device_ui_rotation == 0 && applicationInterface.getPhotoMode() == MyApplicationInterface.PhotoMode.FocusBracketing ) {
@@ -2097,7 +2186,7 @@ public class DrawPreview {
                     long exposure_time = camera_controller.getExposureTime();
                     if( exposure_time >= 500000000L ) {
                         if( ((int)(time_ms / 500)) % 2 == 0 ) {
-                            p.setTextSize(14 * scale_font + 0.5f); // convert dps to pixels
+                            p.setTextSize(14 * scale_font + 0.5f); // convert sp to pixels
                             p.setTextAlign(Paint.Align.CENTER);
                             int pixels_offset_y = 2*text_y; // avoid overwriting the zoom
                             int color = Color.rgb(244, 67, 54); // Red 500
@@ -2107,8 +2196,10 @@ public class DrawPreview {
                 }
             }
             else if( image_queue_full ) {
+                // still display this message even when preview is paused, to make it clear why user can't take more photos
+                // yet
                 if( ((int)(time_ms / 500)) % 2 == 0 ) {
-                    p.setTextSize(14 * scale_font + 0.5f); // convert dps to pixels
+                    p.setTextSize(14 * scale_font + 0.5f); // convert sp to pixels
                     p.setTextAlign(Paint.Align.CENTER);
                     int pixels_offset_y = 2 * text_y; // avoid overwriting the zoom
                     int n_images_to_save = applicationInterface.getImageSaver().getNRealImagesToSave();
@@ -2117,7 +2208,7 @@ public class DrawPreview {
                 }
             }
 
-            if( preview.supportsZoom() && show_zoom_pref && preview.isPreviewStarted() ) {
+            if( preview.supportsZoom() && show_zoom_pref && preview.isPreviewStarted() && !is_preview_paused ) {
                 // don't show if preview not started - otherwise if we're not waiting on UI thread for preview to start (see wait_until_started in
                 // Preview and CameraController), we may see incorrect zoom being shown until preview has started, as in Preview.setupCamera() we only
                 // set the default zoom for CameraController once preview has started
@@ -2129,12 +2220,11 @@ public class DrawPreview {
                 //if( zoom_ratio < 1.0f - 1.0e-5f || zoom_ratio > 1.0f + 1.0e-5f ) {
                 if( zoom_ratio < 1.0f - 1.0e-5f || zoom_ratio > 1.1f - 1.0e-5f ) {
                     // Convert the dps to pixels, based on density scale
-                    p.setTextSize(14 * scale_font + 0.5f); // convert dps to pixels
+                    p.setTextSize(14 * scale_font + 0.5f); // convert sp to pixels
                     p.setTextAlign(Paint.Align.CENTER);
                     applicationInterface.drawTextWithBackground(canvas, p, getContext().getResources().getString(R.string.zoom) + ": " + zoom_ratio +"x", Color.WHITE, Color.BLACK, canvas.getWidth() / 2, text_base_y - text_y, MyApplicationInterface.Alignment.ALIGNMENT_BOTTOM, ybounds_text, MyApplicationInterface.Shadow.SHADOW_OUTLINE);
                 }
             }
-
         }
         else if( camera_controller == null ) {
 			/*if( MyDebug.LOG ) {
@@ -2142,9 +2232,9 @@ public class DrawPreview {
 				Log.d(TAG, "width " + canvas.getWidth() + " height " + canvas.getHeight());
 			}*/
             p.setColor(Color.WHITE);
-            p.setTextSize(14 * scale_font + 0.5f); // convert dps to pixels
+            p.setTextSize(14 * scale_font + 0.5f); // convert sp to pixels
             p.setTextAlign(Paint.Align.CENTER);
-            int pixels_offset = (int) (20 * scale_font + 0.5f); // convert dps to pixels
+            int pixels_offset = (int) (20 * scale_font + 0.5f); // convert sp to pixels
             if( preview.hasPermissions() ) {
                 if( preview.openCameraFailed() ) {
                     canvas.drawText(getContext().getResources().getString(R.string.failed_to_open_camera_1), canvas.getWidth() / 2.0f, canvas.getHeight() / 2.0f, p);
@@ -2571,24 +2661,11 @@ public class DrawPreview {
             canvas.restore();
         }
 
-        if( allow_angle_lines && auto_stabilise_pref && preview.hasLevelAngleStable() && !preview.isVideo() ) {
-            // although auto-level is supported for photos taken in video mode, there's the risk that it's misleading to display
-            // the guide when in video mode!
-            double level_angle = preview.getLevelAngle();
-            double auto_stabilise_level_angle = level_angle;
-            //double auto_stabilise_level_angle = angle;
-            while( auto_stabilise_level_angle < -90 )
-                auto_stabilise_level_angle += 180;
-            while( auto_stabilise_level_angle > 90 )
-                auto_stabilise_level_angle -= 180;
-            double level_angle_rad_abs = Math.abs( Math.toRadians(auto_stabilise_level_angle) );
-
-            int w1 = canvas.getWidth();
-            int h1 = canvas.getHeight();
-            double w0 = (w1 * Math.cos(level_angle_rad_abs) + h1 * Math.sin(level_angle_rad_abs));
-            double h0 = (w1 * Math.sin(level_angle_rad_abs) + h1 * Math.cos(level_angle_rad_abs));
-
-            if( ImageSaver.autoStabiliseCrop(auto_stabilise_crop, level_angle_rad_abs, w0, h0, w1, h1, canvas.getWidth(), canvas.getHeight()) ) {
+        //if( allow_angle_lines && auto_stabilise_pref && preview.hasLevelAngleStable() && !preview.isVideo() )
+        {
+            //if( PostProcessing.autoStabiliseCrop(auto_stabilise_crop, level_angle_rad_abs, w0, h0, w1, h1, canvas.getWidth(), canvas.getHeight()) )
+            if( has_auto_stabilise_crop )
+            {
                 int w2 = auto_stabilise_crop[0];
                 int h2 = auto_stabilise_crop[1];
                 int cx = canvas.getWidth()/2;
@@ -2598,6 +2675,9 @@ public class DrawPreview {
                 float top = (canvas.getHeight() - h2)/2.0f;
                 float right = (canvas.getWidth() + w2)/2.0f;
                 float bottom = (canvas.getHeight() + h2)/2.0f;
+
+                double level_angle = preview.getLevelAngle();
+                //double level_angle = preview.getOrigLevelAngle();
 
                 canvas.save();
                 canvas.rotate((float)-level_angle, cx, cy);
@@ -2625,12 +2705,19 @@ public class DrawPreview {
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(stroke_width);
 
+                if( showTakePhotoBorderEffect(camera_controller) ) {
+                    // for auto-level, border effect for taking photos is done here, so it's rotated
+                    p.setColor(Color.WHITE);
+                    p.setStrokeWidth(take_photo_border_stroke_width);
+                }
+
                 canvas.drawRect(left, top, right, bottom, p);
 
                 canvas.restore();
 
                 p.setStyle(Paint.Style.FILL); // reset
                 p.setAlpha(255); // reset
+                p.setStrokeWidth(stroke_width); // reset
             }
         }
     }
@@ -2806,6 +2893,10 @@ public class DrawPreview {
         this.dim_preview = DimPreview.DIM_PREVIEW_OFF;
     }
 
+    private boolean showTakePhotoBorderEffect(CameraController camera_controller) {
+        return camera_controller != null && taking_picture && !front_screen_flash && take_photo_border_pref;
+    }
+
     public void onDrawPreview(Canvas canvas) {
 		/*if( MyDebug.LOG )
 			Log.d(TAG, "onDrawPreview");*/
@@ -2943,16 +3034,41 @@ public class DrawPreview {
             device_ui_rotation = MainActivity.getRotationFromSystemOrientation(system_orientation);
         }
 
-        if( camera_controller != null && taking_picture && !front_screen_flash && take_photo_border_pref ) {
+        if( !has_auto_stabilise_crop && showTakePhotoBorderEffect(camera_controller) ) {
+            // if has_auto_stabilise_crop==true, then the take photo border effect is drawn as part of drawing the auto-level indicator
             p.setColor(Color.WHITE);
             p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(stroke_width);
-            float this_stroke_width = (5.0f * scale_dp + 0.5f); // convert dps to pixels
-            p.setStrokeWidth(this_stroke_width);
+            p.setStrokeWidth(take_photo_border_stroke_width);
             canvas.drawRect(0.0f, 0.0f, canvas.getWidth(), canvas.getHeight(), p);
             p.setStyle(Paint.Style.FILL); // reset
             p.setStrokeWidth(stroke_width); // reset
         }
+
+        has_auto_stabilise_crop = false;
+        if( camera_controller != null && !preview.isPreviewPaused() && auto_stabilise_pref && preview.hasLevelAngleStable() && !preview.isVideo() ) {
+            // although auto-level is supported for photos taken in video mode, there's the risk that it's misleading to display
+            // the guide when in video mode!
+            double auto_stabilise_level_angle = preview.getLevelAngle();
+            //double auto_stabilise_level_angle = preview.getOrigLevelAngle();
+			/*if( MyDebug.LOG )
+				Log.d(TAG, "auto_stabilise_level_angle: " + auto_stabilise_level_angle);*/
+            //double auto_stabilise_level_angle = angle;
+            while( auto_stabilise_level_angle < -90 )
+                auto_stabilise_level_angle += 180;
+            while( auto_stabilise_level_angle > 90 )
+                auto_stabilise_level_angle -= 180;
+            double level_angle_rad_abs = Math.abs( Math.toRadians(auto_stabilise_level_angle) );
+
+            int w1 = canvas.getWidth();
+            int h1 = canvas.getHeight();
+            double w0 = (w1 * Math.cos(level_angle_rad_abs) + h1 * Math.sin(level_angle_rad_abs));
+            double h0 = (w1 * Math.sin(level_angle_rad_abs) + h1 * Math.cos(level_angle_rad_abs));
+
+            if( PostProcessing.autoStabiliseCrop(auto_stabilise_crop, level_angle_rad_abs, w0, h0, w1, h1, canvas.getWidth(), canvas.getHeight()) ) {
+                has_auto_stabilise_crop = true;
+            }
+        }
+
         drawGrids(canvas);
 
         drawCropGuides(canvas);

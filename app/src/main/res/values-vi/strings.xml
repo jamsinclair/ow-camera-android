@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Hiệu ứng máy ảnh</string>
     <string name="preference_auto_stabilise">Chống rung tự động</string>
-    <string name="preference_auto_stabilise_summary">Hình ảnh sẽ được tự động điều chỉnh để đạt mức cân bằng (chụp ảnh sẽ chậm hơn và có thể bị lỗi trên các thiết bị có bộ nhớ quá thấp)</string>
     <string name="preference_color_effect">Thiết lập hiệu ứng màu</string>
     <string name="preference_color_effect_summary">Áp dụng hiệu ứng màu đã chọn cho ảnh</string>
     <string name="preference_scene_mode">Thiết lập chế độ cảnh</string>
@@ -173,9 +172,9 @@
     <string name="preference_quality_summary">Thiết lập chất lượng hình ảnh khi lưu tệp JPEG hoặc WebP (giá trị mặc định là 90%%). Không áp dụng cho định dạng hình ảnh PNG.\n%s</string> <!-- '%' is encoded as '%%' - a single % can crash devices, and this isn't picked up by Android Lint! -->
     <string name="preference_raw">RAW</string>
     <string name="preference_location">Lưu dữ liệu vị trí (gắn thẻ địa lý)</string>
-    <string name="preference_location_summary">Lưu trữ dữ liệu vị trí GPS trong ảnh và video (đối với ảnh, dữ liệu vị trí chỉ có thể được lưu trữ ở định dạng JPEG và DNG)</string>
+    <string name="preference_location_summary">Lưu trữ dữ liệu vị trí GPS trong ảnh và video</string>
     <string name="preference_gps_direction">Lưu hướng la bàn</string>
-    <string name="preference_gps_direction_summary">Lưu trữ hướng la bàn GPS trong ảnh (chỉ định dạng JPEG)</string>
+    <string name="preference_gps_direction_summary">Lưu trữ hướng la bàn GPS trong ảnh (chỉ định dạng JPEG, v.v.)</string>
     <string name="preference_require_location">Yêu cầu dữ liệu vị trí</string>
     <string name="preference_require_location_summary">Khi dữ liệu vị trí được kích hoạt, chỉ có thể chụp ảnh/quay video nếu dữ liệu vị trí khả dụng</string>
     <string name="preference_stamp">Đóng dấu hình ảnh</string>
@@ -222,8 +221,6 @@
     <string name="preference_category_online">Xem thêm</string>
     <string name="preference_online_help">Trợ giúp trực tuyến</string>
     <string name="preference_online_help_summary">Truy cập trang chủ Open Camera bằng trình duyệt của bạn</string>
-    <string name="preference_use_camera2">Sử dụng Camera2 API</string>
-    <string name="preference_use_camera2_summary">Kích hoạt các tính năng bổ sung như chế độ thủ công với các tùy chọn phơi sáng, lấy nét, cân bằng trắng và lưu ảnh RAW (nếu được hỗ trợ), có thể không hoạt động trên một số thiết bị (ứng dụng sẽ khởi động lại)</string>
     <string name="preference_about">Giới thiệu</string>
     <string name="preference_about_summary">Thông tin ứng dụng và gỡ lỗi</string>
     <string name="preference_reset">Khôi phục cài đặt</string>
@@ -272,7 +269,6 @@
 
     <string name="audio_control_start">Bắt đầu nghe</string>
     <string name="audio_control_stop">Ngừng nghe</string>
-    <string name="speech_recognizer_started">Nói cheese</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
     <string name="audio_listener_started">Tạo tiếng động lớn</string>
 
     <string name="auto_stabilise_info">Hình ảnh sẽ được điều chỉnh để đạt mức cân bằng.\n\nLưu ý ảnh sẽ có độ phân giải thấp hơn một chút (do phải xoay và cắt xén).</string>
@@ -300,8 +296,7 @@
     <string name="permission_rationale_camera">Quyền máy ảnh cần được cấp phép để kích hoạt máy ảnh</string>
     <string name="permission_rationale_record_audio">Quyền micrô cần được cấp phép để quay video với âm thanh, cũng như sử dụng các tùy chọn Điều khiển âm thanh</string>
 
-    <string name="preference_category_photo_debugging">Tùy chọn gỡ lỗi</string>
-    <string name="preference_category_video_debugging">Tùy chọn gỡ lỗi</string>
+    <string name="preference_category_debugging">Tùy chọn gỡ lỗi</string>
     <string name="preference_camera2_fake_flash">Sử dụng phương thức thay thế flash</string>
     <string name="preference_camera2_fake_flash_summary">Kích hoạt tính năng này nếu thiết bị của bạn gặp sự cố flash với Camera2 API</string>
 
@@ -447,11 +442,11 @@
 
     <string name="preference_video_fps_default">Mặc định</string>
 
-    <string name="preference_category_exif_tags">Tùy chỉnh thẻ EXIF</string>
+    <string name="preference_category_exif_tags">Tùy chỉnh thẻ Exif</string>
     <string name="preference_exif_artist">Nghệ sĩ</string>
-    <string name="preference_exif_artist_summary">Văn bản được lưu trữ trong thẻ Nghệ sĩ (chỉ định dạng JPEG, để trống là không ghi)</string>
+    <string name="preference_exif_artist_summary">Văn bản được lưu trữ trong thẻ Nghệ sĩ (chỉ định dạng JPEG, v.v., để trống là không ghi)</string>
     <string name="preference_exif_copyright">Bản quyền</string>
-    <string name="preference_exif_copyright_summary">Văn bản được lưu trữ trong thẻ Bản quyền (chỉ định dạng JPEG, để trống là không ghi)</string>
+    <string name="preference_exif_copyright_summary">Văn bản được lưu trữ trong thẻ Bản quyền (chỉ định dạng JPEG, v.v., để trống là không ghi)</string>
 
     <string name="processing">Đang xử lý…</string>
 
@@ -782,6 +777,5 @@
 
     <string name="preference_audio_control_none">Không</string>
     <string name="preference_audio_control_noise">Tiếng động lớn</string>
-    <string name="preference_audio_control_voice">Tiếng cheese</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
 </resources>

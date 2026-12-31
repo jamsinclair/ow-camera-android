@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Efectos de cámara</string>
     <string name="preference_auto_stabilise">Nivel automático</string>
-    <string name="preference_auto_stabilise_summary">Las Imágenes serán rotadas automáticamente para que esten niveladas perfectamente (sólo fotos) (la toma de fotos es mas lenta y puede que falle en dispositivos con poca memoria)</string>
     <string name="preference_color_effect">Aplicar un efecto de color</string>
     <string name="preference_color_effect_summary">Aplica el efecto de color seleccionado a la foto</string>
     <string name="preference_scene_mode">Aplicar modo de escena</string>
@@ -222,8 +221,6 @@
     <string name="preference_category_online">Varios</string>
     <string name="preference_online_help">Ayuda en línea</string>
     <string name="preference_online_help_summary">Inicie el sitio web de Open Camera en su navegador</string>
-    <string name="preference_use_camera2">Utiliza Camera2 API</string>
-    <string name="preference_use_camera2_summary">Utiliza la Camara2 - ofrece funcionalidades extra, pero esta en fase experimental (causara un reseteo de la aplicación)</string>
     <string name="preference_about">Acerca de</string>
     <string name="preference_about_summary">Información de aplicación y depuración</string>
     <string name="preference_reset">Restablecer ajustes</string>
@@ -272,7 +269,6 @@
 
     <string name="audio_control_start">Comenzar a escuchar el audio</string>
     <string name="audio_control_stop">Detener la escucha de audio</string>
-    <string name="speech_recognizer_started">Decir \"cheese\"</string>
     <string name="audio_listener_started">Introducir un ruido fuerte</string>
 
     <string name="auto_stabilise_info">El nivel automático rotará ligeramente las fotos para que aparezcan niveladas.\n\nTenga en cuenta que las imágenes saldrán con una resolución ligeramente menor (debido a la rotación y al recorte que se requiere).</string>
@@ -298,8 +294,7 @@
     <string name="permission_rationale_title">Permiso requerido</string>
     <string name="permission_rationale_camera">Se requiere el permiso de la cámara para habilitarla</string>
 
-    <string name="preference_category_photo_debugging">Opciones de depuración</string>
-    <string name="preference_category_video_debugging">Opciones de depuración</string>
+    <string name="preference_category_debugging">Opciones de depuración</string>
     <string name="preference_camera2_fake_flash">Utilizar un método de flash alternativo</string>
     <string name="preference_camera2_fake_flash_summary">Habilitar si su dispositivo tiene un comportamiento erróneo del flash con la API Camera2</string>
 
@@ -444,9 +439,9 @@
     <string name="high_speed">Alta velocidad</string>
 
     <string name="preference_exif_artist">Autor</string>
-    <string name="preference_exif_artist_summary">Texto para almacenar en los metadatos de la imagen para la etiqueta del Autor (formato JPEG solamente). (Déjelo en blanco para ninguno)</string>
+    <string name="preference_exif_artist_summary">Texto para almacenar en los metadatos de la imagen para la etiqueta del Autor (formato JPEG etc solamente). (Déjelo en blanco para ninguno)</string>
     <string name="preference_exif_copyright">Copyright</string>
-    <string name="preference_exif_copyright_summary">Texto para almacenar en los metadatos de la imagen para la etiqueta de Copyright (formato JPEG solamente). (Déjelo en blanco para ninguno)</string>
+    <string name="preference_exif_copyright_summary">Texto para almacenar en los metadatos de la imagen para la etiqueta de Copyright (formato JPEG etc solamente). (Déjelo en blanco para ninguno)</string>
 
     <string name="processing">Procesando…</string>
 
@@ -596,6 +591,5 @@
 
     <string name="preference_audio_control_none">Ninguno</string>
     <string name="preference_audio_control_noise">Ruido fuerte</string>
-    <string name="preference_audio_control_voice">Comando de voz: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
 </resources>
