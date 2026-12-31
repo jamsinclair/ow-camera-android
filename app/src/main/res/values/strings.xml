@@ -1070,8 +1070,10 @@
     </string>
 
     <string name="preference_screen_licences" translatable="false">Open Source licences</string>
+    <!-- Pebble Changes Start -->
     <string name="preference_licence_open_camera" translatable="false">OW Camera 2 for Pebble</string>
-    <string name="preference_licence_open_camera_text" translatable="false">OW Camera 2 for Pebble is © 2026 jamsinclair, released under the GPL v3 or later. Tap here for full licence text and terms of service.</string>
+    <string name="preference_licence_open_camera_text" translatable="false">OW Camera 2 for Pebble is based on OpenCamera, © 2013–2026 Mark Harman. Modifications © 2026 jamsinclair. Released under the GPL v3 or later. Tap here for full licence text and terms of service.</string>
+    <!-- Pebble Changes End -->
     <string name="preference_licence_androidx" translatable="false">AndroidX libraries</string>
     <string name="preference_licence_androidx_text" translatable="false">Open Camera uses the AndroidX/Jetpack libraries
         under the Apache license version 2.0. Tap here for full licence text.</string>
@@ -1087,15 +1089,17 @@
     <string name="preference_licence_online_text" translatable="false">Please tap here for full online licensing information (opens in your browser).</string>
 
     <!-- There's no point translating the What's New text (and shouldn't be included in language-specific strings.xml) - it'll be updated constantly, and change each version -->
+    <!-- Pebble Changes Start -->
     <string name="whats_new_text" translatable="false">
         <small>[This dialog is shown when Open Camera is updated. You can disable it under
             Settings/On screen GUI/Show What\'s New dialog.]</small>
-        \n\n<b>v1.0.0:</b>\n
+        \n\n<b>v2.0:</b>\n
         <ul>
-            <li>Initial release of OW Camera 2 for Pebble on Google Play Store, based on OpenCamera 1.5.5.</li>
+            <li>Initial release of OW Camera 2 for Pebble on Google Play Store, based on OpenCamera 1.55.</li>
             <li>Adds support for Pebble smartwatches remote shutter control.</li>
         </ul>
     </string>
+    <!-- Pebble Changes End -->
 
     <!-- Pebble Strings -->
     <string name="preference_show_pebble_watch">Show Pebble Watch icon</string>
