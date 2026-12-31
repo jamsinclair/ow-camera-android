@@ -8,6 +8,7 @@ import net.sourceforge.opencamera.preview.VideoProfile;
 import net.sourceforge.opencamera.remotecontrol.BluetoothRemoteControl;
 import net.sourceforge.opencamera.ui.DrawPreview;
 import net.sourceforge.opencamera.ui.FolderChooserDialog;
+import net.sourceforge.opencamera.ui.HorizontalWheelView;
 import net.sourceforge.opencamera.ui.MainUI;
 import net.sourceforge.opencamera.ui.ManualSeekbars;
 import net.sourceforge.opencamera.PebbleHelper;
@@ -34,11 +35,11 @@ import java.util.concurrent.Future;
 import android.Manifest;
 import android.app.Fragment;
 import android.content.pm.PackageInfo;
+import android.content.res.TypedArray;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Insets;
-import android.graphics.Matrix;
 import android.graphics.Point;
 import android.graphics.PorterDuff;
 import android.hardware.Sensor;
@@ -65,7 +66,6 @@ import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.app.KeyguardManager;
 import android.content.ActivityNotFoundException;
-import android.content.ContentResolver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -75,27 +75,21 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.speech.tts.TextToSpeech;
 
+import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
-import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
-import androidx.exifinterface.media.ExifInterface;
 
 import android.text.Html;
-import android.text.InputFilter;
-import android.text.InputType;
-import android.text.Spanned;
 import android.util.Log;
 import android.util.Size;
 import android.util.SizeF;
 import android.view.GestureDetector;
 import android.view.GestureDetector.SimpleOnGestureListener;
-import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
-import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MotionEvent;
 import android.view.OrientationEventListener;
@@ -107,7 +101,6 @@ import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.animation.AccelerateDecelerateInterpolator;
-import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.SeekBar;
 import android.widget.SeekBar.OnSeekBarChangeListener;
@@ -122,7 +115,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
     private static int activity_count = 0;
 
-    private boolean app_is_paused = true;
+    private boolean app_is_paused = true; // whether activity is paused
 
     private SensorManager mSensorManager;
     private Sensor mSensorAccelerometer;
@@ -138,6 +131,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
     private SoundPoolManager soundPoolManager;
     private MagneticSensor magneticSensor;
     //private SpeechControl speechControl;
+    private MultiCamHandler multiCamHandler;
 
     private Preview preview;
     private OrientationEventListener orientationEventListener;
@@ -146,8 +140,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
     private boolean supports_auto_stabilise;
     private boolean supports_force_video_4k;
     private boolean supports_camera2;
-    private SaveLocationHistory save_location_history; // save location for non-SAF
-    private SaveLocationHistory save_location_history_saf; // save location for SAF (only initialised when SAF is used)
+    private SaveLocationHandler saveLocationHandler;
     private boolean saf_dialog_from_preferences; // if a SAF dialog is opened, this records whether we opened it from the Preferences
     private boolean camera_in_background; // whether the camera is covered by a fragment/dialog (such as settings or folder picker)
     private GestureDetector gestureDetector;
@@ -207,24 +200,10 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
     public static volatile Insets test_insets; // test insets for WindowInsets.Type.navigationBars() | WindowInsets.Type.displayCutout()
     public static volatile Insets test_cutout_insets; // test insets for WindowInsets.Type.displayCutout()
 
-    // whether this is a multi-camera device (note, this isn't simply having more than 1 camera, but also having more than one with the same facing)
-    // note that in most cases, code should check the MultiCamButtonPreferenceKey preference as well as the is_multi_cam flag,
-    // this can be done via isMultiCamEnabled().
-    private boolean is_multi_cam;
-    // These lists are lists of camera IDs with the same "facing" (front, back or external).
-    // Only initialised if is_multi_cam==true.
-    private List<Integer> back_camera_ids;
-    private List<Integer> front_camera_ids;
-    private List<Integer> other_camera_ids;
-
     private final ToastBoxer switch_video_toast = new ToastBoxer();
     private final ToastBoxer screen_locked_toast = new ToastBoxer();
-    private final ToastBoxer stamp_toast = new ToastBoxer();
     private final ToastBoxer changed_auto_stabilise_toast = new ToastBoxer();
-    private final ToastBoxer white_balance_lock_toast = new ToastBoxer();
-    private final ToastBoxer exposure_lock_toast = new ToastBoxer();
     private final ToastBoxer audio_control_toast = new ToastBoxer();
-    private final ToastBoxer store_location_toast = new ToastBoxer();
     private boolean block_startup_toast = false; // used when returning from Settings/Popup - if we're displaying a toast anyway, don't want to display the info toast too
     private String push_info_toast_text; // can be used to "push" extra text to the info text for showPhotoVideoToast()
     private boolean push_switched_camera = false; // whether to display animation for switching front/back cameras
@@ -299,6 +278,10 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         activity_count++;
         if( MyDebug.LOG )
             Log.d(TAG, "activity_count: " + activity_count);
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM ) {
+            // whilst in theory this is redundant (since edge-to-edge is enabled by default on Android 15+ anyway), maybe it'll stop the Google Play warning?
+            EdgeToEdge.enable(this);
+        }
         //EdgeToEdge.enable(this, SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT)); // test edge-to-edge on pre-Android 15
         super.onCreate(savedInstanceState);
 
@@ -395,13 +378,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         if( MyDebug.LOG )
             Log.d(TAG, "onCreate: time after setting window flags: " + (System.currentTimeMillis() - debug_time));
 
-        save_location_history = new SaveLocationHistory(this, PreferenceKeys.SaveLocationHistoryBasePreferenceKey, getStorageUtils().getSaveLocation());
-        checkSaveLocations();
-        if( applicationInterface.getStorageUtils().isUsingSAF() ) {
-            if( MyDebug.LOG )
-                Log.d(TAG, "create new SaveLocationHistory for SAF");
-            save_location_history_saf = new SaveLocationHistory(this, PreferenceKeys.SaveLocationHistorySAFBasePreferenceKey, getStorageUtils().getSaveLocationSAF());
-        }
+        this.saveLocationHandler = new SaveLocationHandler(this);
         if( MyDebug.LOG )
             Log.d(TAG, "onCreate: time after updating folder history: " + (System.currentTimeMillis() - debug_time));
 
@@ -481,57 +458,11 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
         // Setup multi-camera buttons (must be done after creating preview so we know which Camera API is being used,
         // and before initialising on-screen visibility).
-        // We only allow the separate icon for switching cameras if:
-        // - there are at least 2 types of "facing" camera, and
-        // - there are at least 2 cameras with the same "facing".
-        // If there are multiple cameras but all with different "facing", then the switch camera
-        // icon is used to iterate over all cameras.
-        // If there are more than two cameras, but all cameras have the same "facing, we still stick
-        // with using the switch camera icon to iterate over all cameras.
-        int n_cameras = preview.getCameraControllerManager().getNumberOfCameras();
-        if( n_cameras > 2 ) {
-            this.back_camera_ids = new ArrayList<>();
-            this.front_camera_ids = new ArrayList<>();
-            this.other_camera_ids = new ArrayList<>();
-            for(int i=0;i<n_cameras;i++) {
-                switch( preview.getCameraControllerManager().getFacing(i) ) {
-                    case FACING_BACK:
-                        back_camera_ids.add(i);
-                        break;
-                    case FACING_FRONT:
-                        front_camera_ids.add(i);
-                        break;
-                    default:
-                        // we assume any unknown cameras are also external
-                        other_camera_ids.add(i);
-                        break;
-                }
-            }
-            boolean multi_same_facing = back_camera_ids.size() >= 2 || front_camera_ids.size() >= 2 || other_camera_ids.size() >= 2;
-            int n_facing = 0;
-            if( !back_camera_ids.isEmpty() )
-                n_facing++;
-            if( !front_camera_ids.isEmpty() )
-                n_facing++;
-            if( !other_camera_ids.isEmpty() )
-                n_facing++;
-            this.is_multi_cam = multi_same_facing && n_facing >= 2;
-            //this.is_multi_cam = false; // test
-            if( MyDebug.LOG ) {
-                Log.d(TAG, "multi_same_facing: " + multi_same_facing);
-                Log.d(TAG, "n_facing: " + n_facing);
-                Log.d(TAG, "is_multi_cam: " + is_multi_cam);
-            }
-
-            if( !is_multi_cam ) {
-                this.back_camera_ids = null;
-                this.front_camera_ids = null;
-                this.other_camera_ids = null;
-            }
-        }
+        this.multiCamHandler = new MultiCamHandler(preview.getCameraControllerManager());
 
         // initialise on-screen button visibility
         View switchCameraButton = findViewById(R.id.switch_camera);
+        final int n_cameras = preview.getCameraControllerManager().getNumberOfCameras();
         switchCameraButton.setVisibility(n_cameras > 1 ? View.VISIBLE : View.GONE);
         // switchMultiCameraButton visibility updated below in mainUI.updateOnScreenIcons(), as it also depends on user preference
         View speechRecognizerButton = findViewById(R.id.audio_control);
@@ -557,7 +488,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         zoomSeekbar.setVisibility(View.INVISIBLE);
 
         // initialise state of on-screen icons
-        mainUI.updateOnScreenIcons();
+        mainUI.getOnScreenIcons().updateOnScreenIcons();
 
         if( MainActivity.lock_to_landscape ) {
             // listen for orientation event change (only required if lock_to_landscape==true
@@ -769,6 +700,8 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         // handle on back behaviour
         popupOnBackPressedCallback = new PopupOnBackPressedCallback(false);
         this.getOnBackPressedDispatcher().addCallback(this, popupOnBackPressedCallback);
+        exposureOnBackPressedCallback = new ExposureOnBackPressedCallback(false);
+        this.getOnBackPressedDispatcher().addCallback(this, exposureOnBackPressedCallback);
         pausePreviewOnBackPressedCallback = new PausePreviewOnBackPressedCallback(false);
         this.getOnBackPressedDispatcher().addCallback(this, pausePreviewOnBackPressedCallback);
         screenLockOnBackPressedCallback = new ScreenLockOnBackPressedCallback(false);
@@ -812,15 +745,14 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
     /** Whether this is a multi camera device, and the user preference is set to enable the multi-camera button.
      */
     public boolean isMultiCamEnabled() {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-        return is_multi_cam && sharedPreferences.getBoolean(PreferenceKeys.MultiCamButtonPreferenceKey, true);
+        return multiCamHandler.isMultiCamEnabled(this);
     }
 
     /** Whether this is a multi camera device, whether or not the user preference is set to enable
      *  the multi-camera button.
      */
     public boolean isMultiCam() {
-        return is_multi_cam;
+        return multiCamHandler.isMultiCam();
     }
 
     /* Returns the camera Id in use by the preview - or the one we requested, if the camera failed
@@ -854,19 +786,8 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         }
         if( isMultiCamEnabled() ) {
             int cameraId = getActualCameraId();
-            switch( preview.getCameraControllerManager().getFacing(cameraId) ) {
-                case FACING_BACK:
-                    if( back_camera_ids.size() > 1 )
-                        return true;
-                    break;
-                case FACING_FRONT:
-                    if( front_camera_ids.size() > 1 )
-                        return true;
-                    break;
-                default:
-                    if( other_camera_ids.size() > 1 )
-                        return true;
-                    break;
+            if( this.multiCamHandler.hasMultiCameras(preview.getCameraControllerManager().getFacing(cameraId)) ) {
+                return true;
             }
         }
         return false;
@@ -1014,7 +935,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         else if( ACTION_SHORTCUT_GALLERY.equals(action) ) {
             if( MyDebug.LOG )
                 Log.d(TAG, "launching from application shortcut for Open Camera: gallery");
-            openGallery();
+            applicationInterface.getStorageUtils().openGallery();
         }
         else if( ACTION_SHORTCUT_SETTINGS.equals(action) ) {
             if( MyDebug.LOG )
@@ -1128,167 +1049,20 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         }
     }
 
-    /** Handles users updating to a version with scoped storage (this could be Android 10 users upgrading
-     *  to the version of Open Camera with scoped storage; or users who later upgrade to Android 10).
-     *  With scoped storage, we no longer support saving outside of DCIM/ when not using SAF.
-     *  This updates if necessary both the current save location, and the save folder history.
-     */
-    private void checkSaveLocations() {
-        if( MyDebug.LOG )
-            Log.d(TAG, "checkSaveLocations");
-        if( useScopedStorage() ) {
-            SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-            boolean any_changes = false;
-            String save_location = getStorageUtils().getSaveLocation();
-            CheckSaveLocationResult res = checkSaveLocation(save_location);
-            if( !res.res ) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "save_location not valid with scoped storage: " + save_location);
-                String new_folder;
-                if( res.alt == null ) {
-                    // no alternative, fall back to default
-                    new_folder = "OpenCamera";
-                }
-                else {
-                    // replace with the alternative
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "alternative: " + res.alt);
-                    new_folder = res.alt;
-                }
-                SharedPreferences.Editor editor = sharedPreferences.edit();
-                editor.putString(PreferenceKeys.SaveLocationPreferenceKey, new_folder);
-                editor.apply();
-                any_changes = true;
-            }
-
-            // now check history
-            // go backwards so we can remove easily
-            for(int i=save_location_history.size()-1;i>=0;i--) {
-                String this_location = save_location_history.get(i);
-                res = checkSaveLocation(this_location);
-                if( !res.res ) {
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "save_location in history " + i + " not valid with scoped storage: " + this_location);
-                    if( res.alt == null ) {
-                        // no alternative, remove
-                        save_location_history.remove(i);
-                    }
-                    else {
-                        // replace with the alternative
-                        if( MyDebug.LOG )
-                            Log.d(TAG, "alternative: " + res.alt);
-                        save_location_history.set(i, res.alt);
-                    }
-                    any_changes = true;
-                }
-            }
-
-            if( any_changes ) {
-                this.save_location_history.updateFolderHistory(this.getStorageUtils().getSaveLocation(), false);
-            }
-        }
-    }
-
-    /** Result from checkSaveLocation. Ideally we'd just use android.util.Pair, but that's not mocked
-     *  for use in unit tests.
-     *  See checkSaveLocation() for documentation.
-     */
-    public static class CheckSaveLocationResult {
-        final boolean res;
-        final String alt;
-
-        public CheckSaveLocationResult(boolean res, String alt) {
-            this.res = res;
-            this.alt = alt;
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            if( !(o instanceof CheckSaveLocationResult) ) {
-                return false;
-            }
-            CheckSaveLocationResult that = (CheckSaveLocationResult)o;
-            // stop dumb inspection that suggests replacing warning with an error(!) (Objects class is not available on all API versions)
-            // and the other inspection suggests replacing with code that would cause a nullpointerexception
-            //noinspection EqualsReplaceableByObjectsCall,StringEquality
-            return that.res == this.res && ( (that.alt == this.alt) || (that.alt != null && that.alt.equals(this.alt) ) );
-            //return that.res == this.res && ( (that.alt == this.alt) || (that.alt != null && that.alt.equals(this.alt) ) );
-        }
-
-        @Override
-        public int hashCode() {
-            return (res ? 1249 : 1259) ^ (alt == null ? 0 : alt.hashCode());
-        }
-
-        @NonNull
-        @Override
-        public String toString() {
-            return "CheckSaveLocationResult{" + res + " , " + alt + "}";
-        }
-    }
-
-    public static CheckSaveLocationResult checkSaveLocation(final String folder) {
-        return checkSaveLocation(folder, null);
-    }
-
-    /** Checks to see if the supplied folder (in the format as used by our preferences) is supported
-     *  with scoped storage.
-     * @return The Boolean is always non-null, and returns whether the save location is valid.
-     *         If the return is false, then if the String is non-null, this stores an alternative
-     *         form that is valid. If null, there is no valid alternative.
-     * @param base_folder This should normally be null, but can be used to specify manually the
-     *                    folder instead of using StorageUtils.getBaseFolder() - needed for unit
-     *                    tests as Environment class (for Environment.getExternalStoragePublicDirectory())
-     *                    is not mocked.
-     */
-    public static CheckSaveLocationResult checkSaveLocation(final String folder, String base_folder) {
-        /*if( MyDebug.LOG )
-            Log.d(TAG, "DCIM path: " + Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM).getAbsolutePath());*/
-        if( StorageUtils.saveFolderIsFull(folder) ) {
-            if( MyDebug.LOG )
-                Log.d(TAG, "checkSaveLocation for full path: " + folder);
-            // But still check to see if the full path is part of DCIM. Since when using the
-            // file dialog method with non-scoped storage, if the user specifies multiple subfolders
-            // e.g. DCIM/blah_a/blah_b, we don't spot that in FolderChooserDialog.useFolder(), and
-            // instead still store that as the full path.
-
-            if( base_folder == null )
-                base_folder = StorageUtils.getBaseFolder().getAbsolutePath();
-            // strip '/' as last character - makes it easier to also spot cases where the folder is the
-            // DCIM folder, but doesn't have a '/' last character
-            if( !base_folder.isEmpty() && base_folder.charAt(base_folder.length()-1) == '/' )
-                base_folder = base_folder.substring(0, base_folder.length()-1);
-            if( MyDebug.LOG )
-                Log.d(TAG, "    compare to base_folder: " + base_folder);
-            String alt_folder = null;
-            if( folder.startsWith(base_folder) ) {
-                alt_folder = folder.substring(base_folder.length());
-                // also need to strip the first '/' if it exists
-                if( !alt_folder.isEmpty() && alt_folder.charAt(0) == '/' )
-                    alt_folder = alt_folder.substring(1);
-            }
-
-            return new CheckSaveLocationResult(false, alt_folder);
-        }
-        else {
-            // already in expected format (indicates a sub-folder of DCIM)
-            return new CheckSaveLocationResult(true, null);
-        }
-    }
-
     private void preloadIcons(int icons_id) {
         long debug_time = 0;
         if( MyDebug.LOG ) {
             Log.d(TAG, "preloadIcons: " + icons_id);
             debug_time = System.currentTimeMillis();
         }
-        String [] icons = getResources().getStringArray(icons_id);
-        for(String icon : icons) {
-            int resource = getResources().getIdentifier(icon, null, this.getApplicationContext().getPackageName());
-            if( MyDebug.LOG )
-                Log.d(TAG, "load resource: " + resource);
-            Bitmap bm = BitmapFactory.decodeResource(getResources(), resource);
-            this.preloaded_bitmap_resources.put(resource, bm);
+        try(TypedArray icons = getResources().obtainTypedArray(icons_id)) {
+            for(int i=0;i<icons.length();i++) {
+                int resource = icons.getResourceId(i, 0);
+                if( MyDebug.LOG )
+                    Log.d(TAG, "load resource: " + resource);
+                Bitmap bm = BitmapFactory.decodeResource(getResources(), resource);
+                this.preloaded_bitmap_resources.put(resource, bm);
+            }
         }
         if( MyDebug.LOG ) {
             Log.d(TAG, "preloadIcons: total time for preloadIcons: " + (System.currentTimeMillis() - debug_time));
@@ -1435,7 +1209,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
      */
     void audioTrigger() {
         if( MyDebug.LOG )
-            Log.d(TAG, "ignore audio trigger due to popup open");
+            Log.d(TAG, "audioTrigger");
         if( popupIsOpen() ) {
             if( MyDebug.LOG )
                 Log.d(TAG, "ignore audio trigger due to popup open");
@@ -1533,7 +1307,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
     public void changeExposure(int change) {
         if( preview.supportsExposures() ) {
-            if( exposure_seekbar_values != null ) {
+            /*if( exposure_seekbar_values != null ) {
                 SeekBar seekBar = this.findViewById(R.id.exposure_seekbar);
                 int progress = seekBar.getProgress();
                 int new_progress = progress + change;
@@ -1558,8 +1332,9 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                             Log.d(TAG, "skip over constant region: " + new_progress);
                     }
                 }
-            }
-            mainUI.changeSeekbar(R.id.exposure_seekbar, change);
+            }*/
+            //mainUI.changeSeekbar(R.id.exposure_seekbar, change);
+            mainUI.changeWheel(R.id.exposure_wheel, change);
         }
     }
 
@@ -1576,7 +1351,8 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
     public void changeISO(int change) {
         if( preview.supportsISORange() ) {
-            mainUI.changeSeekbar(R.id.iso_seekbar, change);
+            //mainUI.changeSeekbar(R.id.iso_seekbar, change);
+            mainUI.changeWheel(R.id.iso_wheel, change);
         }
     }
 
@@ -1599,7 +1375,6 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         return this.mWaterDensity;
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     @Override
     protected void onResume() {
         long debug_time = 0;
@@ -1662,7 +1437,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             filter.addAction(ACTION_PEBBLE_REQUEST_FRAME);
             filter.addAction(ACTION_PEBBLE_TOGGLE_CAMERA);
             filter.addAction(ACTION_PEBBLE_APP_CLOSED);
-            registerReceiver(pebbleMessageReceiver, filter, android.content.Context.RECEIVER_NOT_EXPORTED);
+            ContextCompat.registerReceiver(this, pebbleMessageReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
             if (MyDebug.LOG) {
                 Log.d(TAG, "Pebble broadcast receiver registered");
             }
@@ -1684,7 +1459,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                 }
             };
             android.content.IntentFilter chunkFilter = new android.content.IntentFilter(ACTION_PEBBLE_REQUEST_CHUNK);
-            registerReceiver(pebbleChunkReceiver, chunkFilter, android.content.Context.RECEIVER_NOT_EXPORTED);
+            ContextCompat.registerReceiver(this, pebbleChunkReceiver, chunkFilter, ContextCompat.RECEIVER_NOT_EXPORTED);
             if (MyDebug.LOG) {
                 Log.d(TAG, "Pebble chunk request receiver registered");
             }
@@ -1862,9 +1637,18 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                 talkback_string += " " + getResources().getString(R.string.camera_id) + " " + cameraId;
             else
                 talkback_string += " " + getResources().getString(R.string.lens) + " " + cameraIdSPhysical;
+
             if( MyDebug.LOG )
                 Log.d(TAG, "talkback_string: " + talkback_string);
-            this.preview.getView().announceForAccessibility(talkback_string);
+
+            // announceForAccessibility deprecated in Android 16 - but testing on Galaxy S24+ with talkback, setStateDescription has
+            // no effect (but announceForAccessibility is fine)
+            /*if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA )
+                this.preview.getView().setStateDescription(talkback_string);
+            else*/
+            {
+                this.preview.getView().announceForAccessibility(talkback_string);
+            }
         }
     }
 
@@ -2372,252 +2156,111 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         }
     }
 
+    private boolean useRemotePauseResumeForVideo() {
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.N ) {
+            return false;
+        }
+
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
+        String remote_video_mode = sharedPreferences.getString(PreferenceKeys.RemoteVideoMode, "preference_remote_video_mode_standard");
+        return "preference_remote_video_mode_pause".equals(remote_video_mode);
+    }
+
+    /** Action for Bluetooth remote control input (BluetoothRemoteControl).
+     */
+    public void triggerRemoteControlAction() {
+        if( MyDebug.LOG )
+            Log.d(TAG, "triggerRemoteControlAction");
+        if( preview.isVideo() && preview.isVideoRecording() && useRemotePauseResumeForVideo() ) {
+            pauseVideo();
+            return;
+        }
+
+        takePicture(false);
+    }
+
     public void clickedCancelPanorama(View view) {
         if( MyDebug.LOG )
             Log.d(TAG, "clickedCancelPanorama");
         applicationInterface.stopPanorama(true);
     }
 
+    public void clickedExposureLock(View view) {
+        if( MyDebug.LOG )
+            Log.d(TAG, "clickedExposureLock");
+        this.mainUI.getOnScreenIcons().clickedExposureLock();
+    }
+
+    public void clickedWhiteBalanceLock(View view) {
+        if( MyDebug.LOG )
+            Log.d(TAG, "clickedWhiteBalanceLock");
+        this.mainUI.getOnScreenIcons().clickedWhiteBalanceLock();
+    }
+
     public void clickedCycleRaw(View view) {
         if( MyDebug.LOG )
             Log.d(TAG, "clickedCycleRaw");
-
-        final SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-        String new_value = null;
-        switch( sharedPreferences.getString(PreferenceKeys.RawPreferenceKey, "preference_raw_no") ) {
-            case "preference_raw_no":
-                new_value = "preference_raw_yes";
-                break;
-            case "preference_raw_yes":
-                new_value = "preference_raw_only";
-                break;
-            case "preference_raw_only":
-                new_value = "preference_raw_no";
-                break;
-            default:
-                Log.e(TAG, "unrecognised raw preference");
-                break;
-        }
-        if( new_value != null ) {
-            SharedPreferences.Editor editor = sharedPreferences.edit();
-            editor.putString(PreferenceKeys.RawPreferenceKey, new_value);
-            editor.apply();
-
-            mainUI.updateCycleRawIcon();
-            applicationInterface.getDrawPreview().updateSettings();
-            preview.reopenCamera(); // needed for RAW options to take effect
-        }
+        this.mainUI.getOnScreenIcons().clickedCycleRaw();
     }
 
     public void clickedStoreLocation(View view) {
         if( MyDebug.LOG )
             Log.d(TAG, "clickedStoreLocation");
-        boolean value = applicationInterface.getGeotaggingPref();
-        value = !value;
-
-        final SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-        SharedPreferences.Editor editor = sharedPreferences.edit();
-        editor.putBoolean(PreferenceKeys.LocationPreferenceKey, value);
-        editor.apply();
-
-        mainUI.updateStoreLocationIcon();
-        applicationInterface.getDrawPreview().updateSettings(); // because we cache the geotagging setting
-        initLocation(); // required to enable or disable GPS, also requests permission if necessary
-        this.closePopup();
-
-        String message = getResources().getString(R.string.preference_location) + ": " + getResources().getString(value ? R.string.on : R.string.off);
-        preview.showToast(store_location_toast, message, true);
+        this.mainUI.getOnScreenIcons().clickedStoreLocation();
     }
 
     public void clickedTextStamp(View view) {
         if( MyDebug.LOG )
             Log.d(TAG, "clickedTextStamp");
-        this.closePopup();
-
-        AlertDialog.Builder alertDialog = new AlertDialog.Builder(this);
-        alertDialog.setTitle(R.string.preference_textstamp);
-
-        final View dialog_view = LayoutInflater.from(this).inflate(R.layout.alertdialog_edittext, null);
-        final EditText editText = dialog_view.findViewById(R.id.edit_text);
-        // set hint instead of content description for EditText, see https://support.google.com/accessibility/android/answer/6378120
-        editText.setHint(getResources().getString(R.string.preference_textstamp));
-        editText.setText(applicationInterface.getTextStampPref());
-        alertDialog.setView(dialog_view);
-        alertDialog.setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialogInterface, int i) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "custom text stamp clicked okay");
-
-                String custom_text = editText.getText().toString();
-                SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
-                SharedPreferences.Editor editor = sharedPreferences.edit();
-                editor.putString(PreferenceKeys.TextStampPreferenceKey, custom_text);
-                editor.apply();
-
-                mainUI.updateTextStampIcon();
-            }
-        });
-        alertDialog.setNegativeButton(android.R.string.cancel, null);
-
-        final AlertDialog alert = alertDialog.create();
-        alert.setOnDismissListener(new DialogInterface.OnDismissListener() {
-            @Override
-            public void onDismiss(DialogInterface arg0) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "custom stamp text dialog dismissed");
-                setWindowFlagsForCamera();
-                showPreview(true);
-            }
-        });
-
-        showPreview(false);
-        setWindowFlagsForSettings();
-        showAlert(alert);
+        this.mainUI.getOnScreenIcons().clickedTextStamp();
     }
 
     public void clickedStamp(View view) {
         if( MyDebug.LOG )
             Log.d(TAG, "clickedStamp");
-
-        this.closePopup();
-
-        boolean value = applicationInterface.getStampPref().equals("preference_stamp_yes");
-        value = !value;
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-        SharedPreferences.Editor editor = sharedPreferences.edit();
-        editor.putString(PreferenceKeys.StampPreferenceKey, value ? "preference_stamp_yes" : "preference_stamp_no");
-        editor.apply();
-
-        mainUI.updateStampIcon();
-        applicationInterface.getDrawPreview().updateSettings();
-        preview.showToast(stamp_toast, value ? R.string.stamp_enabled : R.string.stamp_disabled, true);
+        this.mainUI.getOnScreenIcons().clickedStamp();
     }
 
     public void clickedFocusPeaking(View view) {
-        clickedFocusPeaking();
-    }
-
-    public void clickedFocusPeaking() {
         if( MyDebug.LOG )
             Log.d(TAG, "clickedFocusPeaking");
-        boolean value = applicationInterface.getFocusPeakingPref();
-        value = !value;
-
-        final SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-        SharedPreferences.Editor editor = sharedPreferences.edit();
-        editor.putString(PreferenceKeys.FocusPeakingPreferenceKey, value ? "preference_focus_peaking_on" : "preference_focus_peaking_off");
-        editor.apply();
-
-        mainUI.updateFocusPeakingIcon();
-        applicationInterface.getDrawPreview().updateSettings(); // needed to update focus peaking
+        this.mainUI.getOnScreenIcons().clickedFocusPeaking();
     }
 
     public void clickedAutoLevel(View view) {
-        clickedAutoLevel();
-    }
-
-    public void clickedAutoLevel() {
         if( MyDebug.LOG )
             Log.d(TAG, "clickedAutoLevel");
-        boolean value = applicationInterface.getAutoStabilisePref();
-        value = !value;
-
-        final SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-        SharedPreferences.Editor editor = sharedPreferences.edit();
-        editor.putBoolean(PreferenceKeys.AutoStabilisePreferenceKey, value);
-        editor.apply();
-
-        boolean done_dialog = false;
-        if( value ) {
-            boolean done_auto_stabilise_info = sharedPreferences.contains(PreferenceKeys.AutoStabiliseInfoPreferenceKey);
-            if( !done_auto_stabilise_info ) {
-                mainUI.showInfoDialog(R.string.preference_auto_stabilise, R.string.auto_stabilise_info, PreferenceKeys.AutoStabiliseInfoPreferenceKey);
-                done_dialog = true;
-            }
-        }
-
-        if( !done_dialog ) {
-            String message = getResources().getString(R.string.preference_auto_stabilise) + ": " + getResources().getString(value ? R.string.on : R.string.off);
-            preview.showToast(this.getChangedAutoStabiliseToastBoxer(), message, true);
-        }
-
-        mainUI.updateAutoLevelIcon();
-        applicationInterface.getDrawPreview().updateSettings(); // because we cache the auto-stabilise setting
-        this.closePopup();
+        this.mainUI.getOnScreenIcons().clickedAutoLevel();
     }
 
     public void clickedCycleFlash(View view) {
         if( MyDebug.LOG )
             Log.d(TAG, "clickedCycleFlash");
-
-        preview.cycleFlash(true, true);
-        mainUI.updateCycleFlashIcon();
+        this.mainUI.getOnScreenIcons().clickedCycleFlash();
     }
 
     public void clickedFaceDetection(View view) {
         if( MyDebug.LOG )
             Log.d(TAG, "clickedFaceDetection");
-
-        this.closePopup();
-
-        boolean value = applicationInterface.getFaceDetectionPref();
-        value = !value;
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-        SharedPreferences.Editor editor = sharedPreferences.edit();
-        editor.putBoolean(PreferenceKeys.FaceDetectionPreferenceKey, value);
-        editor.apply();
-
-        mainUI.updateFaceDetectionIcon();
-        preview.showToast(stamp_toast, value ? R.string.face_detection_enabled : R.string.face_detection_disabled, true);
-        block_startup_toast = true; // so the toast from reopening camera is suppressed, otherwise it conflicts with the face detection toast
-        preview.reopenCamera();
+        this.mainUI.getOnScreenIcons().clickedFaceDetection();
     }
 
     public void clickedAudioControl(View view) {
         if( MyDebug.LOG )
             Log.d(TAG, "clickedAudioControl");
-        // check hasAudioControl just in case!
-        if( !hasAudioControl() ) {
-            if( MyDebug.LOG )
-                Log.e(TAG, "clickedAudioControl, but hasAudioControl returns false!");
-            return;
-        }
-        this.closePopup();
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-        String audio_control = sharedPreferences.getString(PreferenceKeys.AudioControlPreferenceKey, "none");
-        /*if( audio_control.equals("voice") && speechControl.hasSpeechRecognition() ) {
-            if( speechControl.isStarted() ) {
-                speechControl.stopListening();
-            }
-            else {
-                boolean has_audio_permission = true;
-                if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
-                    // we restrict the checks to Android 6 or later just in case, see note in LocationSupplier.setupLocationListener()
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "check for record audio permission");
-                    if( ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ) {
-                        if( MyDebug.LOG )
-                            Log.d(TAG, "record audio permission not available");
-                        applicationInterface.requestRecordAudioPermission();
-                        has_audio_permission = false;
-                    }
-                }
-                if( has_audio_permission ) {
-                    speechControl.showToast(true);
-                    speechControl.startSpeechRecognizerIntent();
-                    speechControl.speechRecognizerStarted();
-                }
-            }
-        }
-        else*/ if( audio_control.equals("noise") ){
-            if( audio_listener != null ) {
-                freeAudioListener(false);
-            }
-            else {
-                startAudioListener();
-            }
-        }
+        this.mainUI.getOnScreenIcons().clickedAudioControl();
+    }
+
+    public void clickedCycleLockOrientation(View view) {
+        if( MyDebug.LOG )
+            Log.d(TAG, "clickedCycleLockOrientation");
+        this.mainUI.getOnScreenIcons().clickedCycleLockOrientation();
+    }
+
+    public void clickedPreviewShots(View view) {
+        if( MyDebug.LOG )
+            Log.d(TAG, "clickedPreviewShots");
+        this.mainUI.getOnScreenIcons().clickedPreviewShots();
     }
 
     /* Returns the cameraId that the "Switch camera" button will switch to.
@@ -2631,33 +2274,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         if( MyDebug.LOG )
             Log.d(TAG, "current cameraId: " + cameraId);
         if( this.preview.canSwitchCamera() ) {
-            if( isMultiCamEnabled() ) {
-                // don't use preview.getCameraController(), as it may be null if user quickly switches between cameras
-                switch( preview.getCameraControllerManager().getFacing(cameraId) ) {
-                    case FACING_BACK:
-                        if( !front_camera_ids.isEmpty() )
-                            cameraId = front_camera_ids.get(0);
-                        else if( !other_camera_ids.isEmpty() )
-                            cameraId = other_camera_ids.get(0);
-                        break;
-                    case FACING_FRONT:
-                        if( !other_camera_ids.isEmpty() )
-                            cameraId = other_camera_ids.get(0);
-                        else if( !back_camera_ids.isEmpty() )
-                            cameraId = back_camera_ids.get(0);
-                        break;
-                    default:
-                        if( !back_camera_ids.isEmpty() )
-                            cameraId = back_camera_ids.get(0);
-                        else if( !front_camera_ids.isEmpty() )
-                            cameraId = front_camera_ids.get(0);
-                        break;
-                }
-            }
-            else {
-                int n_cameras = preview.getCameraControllerManager().getNumberOfCameras();
-                cameraId = (cameraId+1) % n_cameras;
-            }
+            cameraId = this.multiCamHandler.getNextCameraId(this, preview.getCameraControllerManager(), cameraId);
         }
         if( MyDebug.LOG )
             Log.d(TAG, "next cameraId: " + cameraId);
@@ -2820,16 +2437,8 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
     /** Returns list of logical cameras with same facing as the supplied camera_id.
      */
     public List<Integer> getSameFacingLogicalCameras(int camera_id) {
-        List<Integer> logical_camera_ids = new ArrayList<>();
         CameraController.Facing this_facing = preview.getCameraControllerManager().getFacing(camera_id);
-        for(int i=0;i<preview.getCameraControllerManager().getNumberOfCameras();i++) {
-            if( preview.getCameraControllerManager().getFacing(i) != this_facing ) {
-                // only show cameras with same facing
-                continue;
-            }
-            logical_camera_ids.add(i);
-        }
-        return logical_camera_ids;
+        return this.multiCamHandler.getSameFacingLogicalCameras(preview.getCameraControllerManager(), this_facing);
     }
 
     private AlertDialog switch_multi_camera_dialog;
@@ -3047,6 +2656,14 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         if( MyDebug.LOG )
             Log.d(TAG, "clickedSwitchMultiCamera");
 
+        if( preview.isOpeningCamera() ) {
+            // otherwise we can get ANR with Camera2 due to trying to call Camera2 methods on UI thread, whilst
+            // Camera2 API holds a lock from being opened in the background
+            if( MyDebug.LOG )
+                Log.d(TAG, "already opening camera in background thread");
+            return;
+        }
+
         long debug_time = 0;
         if( MyDebug.LOG ) {
             debug_time = System.currentTimeMillis();
@@ -3092,27 +2709,11 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
         // ensure icons invisible if they're affected by being in video mode or not (e.g., on-screen RAW icon)
         // (if enabling them, we'll make the icon visible later on)
-        checkDisableGUIIcons();
+        mainUI.getOnScreenIcons().checkDisableGUIIcons();
 
         if( !block_startup_toast ) {
             this.showPhotoVideoToast(true);
         }
-    }
-
-    public void clickedWhiteBalanceLock(View view) {
-        if( MyDebug.LOG )
-            Log.d(TAG, "clickedWhiteBalanceLock");
-        this.preview.toggleWhiteBalanceLock();
-        mainUI.updateWhiteBalanceLockIcon();
-        preview.showToast(white_balance_lock_toast, preview.isWhiteBalanceLocked() ? R.string.white_balance_locked : R.string.white_balance_unlocked, true);
-    }
-
-    public void clickedExposureLock(View view) {
-        if( MyDebug.LOG )
-            Log.d(TAG, "clickedExposureLock");
-        this.preview.toggleExposureLock();
-        mainUI.updateExposureLockIcon();
-        preview.showToast(exposure_lock_toast, preview.isExposureLocked() ? R.string.exposure_locked : R.string.exposure_unlocked, true);
     }
 
     public void clickedExposure(View view) {
@@ -3314,6 +2915,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                     //case "preference_force_video_4k": // could probably whitelist, but safest to restart camera
                 case "preference_video_low_power_check":
                 case "preference_video_flash":
+                case PreferenceKeys.RemoteVideoMode:
                     //case "preference_location": // need to enable/disable gps listeners etc
                     //case "preference_gps_direction": // need to update listeners
                 case "preference_require_location":
@@ -3366,6 +2968,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         // close back handler callbacks (so back button is enabled again when going to settings) - in theory shouldn't be needed as all of these should
         // be disabled now, but just in case:
         this.enablePopupOnBackPressedCallback(false);
+        this.enableExposureOnBackPressedCallback(false);
         this.enablePausePreviewOnBackPressedCallback(false);
         this.enableScreenLockOnBackPressedCallback(false);
 
@@ -3412,7 +3015,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         bundle.putBoolean("supports_white_balance_temperature", this.preview.supportsWhiteBalanceTemperature());
         bundle.putInt("white_balance_temperature_min", this.preview.getMinimumWhiteBalanceTemperature());
         bundle.putInt("white_balance_temperature_max", this.preview.getMaximumWhiteBalanceTemperature());
-        bundle.putBoolean("is_multi_cam", this.is_multi_cam);
+        bundle.putBoolean("is_multi_cam", this.multiCamHandler.isMultiCam());
         bundle.putBoolean("has_physical_cameras", this.preview.hasPhysicalCameras());
         bundle.putBoolean("supports_optical_stabilization", this.preview.supportsOpticalStabilization());
         bundle.putBoolean("optical_stabilization_enabled", this.preview.getOpticalStabilization());
@@ -3700,13 +3303,8 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 		if( MyDebug.LOG )
 			Log.d(TAG, "saved_focus_value: " + saved_focus_value);*/
 
-        if( MyDebug.LOG )
-            Log.d(TAG, "update folder history");
-        save_location_history.updateFolderHistory(getStorageUtils().getSaveLocation(), true); // this also updates the last icon for ghost image, if that pref has changed
-        // no need to update save_location_history_saf, as we always do this in onActivityResult()
-        if( MyDebug.LOG ) {
-            Log.d(TAG, "updateForSettings: time after update folder history: " + (System.currentTimeMillis() - debug_time));
-        }
+        // no need to call save_location_history[_saf].updateFolderHistory(), as this is done directly when changing the save folder location,
+        // via updateSaveFolder() for non-SAF, or updateFolderHistorySAF() for SAF
 
         imageQueueChanged(); // needed at least for changing photo mode, but might as well call it always
 
@@ -3798,17 +3396,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
         // ensure icons invisible if disabling them from showing from the Settings
         // (if enabling them, we'll make the icon visible later on)
-        checkDisableGUIIcons();
-
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-        String audio_control = sharedPreferences.getString(PreferenceKeys.AudioControlPreferenceKey, "none");
-        // better to only display the audio control icon if it matches specific known supported types
-        // (important now that "voice" is no longer supported)
-        //if( !audio_control.equals("voice") && !audio_control.equals("noise") ) {
-        if( !audio_control.equals("noise") ) {
-            View speechRecognizerButton = findViewById(R.id.audio_control);
-            speechRecognizerButton.setVisibility(View.GONE);
-        }
+        mainUI.getOnScreenIcons().checkDisableGUIIcons();
 
         //speechControl.initSpeechRecognizer(); // in case we've enabled or disabled speech recognizer
 
@@ -3883,86 +3471,14 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         }
     }
 
-    /** Disables the optional on-screen icons if either user doesn't want to enable them, or not
-     *  supported). Note that displaying icons is done via MainUI.showGUI.
-     * @return Whether an icon's visibility was changed.
+    /** Closes and reopens the camera.
+     *  The camera will be closed and opened on a background thread, so won't be available upon
+     *  exit of this function.
+     * @param block_startup_toast Whether to block the usual info toast that's displayed when opening the camera
      */
-    private boolean checkDisableGUIIcons() {
-        if( MyDebug.LOG )
-            Log.d(TAG, "checkDisableGUIIcons");
-        boolean changed = false;
-        if( !supportsExposureButton() ) {
-            View button = findViewById(R.id.exposure);
-            changed = changed || (button.getVisibility() != View.GONE);
-            button.setVisibility(View.GONE);
-        }
-        if( !mainUI.showExposureLockIcon() ) {
-            View button = findViewById(R.id.exposure_lock);
-            changed = changed || (button.getVisibility() != View.GONE);
-            button.setVisibility(View.GONE);
-        }
-        // Pebble Changes Start
-        if( !mainUI.showPebbleWatchIcon() ) {
-            View button = findViewById(R.id.pebble_watch);
-            changed = changed || (button.getVisibility() != View.GONE);
-            button.setVisibility(View.GONE);
-        }
-        // Pebble Changes End
-        if( !mainUI.showWhiteBalanceLockIcon() ) {
-            View button = findViewById(R.id.white_balance_lock);
-            changed = changed || (button.getVisibility() != View.GONE);
-            button.setVisibility(View.GONE);
-        }
-        if( !mainUI.showCycleRawIcon() ) {
-            View button = findViewById(R.id.cycle_raw);
-            changed = changed || (button.getVisibility() != View.GONE);
-            button.setVisibility(View.GONE);
-        }
-        if( !mainUI.showStoreLocationIcon() ) {
-            View button = findViewById(R.id.store_location);
-            changed = changed || (button.getVisibility() != View.GONE);
-            button.setVisibility(View.GONE);
-        }
-        if( !mainUI.showTextStampIcon() ) {
-            View button = findViewById(R.id.text_stamp);
-            changed = changed || (button.getVisibility() != View.GONE);
-            button.setVisibility(View.GONE);
-        }
-        if( !mainUI.showStampIcon() ) {
-            View button = findViewById(R.id.stamp);
-            changed = changed || (button.getVisibility() != View.GONE);
-            button.setVisibility(View.GONE);
-        }
-        if( !mainUI.showFocusPeakingIcon() ) {
-            View button = findViewById(R.id.focus_peaking);
-            changed = changed || (button.getVisibility() != View.GONE);
-            button.setVisibility(View.GONE);
-        }
-        if( !mainUI.showAutoLevelIcon() ) {
-            View button = findViewById(R.id.auto_level);
-            changed = changed || (button.getVisibility() != View.GONE);
-            button.setVisibility(View.GONE);
-        }
-        if( !mainUI.showCycleFlashIcon() ) {
-            View button = findViewById(R.id.cycle_flash);
-            changed = changed || (button.getVisibility() != View.GONE);
-            button.setVisibility(View.GONE);
-        }
-        if( !mainUI.showFaceDetectionIcon() ) {
-            View button = findViewById(R.id.face_detection);
-            changed = changed || (button.getVisibility() != View.GONE);
-            button.setVisibility(View.GONE);
-        }
-        if( !showSwitchMultiCamIcon() ) {
-            // also handle the multi-cam icon here, as this can change when switching between front/back cameras
-            // (e.g., if say a device only has multiple back cameras)
-            View button = findViewById(R.id.switch_multi_camera);
-            changed = changed || (button.getVisibility() != View.GONE);
-            button.setVisibility(View.GONE);
-        }
-        if( MyDebug.LOG )
-            Log.d(TAG, "checkDisableGUIIcons: " + changed);
-        return changed;
+    public void reopenCamera(boolean block_startup_toast) {
+        this.block_startup_toast = block_startup_toast;
+        preview.reopenCamera();
     }
 
     public MyPreferenceFragment getPreferenceFragment() {
@@ -4000,7 +3516,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         applicationInterface.getDrawPreview().setCoverPreview(true);
 
         if( preferencesListener.anyChange() ) {
-            mainUI.updateOnScreenIcons();
+            mainUI.getOnScreenIcons().updateOnScreenIcons();
         }
 
         if( preferencesListener.anySignificantChange() ) {
@@ -4038,7 +3554,6 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                 if( MyDebug.LOG )
                     Log.e(TAG, "PopupOnBackPressedCallback was enabled but popup menu not open?!");
                 this.setEnabled(false);
-                MainActivity.this.onBackPressed();
             }
         }
     }
@@ -4048,6 +3563,38 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             Log.d(TAG, "enablePopupOnBackPressedCallback: " + enabled);
         if( popupOnBackPressedCallback != null ) {
             popupOnBackPressedCallback.setEnabled(enabled);
+        }
+    }
+
+    private ExposureOnBackPressedCallback exposureOnBackPressedCallback;
+
+    private class ExposureOnBackPressedCallback extends OnBackPressedCallback {
+        public ExposureOnBackPressedCallback(boolean enabled) {
+            super(enabled);
+        }
+
+        @Override
+        public void handleOnBackPressed() {
+            if( MyDebug.LOG )
+                Log.d(TAG, "ExposureOnBackPressedCallback.handleOnBackPressed");
+            if( mainUI.isExposureUIOpen() ) {
+                // close exposure will disable the ExposureOnBackPressedCallback, so no need to do it here
+                mainUI.closeExposureUI();
+            }
+            else {
+                // shouldn't be here (if exposure UI isn't open, this callback shouldn't be enabled), but just in case
+                if( MyDebug.LOG )
+                    Log.e(TAG, "ExposureOnBackPressedCallback was enabled but exposure UI not open?!");
+                this.setEnabled(false);
+            }
+        }
+    }
+
+    public void enableExposureOnBackPressedCallback(boolean enabled) {
+        if( MyDebug.LOG )
+            Log.d(TAG, "enableExposureOnBackPressedCallback: " + enabled);
+        if( exposureOnBackPressedCallback != null ) {
+            exposureOnBackPressedCallback.setEnabled(enabled);
         }
     }
 
@@ -4074,7 +3621,6 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                 if( MyDebug.LOG )
                     Log.e(TAG, "PausePreviewOnBackPressedCallback was enabled but preview not paused?!");
                 this.setEnabled(false);
-                MainActivity.this.onBackPressed();
             }
         }
     }
@@ -4107,7 +3653,6 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                 if( MyDebug.LOG )
                     Log.e(TAG, "ScreenLockOnBackPressedCallback was enabled but screen isn't locked?!");
                 this.setEnabled(false);
-                MainActivity.this.onBackPressed();
             }
         }
     }
@@ -4865,67 +4410,6 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         container.setVisibility(show ? View.GONE : View.VISIBLE);
     }
 
-    /** Rotates the supplied bitmap according to the orientation tag stored in the exif data. If no
-     *  rotation is required, the input bitmap is returned. If rotation is required, the input
-     *  bitmap is recycled.
-     * @param uri Uri containing the JPEG with Exif information to use.
-     */
-    public Bitmap rotateForExif(Bitmap bitmap, Uri uri) throws IOException {
-        ExifInterface exif;
-        InputStream inputStream = null;
-        try {
-            inputStream = this.getContentResolver().openInputStream(uri);
-            exif = new ExifInterface(inputStream);
-        }
-        finally {
-            if( inputStream != null )
-                inputStream.close();
-        }
-
-        if( exif != null ) {
-            int exif_orientation_s = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_UNDEFINED);
-            boolean needs_tf = false;
-            int exif_orientation = 0;
-            // see http://jpegclub.org/exif_orientation.html
-            // and http://stackoverflow.com/questions/20478765/how-to-get-the-correct-orientation-of-the-image-selected-from-the-default-image
-            if( exif_orientation_s == ExifInterface.ORIENTATION_UNDEFINED || exif_orientation_s == ExifInterface.ORIENTATION_NORMAL ) {
-                // leave unchanged
-            }
-            else if( exif_orientation_s == ExifInterface.ORIENTATION_ROTATE_180 ) {
-                needs_tf = true;
-                exif_orientation = 180;
-            }
-            else if( exif_orientation_s == ExifInterface.ORIENTATION_ROTATE_90 ) {
-                needs_tf = true;
-                exif_orientation = 90;
-            }
-            else if( exif_orientation_s == ExifInterface.ORIENTATION_ROTATE_270 ) {
-                needs_tf = true;
-                exif_orientation = 270;
-            }
-            else {
-                // just leave unchanged for now
-                if( MyDebug.LOG )
-                    Log.e(TAG, "    unsupported exif orientation: " + exif_orientation_s);
-            }
-            if( MyDebug.LOG )
-                Log.d(TAG, "    exif orientation: " + exif_orientation);
-
-            if( needs_tf ) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "    need to rotate bitmap due to exif orientation tag");
-                Matrix m = new Matrix();
-                m.setRotate(exif_orientation, bitmap.getWidth() * 0.5f, bitmap.getHeight() * 0.5f);
-                Bitmap rotated_bitmap = Bitmap.createBitmap(bitmap, 0, 0,bitmap.getWidth(), bitmap.getHeight(), m, true);
-                if( rotated_bitmap != bitmap ) {
-                    bitmap.recycle();
-                    bitmap = rotated_bitmap;
-                }
-            }
-        }
-        return bitmap;
-    }
-
     /** Loads a thumbnail from the supplied image uri (not videos). Note this loads from the bitmap
      *  rather than reading from MediaStore. Therefore this works with SAF uris as well as
      *  MediaStore uris, as well as allowing control over the resolution of the thumbnail.
@@ -4992,7 +4476,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             }
             is.close();
 
-            thumbnail = rotateForExif(thumbnail, uri);
+            thumbnail = ImageUtils.rotateForExif(this, thumbnail, uri);
         }
         catch(IOException e) {
             MyDebug.logStackTrace(TAG, "failed to load bitmap for ghost image last", e);
@@ -5016,6 +4500,9 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         galleryButton.setImageResource(R.drawable.baseline_photo_library_white_48);
         // workaround for setImageResource also resetting padding, Android bug
         galleryButton.setPadding(left, top, right, bottom);
+        if( gallery_bitmap != null ) {
+            gallery_bitmap.recycle();
+        }
         gallery_bitmap = null;
     }
 
@@ -5035,6 +4522,9 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         }
         ImageButton galleryButton = this.findViewById(R.id.gallery);
         galleryButton.setImageBitmap(thumbnail);
+        if( gallery_bitmap != null ) {
+            gallery_bitmap.recycle();
+        }
         gallery_bitmap = thumbnail;
     }
 
@@ -5200,9 +4690,20 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         //}.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
         };
 
+        // suppressing the warning "AutoCloseable used without try-with-resources" - problem that
+        // executor.close() would wait until submitted tasks are complete, which defeats the point
+        // of wanting to run on the background thread! Instead we call shutdown(), which prevents
+        // new tasks being submitted but doesn't block.
+        //noinspection resource
         ExecutorService executor = Executors.newSingleThreadExecutor();
-        //executor.execute(runnable);
-        update_gallery_future = executor.submit(runnable);
+        try {
+            //executor.execute(runnable);
+            update_gallery_future = executor.submit(runnable);
+        }
+        finally {
+            if( executor != null )
+                executor.shutdown();
+        }
 
         if( MyDebug.LOG )
             Log.d(TAG, "updateGalleryIcon: total time to update gallery icon: " + (System.currentTimeMillis() - debug_time));
@@ -5248,6 +4749,16 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         if( MyDebug.LOG )
             Log.d(TAG, "imageQueueChanged");
         applicationInterface.getDrawPreview().setImageQueueFull( !applicationInterface.canTakeNewPhoto() );
+
+        if( preview.isPreviewPaused() && applicationInterface.getImageSaver().getNRealImagesToSave() == 0 ) {
+            // if the preview is paused, then once images are saved we can show the share/trash buttons
+            if( MyDebug.LOG )
+                Log.d(TAG, "show share/trash buttons");
+            View shareButton = this.findViewById(R.id.share);
+            View trashButton = this.findViewById(R.id.trash);
+            shareButton.setVisibility(View.VISIBLE);
+            trashButton.setVisibility(View.VISIBLE);
+        }
 
         /*if( applicationInterface.getImageSaver().getNImagesToSave() == 0) {
             cancelImageSavingNotification();
@@ -5296,105 +4807,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
     public void clickedGallery(View view) {
         if( MyDebug.LOG )
             Log.d(TAG, "clickedGallery");
-        openGallery();
-    }
-
-    private void openGallery() {
-        if( MyDebug.LOG )
-            Log.d(TAG, "openGallery");
-        //Intent intent = new Intent(Intent.ACTION_VIEW, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-        Uri uri = applicationInterface.getStorageUtils().getLastMediaScanned();
-        boolean is_raw = uri != null && applicationInterface.getStorageUtils().getLastMediaScannedIsRaw();
-        if( MyDebug.LOG && uri != null ) {
-            Log.d(TAG, "found cached most recent uri: " + uri);
-            Log.d(TAG, "    is_raw: " + is_raw);
-        }
-        if( uri == null ) {
-            if( MyDebug.LOG )
-                Log.d(TAG, "go to latest media");
-            StorageUtils.Media media = applicationInterface.getStorageUtils().getLatestMedia();
-            if( media != null ) {
-                if( MyDebug.LOG ) {
-                    Log.d(TAG, "latest uri:" + media.uri);
-                    Log.d(TAG, "filename: " + media.filename);
-                }
-                uri = media.getMediaStoreUri(this);
-                if( MyDebug.LOG )
-                    Log.d(TAG, "media uri:" + uri);
-                is_raw = media.filename != null && StorageUtils.filenameIsRaw(media.filename);
-                if( MyDebug.LOG )
-                    Log.d(TAG, "is_raw:" + is_raw);
-            }
-        }
-
-        if( uri != null && !MainActivity.useScopedStorage() ) {
-            // check uri exists
-            // note, with scoped storage this isn't reliable when using SAF - since we don't actually have permission to access mediastore URIs that
-            // were created via Storage Access Framework, even though Open Camera was the application that saved them(!)
-            try {
-                ContentResolver cr = getContentResolver();
-                ParcelFileDescriptor pfd = cr.openFileDescriptor(uri, "r");
-                if( pfd == null ) {
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "uri no longer exists (1): " + uri);
-                    uri = null;
-                    is_raw = false;
-                }
-                else {
-                    pfd.close();
-                }
-            }
-            catch(IOException e) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "uri no longer exists (2): " + uri);
-                uri = null;
-                is_raw = false;
-            }
-        }
-        if( uri == null ) {
-            uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
-            is_raw = false;
-        }
-        if( !is_test ) {
-            // don't do if testing, as unclear how to exit activity to finish test (for testGallery())
-            if( MyDebug.LOG )
-                Log.d(TAG, "launch uri:" + uri);
-            final String REVIEW_ACTION = "com.android.camera.action.REVIEW";
-            boolean done = false;
-            if( !is_raw ) {
-                // REVIEW_ACTION means we can view video files without autoplaying.
-                // However, Google Photos at least has problems with going to a RAW photo (in RAW only mode),
-                // unless we first pause and resume Open Camera.
-                // Update: on Galaxy S10e with Android 11 at least, no longer seem to have problems, but leave
-                // the check for is_raw just in case for older devices.
-                if( MyDebug.LOG )
-                    Log.d(TAG, "try REVIEW_ACTION");
-                try {
-                    Intent intent = new Intent(REVIEW_ACTION, uri);
-                    this.startActivity(intent);
-                    done = true;
-                }
-                catch(ActivityNotFoundException e) {
-                    MyDebug.logStackTrace(TAG, "failed to start REVIEW_ACTION intent", e);
-                }
-            }
-            if( !done ) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "try ACTION_VIEW");
-                try {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, uri);
-                    this.startActivity(intent);
-                }
-                catch(ActivityNotFoundException e) {
-                    MyDebug.logStackTrace(TAG, "failed to start ACTION_VIEW intent", e);
-                    preview.showToast(null, R.string.no_gallery_app);
-                }
-                catch(SecurityException e) {
-                    // have received this crash from Google Play - don't display a toast, simply do nothing
-                    MyDebug.logStackTrace(TAG, "SecurityException from ACTION_VIEW startActivity", e);
-                }
-            }
-        }
+        applicationInterface.getStorageUtils().openGallery();
     }
 
     /** Opens the Storage Access Framework dialog to select a folder for save location.
@@ -5450,19 +4863,6 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         }
     }
 
-    /** Call when the SAF save history has been updated.
-     *  This is only public so we can call from testing.
-     * @param save_folder The new SAF save folder Uri.
-     */
-    public void updateFolderHistorySAF(String save_folder) {
-        if( MyDebug.LOG )
-            Log.d(TAG, "updateSaveHistorySAF");
-        if( save_location_history_saf == null ) {
-            save_location_history_saf = new SaveLocationHistory(this, "save_location_history_saf", save_folder);
-        }
-        save_location_history_saf.updateFolderHistory(save_folder, true);
-    }
-
     /** Listens for the response from the Storage Access Framework dialog to select a folder
      *  (as opened with openFolderChooserDialogSAF()).
      */
@@ -5483,16 +4883,20 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                     try {
 					/*if( true )
 						throw new SecurityException(); // test*/
+                        // WrongConstant seems to be spurious, possibly due to not knowing what resultData.getFlags() might contain -
+                        // this code matches Google's documentation!
+                        //noinspection WrongConstant
                         getContentResolver().takePersistableUriPermission(treeUri, takeFlags);
 
                         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
                         SharedPreferences.Editor editor = sharedPreferences.edit();
+                        editor.putBoolean(PreferenceKeys.UsingSAFPreferenceKey, true); // can now turn the preference on
                         editor.putString(PreferenceKeys.SaveLocationSAFPreferenceKey, treeUri.toString());
                         editor.apply();
 
                         if( MyDebug.LOG )
                             Log.d(TAG, "update folder history for saf");
-                        updateFolderHistorySAF(treeUri.toString());
+                        saveLocationHandler.updateFolderHistorySAF(treeUri.toString());
 
                         String file = applicationInterface.getStorageUtils().getImageFolderPath();
                         if( file != null ) {
@@ -5501,8 +4905,11 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                     }
                     catch(SecurityException e) {
                         MyDebug.logStackTrace(TAG, "SecurityException failed to take permission", e);
-                        preview.showToast(null, R.string.saf_permission_failed);
-                        // failed - if the user had yet to set a save location, make sure we switch SAF back off
+                        // If we're here because the user enabled the SAF switch, then no need to switch SAF back off,
+                        // as we only enable the SAF preference if a folder was selected (see code in
+                        // PreferenceSubCameraControlsMore).
+                        // If we're here because SAF was already enabled but the user requested to change save location,
+                        // we shouldn't turn it off - although put a check in case there is no save location set.
                         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
                         String uri = sharedPreferences.getString(PreferenceKeys.SaveLocationSAFPreferenceKey, "");
                         if( uri.isEmpty() ) {
@@ -5512,22 +4919,22 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                             editor.putBoolean(PreferenceKeys.UsingSAFPreferenceKey, false);
                             editor.apply();
                         }
+                        preview.showToast(null, R.string.saf_permission_failed);
                     }
                 }
                 else {
                     if( MyDebug.LOG )
                         Log.d(TAG, "SAF dialog cancelled");
-                    // cancelled - if the user had yet to set a save location, make sure we switch SAF back off
+                    // in theory no need to switch SAF back off, as we only enable the SAF preference if a folder was selected
+                    // See note above under SecurityException.
                     SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
                     String uri = sharedPreferences.getString(PreferenceKeys.SaveLocationSAFPreferenceKey, "");
                     if( uri.isEmpty() ) {
-                        if( MyDebug.LOG )
-                            Log.d(TAG, "no SAF save location was set");
                         SharedPreferences.Editor editor = sharedPreferences.edit();
                         editor.putBoolean(PreferenceKeys.UsingSAFPreferenceKey, false);
                         editor.apply();
-                        preview.showToast(null, R.string.saf_cancelled);
                     }
+                    preview.showToast(null, R.string.saf_cancelled);
                 }
 
                 if( !saf_dialog_from_preferences ) {
@@ -5547,6 +4954,9 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 					/*if( true )
 						throw new SecurityException(); // test*/
                         // Check for the freshest data.
+                        // WrongConstant seems to be spurious, possibly due to not knowing what resultData.getFlags() might contain -
+                        // this code matches Google's documentation!
+                        //noinspection WrongConstant
                         getContentResolver().takePersistableUriPermission(fileUri, takeFlags);
 
                         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
@@ -5601,6 +5011,9 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 					/*if( true )
 						throw new SecurityException(); // test*/
                         // Check for the freshest data.
+                        // WrongConstant seems to be spurious, possibly due to not knowing what resultData.getFlags() might contain -
+                        // this code matches Google's documentation!
+                        //noinspection WrongConstant
                         getContentResolver().takePersistableUriPermission(fileUri, takeFlags);
 
                         settingsManager.loadSettings(fileUri);
@@ -5623,29 +5036,6 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         }
     }
 
-    /** Update the save folder (for non-SAF methods).
-     */
-    void updateSaveFolder(String new_save_location) {
-        if( MyDebug.LOG )
-            Log.d(TAG, "updateSaveFolder: " + new_save_location);
-        if( new_save_location != null ) {
-            SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-            String orig_save_location = this.applicationInterface.getStorageUtils().getSaveLocation();
-
-            if( !orig_save_location.equals(new_save_location) ) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "changed save_folder to: " + this.applicationInterface.getStorageUtils().getSaveLocation());
-                SharedPreferences.Editor editor = sharedPreferences.edit();
-                editor.putString(PreferenceKeys.SaveLocationPreferenceKey, new_save_location);
-                editor.apply();
-
-                this.save_location_history.updateFolderHistory(this.getStorageUtils().getSaveLocation(), true);
-                String save_folder_name = getHumanReadableSaveFolder(this.applicationInterface.getStorageUtils().getSaveLocation());
-                this.preview.showToast(null, getResources().getString(R.string.changed_save_location) + "\n" + save_folder_name);
-            }
-        }
-    }
-
     public static class MyFolderChooserDialog extends FolderChooserDialog {
         @Override
         public void onDismiss(DialogInterface dialog) {
@@ -5660,7 +5050,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                 main_activity.setWindowFlagsForCamera();
                 main_activity.showPreview(true);
                 String new_save_location = this.getChosenFolder();
-                main_activity.updateSaveFolder(new_save_location);
+                main_activity.saveLocationHandler.updateSaveFolder(new_save_location);
             }
             else {
                 if( MyDebug.LOG )
@@ -5670,83 +5060,6 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         }
     }
 
-    /** Processes a user specified save folder. This should be used with the non-SAF scoped storage
-     *  method, where the user types a folder directly.
-     */
-    public static String processUserSaveLocation(String folder) {
-        // filter repeated '/', e.g., replace // with /:
-        String strip = "//";
-        while( !folder.isEmpty() && folder.contains(strip) ) {
-            folder = folder.replaceAll(strip, "/");
-        }
-
-        if( !folder.isEmpty() && folder.charAt(0) == '/' ) {
-            // strip '/' as first character - as absolute paths not allowed with scoped storage
-            // whilst we do block entering a '/' as first character in the InputFilter, users could
-            // get around this (e.g., put a '/' as second character, then delete the first character)
-            folder = folder.substring(1);
-        }
-
-        if( !folder.isEmpty() && folder.charAt(folder.length()-1) == '/' ) {
-            // strip '/' as last character - MediaStore will ignore it, but seems cleaner to strip it out anyway
-            // (we still need to allow '/' as last character in the InputFilter, otherwise users won't be able to type it whilst writing a subfolder)
-            folder = folder.substring(0, folder.length()-1);
-        }
-
-        return folder;
-    }
-
-    /** Creates a dialog builder for specifying a save folder dialog (used when not using SAF,
-     *  and on scoped storage, as an alternative to using FolderChooserDialog).
-     */
-    public AlertDialog.Builder createSaveFolderDialog() {
-        final AlertDialog.Builder alertDialog = new AlertDialog.Builder(this);
-        alertDialog.setTitle(R.string.preference_save_location);
-
-        final View dialog_view = LayoutInflater.from(this).inflate(R.layout.alertdialog_edittext, null);
-        final EditText editText = dialog_view.findViewById(R.id.edit_text);
-
-        // set hint instead of content description for EditText, see https://support.google.com/accessibility/android/answer/6378120
-        editText.setHint(getResources().getString(R.string.preference_save_location));
-        editText.setInputType(InputType.TYPE_CLASS_TEXT);
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-        editText.setText(sharedPreferences.getString(PreferenceKeys.SaveLocationPreferenceKey, "OpenCamera"));
-        InputFilter filter = new InputFilter() {
-            // whilst Android seems to allow any characters on internal memory, SD cards are typically formatted with FAT32
-            final String disallowed = "|\\?*<\":>";
-            public CharSequence filter(CharSequence source, int start, int end, Spanned dest, int dstart, int dend) {
-                for(int i=start;i<end;i++) {
-                    if( disallowed.indexOf( source.charAt(i) ) != -1 ) {
-                        return "";
-                    }
-                }
-                // also check for '/', not allowed at start
-                if( dstart == 0 && start < source.length() && source.charAt(start) == '/' ) {
-                    return "";
-                }
-                return null;
-            }
-        };
-        editText.setFilters(new InputFilter[]{filter});
-
-        alertDialog.setView(dialog_view);
-
-        alertDialog.setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialogInterface, int i) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "save location clicked okay");
-
-                String folder = editText.getText().toString();
-                folder = processUserSaveLocation(folder);
-
-                updateSaveFolder(folder);
-            }
-        });
-        alertDialog.setNegativeButton(android.R.string.cancel, null);
-
-        return alertDialog;
-    }
 
     /** Opens Open Camera's own (non-Storage Access Framework) dialog to select a folder.
      */
@@ -5757,7 +5070,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         setWindowFlagsForSettings();
 
         if( MainActivity.useScopedStorage() ) {
-            AlertDialog.Builder alertDialog = createSaveFolderDialog();
+            AlertDialog.Builder alertDialog = saveLocationHandler.createSaveFolderDialog();
             final AlertDialog alert = alertDialog.create();
             // AlertDialog.Builder.setOnDismissListener() requires API level 17, so do it this way instead
             alert.setOnDismissListener(new DialogInterface.OnDismissListener() {
@@ -5783,34 +5096,15 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         }
     }
 
-    /** Returns a human readable string for the save_folder (as stored in the preferences).
-     */
-    String getHumanReadableSaveFolder(String save_folder) {
-        if( applicationInterface.getStorageUtils().isUsingSAF() ) {
-            // try to get human readable form if possible
-            String file_name = applicationInterface.getStorageUtils().getFilePathFromDocumentUriSAF(Uri.parse(save_folder), true);
-            if( file_name != null ) {
-                save_folder = file_name;
-            }
-        }
-        else {
-            // The strings can either be a sub-folder of DCIM, or (pre-scoped-storage) a full path, so normally either can be displayed.
-            // But with scoped storage, an empty string is used to mean DCIM, so seems clearer to say that instead of displaying a blank line!
-            if( MainActivity.useScopedStorage() && save_folder.isEmpty() ) {
-                save_folder = "DCIM";
-            }
-        }
-        return save_folder;
-    }
-
     /** User can long-click on gallery to select a recent save location from the history, of if not available,
      *  go straight to the file dialog to pick a folder.
      */
     private void longClickedGallery() {
         if( MyDebug.LOG )
             Log.d(TAG, "longClickedGallery");
+        final SaveLocationHistory history = applicationInterface.getStorageUtils().isUsingSAF() ? saveLocationHandler.getSaveLocationHistorySAF() : saveLocationHandler.getSaveLocationHistory();
         if( applicationInterface.getStorageUtils().isUsingSAF() ) {
-            if( save_location_history_saf == null || save_location_history_saf.size() <= 1 ) {
+            if( history == null || history.size() <= 1 ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "go straight to choose folder dialog for SAF");
                 openFolderChooserDialogSAF(false);
@@ -5818,7 +5112,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             }
         }
         else {
-            if( save_location_history.size() <= 1 ) {
+            if( history.size() <= 1 ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "go straight to choose folder dialog");
                 openFolderChooserDialog();
@@ -5826,7 +5120,6 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             }
         }
 
-        final SaveLocationHistory history = applicationInterface.getStorageUtils().isUsingSAF() ? save_location_history_saf : save_location_history;
         showPreview(false);
         AlertDialog.Builder alertDialog = new AlertDialog.Builder(this);
         alertDialog.setTitle(R.string.choose_save_location);
@@ -5835,7 +5128,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         // history is stored in order most-recent-last
         for(int i=0;i<history.size();i++) {
             String folder_name = history.get(history.size() - 1 - i);
-            folder_name = getHumanReadableSaveFolder(folder_name);
+            folder_name = saveLocationHandler.getHumanReadableSaveFolder(folder_name);
             items[index++] = folder_name;
         }
         final int clear_index = index;
@@ -5860,9 +5153,9 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                                     if( MyDebug.LOG )
                                         Log.d(TAG, "confirmed clear save history");
                                     if( applicationInterface.getStorageUtils().isUsingSAF() )
-                                        clearFolderHistorySAF();
+                                        saveLocationHandler.clearFolderHistorySAF();
                                     else
-                                        clearFolderHistory();
+                                        saveLocationHandler.clearFolderHistory();
                                     setWindowFlagsForCamera();
                                     showPreview(true);
                                 }
@@ -5904,7 +5197,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                         String save_folder = history.get(history.size() - 1 - which);
                         if( MyDebug.LOG )
                             Log.d(TAG, "changed save_folder from history to: " + save_folder);
-                        String save_folder_name = getHumanReadableSaveFolder(save_folder);
+                        String save_folder_name = saveLocationHandler.getHumanReadableSaveFolder(save_folder);
                         preview.showToast(null, getResources().getString(R.string.changed_save_location) + "\n" + save_folder_name);
                         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
                         SharedPreferences.Editor editor = sharedPreferences.edit();
@@ -5932,22 +5225,6 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         //getWindow().setLayout(LayoutParams.FILL_PARENT, LayoutParams.FILL_PARENT);
         setWindowFlagsForSettings();
         showAlert(alertDialog.create());
-    }
-
-    /** Clears the non-SAF folder history.
-     */
-    public void clearFolderHistory() {
-        if( MyDebug.LOG )
-            Log.d(TAG, "clearFolderHistory");
-        save_location_history.clearFolderHistory(getStorageUtils().getSaveLocation());
-    }
-
-    /** Clears the SAF folder history.
-     */
-    public void clearFolderHistorySAF() {
-        if( MyDebug.LOG )
-            Log.d(TAG, "clearFolderHistorySAF");
-        save_location_history_saf.clearFolderHistory(getStorageUtils().getSaveLocationSAF());
     }
 
     static private void putBundleExtra(Bundle bundle, String key, List<String> values) {
@@ -6028,6 +5305,12 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             Log.d(TAG, "takePicturePressed");
 
         closePopup();
+
+        // With pause-preview, we only allow taking one photo at a time (see MyApplicationInterface.canTakeNewPhoto()).
+        // But if the user unpauses whilst photo is still being saved, but then takes a new photo, we want to make sure
+        // that the next pause preview only covers the new photo (for share/trash options), so we need to clear the previous
+        // photo.
+        applicationInterface.clearLastImages();
 
         this.last_continuous_fast_burst = continuous_fast_burst;
         this.preview.takePicturePressed(photo_snapshot, continuous_fast_burst);
@@ -6232,40 +5515,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             SeekBar zoomSeekBar = findViewById(R.id.zoom_seekbar);
 
             if( preview.supportsZoom() ) {
-                zoomSeekBar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
-                zoomSeekBar.setMax(preview.getMaxZoom());
-                zoomSeekBar.setProgress(preview.getMaxZoom()-preview.getCameraController().getZoom());
-                zoomSeekBar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
-                    private long last_haptic_time;
-
-                    @Override
-                    public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                        if( MyDebug.LOG )
-                            Log.d(TAG, "zoom onProgressChanged: " + progress);
-                        // note we zoom even if !fromUser, as various other UI controls (multitouch, volume key zoom)
-                        // indirectly set zoom via this method, from setting the zoom slider
-                        // if hasSmoothZoom()==true, then the preview already handled zooming to the current value
-                        if( !preview.hasSmoothZoom() ) {
-                            int new_zoom_factor = preview.getMaxZoom() - progress;
-                            if( fromUser && preview.getCameraController() != null ) {
-                                float old_zoom_ratio = preview.getZoomRatio();
-                                float new_zoom_ratio = preview.getZoomRatio(new_zoom_factor);
-                                if( new_zoom_ratio != old_zoom_ratio ) {
-                                    last_haptic_time = performHapticFeedback(seekBar, last_haptic_time);
-                                }
-                            }
-                            preview.zoomTo(new_zoom_factor, false, true);
-                        }
-                    }
-
-                    @Override
-                    public void onStartTrackingTouch(SeekBar seekBar) {
-                    }
-
-                    @Override
-                    public void onStopTrackingTouch(SeekBar seekBar) {
-                    }
-                });
+                setZoomSeekbar();
 
                 if( sharedPreferences.getBoolean(PreferenceKeys.ShowZoomSliderControlsPreferenceKey, true) ) {
                     if( !mainUI.inImmersiveMode() ) {
@@ -6304,35 +5554,32 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             if( preview.supportsISORange()) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "set up iso");
-                final SeekBar iso_seek_bar = findViewById(R.id.iso_seekbar);
-                iso_seek_bar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
+                //final SeekBar iso_seek_bar = findViewById(R.id.iso_seekbar);
+                //iso_seek_bar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
+                final HorizontalWheelView iso_wheel = findViewById(R.id.iso_wheel);
+                iso_wheel.setOnChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
                 //setProgressSeekbarExponential(iso_seek_bar, preview.getMinimumISO(), preview.getMaximumISO(), preview.getCameraController().getISO());
-                manualSeekbars.setProgressSeekbarISO(iso_seek_bar, preview.getMinimumISO(), preview.getMaximumISO(), preview.getCameraController().getISO());
-                iso_seek_bar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
+                manualSeekbars.setProgressSeekbarISO(null, iso_wheel, preview.getMinimumISO(), preview.getMaximumISO(), preview.getCameraController().getISO());
+
+                /*iso_seek_bar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
                     private long last_haptic_time;
 
                     @Override
                     public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                         if( MyDebug.LOG )
                             Log.d(TAG, "iso seekbar onProgressChanged: " + progress);
-						/*double frac = progress/(double)iso_seek_bar.getMax();
-						if( MyDebug.LOG )
-							Log.d(TAG, "exposure_time frac: " + frac);
-						double scaling = MainActivity.seekbarScaling(frac);
-						if( MyDebug.LOG )
-							Log.d(TAG, "exposure_time scaling: " + scaling);
-						int min_iso = preview.getMinimumISO();
-						int max_iso = preview.getMaximumISO();
-						int iso = min_iso + (int)(scaling * (max_iso - min_iso));*/
-						/*int min_iso = preview.getMinimumISO();
-						int max_iso = preview.getMaximumISO();
-						int iso = (int)exponentialScaling(frac, min_iso, max_iso);*/
+						//int min_iso = preview.getMinimumISO();
+						//int max_iso = preview.getMaximumISO();
+						//int iso = (int)exponentialScaling(frac, min_iso, max_iso);
                         // n.b., important to update even if fromUser==false (e.g., so this works when user changes ISO via clicking
                         // the ISO buttons rather than moving the slider directly, see MainUI.setupExposureUI())
                         preview.setISO( manualSeekbars.getISO(progress) );
                         mainUI.updateSelectedISOButton();
                         if( fromUser ) {
-                            last_haptic_time = performHapticFeedback(seekBar, last_haptic_time);
+                            last_haptic_time = performHapticFeedbackIfSafe(seekBar, last_haptic_time);
                         }
                     }
 
@@ -6343,19 +5590,65 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                     @Override
                     public void onStopTrackingTouch(SeekBar seekBar) {
                     }
+                });*/
+
+                iso_wheel.setOnChangeListener(new HorizontalWheelView.OnChangeListener() {
+                    private long last_haptic_time;
+
+                    @Override
+                    public void onProgressChanged(HorizontalWheelView wheel, int progress, boolean fromUser) {
+                        if( MyDebug.LOG )
+                            Log.d(TAG, "iso wheel onProgressChanged: " + progress);
+                        // n.b., important to update even if fromUser==false (e.g., so this works when user changes ISO via clicking
+                        // the ISO buttons rather than moving the slider directly, see MainUI.setupExposureUI())
+                        preview.setISO( manualSeekbars.getISO(progress) );
+                        mainUI.updateSelectedISOButton();
+                        if( fromUser ) {
+                            last_haptic_time = performHapticFeedbackIfSafe(wheel, last_haptic_time);
+                        }
+                    }
                 });
+
                 if( preview.supportsExposureTime() ) {
                     if( MyDebug.LOG )
                         Log.d(TAG, "set up exposure time");
-                    final SeekBar exposure_time_seek_bar = findViewById(R.id.exposure_time_seekbar);
-                    exposure_time_seek_bar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
+                    //final SeekBar exposure_time_seek_bar = findViewById(R.id.exposure_time_seekbar);
+                    //exposure_time_seek_bar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
+                    final HorizontalWheelView exposure_time_wheel = findViewById(R.id.exposure_time_wheel);
+                    exposure_time_wheel.setOnChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
                     //setProgressSeekbarExponential(exposure_time_seek_bar, preview.getMinimumExposureTime(), preview.getMaximumExposureTime(), preview.getCameraController().getExposureTime());
-                    manualSeekbars.setProgressSeekbarShutterSpeed(exposure_time_seek_bar, preview.getMinimumExposureTime(), preview.getMaximumExposureTime(), preview.getCameraController().getExposureTime());
-                    exposure_time_seek_bar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
+                    manualSeekbars.setProgressSeekbarShutterSpeed(preview, null, exposure_time_wheel, preview.getMinimumExposureTime(), preview.getMaximumExposureTime(), preview.getCameraController().getExposureTime());
+
+                    /*exposure_time_seek_bar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
                         private long last_haptic_time;
 
                         @Override
                         public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                            if( MyDebug.LOG )
+                                Log.d(TAG, "exposure_time seekbar onProgressChanged: " + progress);
+                            preview.setExposureTime( manualSeekbars.getExposureTime(progress) );
+                            if( fromUser ) {
+                                last_haptic_time = performHapticFeedbackIfSafe(seekBar, last_haptic_time);
+                            }
+                        }
+
+                        @Override
+                        public void onStartTrackingTouch(SeekBar seekBar) {
+                        }
+
+                        @Override
+                        public void onStopTrackingTouch(SeekBar seekBar) {
+                        }
+                    });*/
+
+                    exposure_time_wheel.setOnChangeListener(new HorizontalWheelView.OnChangeListener() {
+                        private long last_haptic_time;
+
+                        @Override
+                        public void onProgressChanged(HorizontalWheelView wheel, int progress, boolean fromUser) {
                             if( MyDebug.LOG )
                                 Log.d(TAG, "exposure_time seekbar onProgressChanged: " + progress);
 							/*double frac = progress/(double)exposure_time_seek_bar.getMax();
@@ -6366,16 +5659,8 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 							long exposure_time = exponentialScaling(frac, min_exposure_time, max_exposure_time);*/
                             preview.setExposureTime( manualSeekbars.getExposureTime(progress) );
                             if( fromUser ) {
-                                last_haptic_time = performHapticFeedback(seekBar, last_haptic_time);
+                                last_haptic_time = performHapticFeedbackIfSafe(wheel, last_haptic_time);
                             }
-                        }
-
-                        @Override
-                        public void onStartTrackingTouch(SeekBar seekBar) {
-                        }
-
-                        @Override
-                        public void onStopTrackingTouch(SeekBar seekBar) {
                         }
                     });
                 }
@@ -6390,10 +5675,13 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                 if( MyDebug.LOG )
                     Log.d(TAG, "set up exposure compensation");
                 final int min_exposure = preview.getMinimumExposure();
-                SeekBar exposure_seek_bar = findViewById(R.id.exposure_seekbar);
-                exposure_seek_bar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+                final int max_exposure = preview.getMaximumExposure();
+                //SeekBar exposure_seek_bar = findViewById(R.id.exposure_seekbar);
+                //exposure_seek_bar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+                HorizontalWheelView exposure_wheel = findViewById(R.id.exposure_wheel);
+                exposure_wheel.setOnChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
 
-                final int exposure_seekbar_n_repeated_zero = 3; // how many times to repeat 0 for R.id.exposure_seekbar, so that it "sticks" to zero when changing seekbar
+                //final int exposure_seekbar_n_repeated_zero = 3; // how many times to repeat 0 for R.id.exposure_seekbar, so that it "sticks" to zero when changing seekbar
 
                 //exposure_seek_bar.setMax( preview.getMaximumExposure() - min_exposure + exposure_seekbar_n_repeated_zero-1 );
                 //exposure_seek_bar.setProgress( preview.getCurrentExposure() - min_exposure );
@@ -6401,25 +5689,46 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                 exposure_seekbar_values = new ArrayList<>();
                 int current_exposure = preview.getCurrentExposure();
                 int current_progress = 0;
-                for(int i=min_exposure;i<=preview.getMaximumExposure();i++) {
+                List<Integer> big_values = new ArrayList<>();
+                List<Integer> snap_values = new ArrayList<>();
+                List<String> text_values = new ArrayList<>();
+                float exposure_step = preview.getExposureStep();
+                for(int i=min_exposure;i<=max_exposure;i++) {
                     exposure_seekbar_values.add(i);
+                    text_values.add( preview.getExposureCompensationShortString(i) );
                     if( i == 0 ) {
                         exposure_seekbar_values_zero = exposure_seekbar_values.size()-1;
-                        exposure_seekbar_values_zero += (exposure_seekbar_n_repeated_zero-1)/2; // centre within the region of zeroes
+                        /*exposure_seekbar_values_zero += (exposure_seekbar_n_repeated_zero-1)/2; // centre within the region of zeroes
                         for(int j=0;j<exposure_seekbar_n_repeated_zero-1;j++) {
                             exposure_seekbar_values.add(i);
-                        }
+                        }*/
                     }
                     if( i == current_exposure ) {
-                        if( i == 0 ) {
+                        /*if( i == 0 ) {
                             current_progress += exposure_seekbar_values_zero;
                         }
-                        else {
+                        else*/ {
                             current_progress = exposure_seekbar_values.size()-1;
                         }
                     }
+                    // snap at integer values
+                    if( i == 0 ) {
+                        // 0 - easy
+                        big_values.add(exposure_seekbar_values.size()-1);
+                        snap_values.add(exposure_seekbar_values.size()-1);
+                    }
+                    else if( i == min_exposure || i == max_exposure ) {
+                        big_values.add(exposure_seekbar_values.size()-1);
+                    }
+                    else {
+                        float this_exposure = i*exposure_step;
+                        if( Math.abs(this_exposure - Math.rint(this_exposure)) < 1.0e-6f ){
+                            big_values.add(exposure_seekbar_values.size()-1);
+                            snap_values.add(exposure_seekbar_values.size()-1);
+                        }
+                    }
                 }
-                exposure_seek_bar.setMax( exposure_seekbar_values.size()-1 );
+                /*exposure_seek_bar.setMax( exposure_seekbar_values.size()-1 );
                 exposure_seek_bar.setProgress( current_progress );
                 exposure_seek_bar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
                     private long last_haptic_time;
@@ -6436,7 +5745,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                         if( fromUser ) {
                             // check if not scrolling past the repeated zeroes
                             if( preview.getCurrentExposure() != new_exposure ) {
-                                last_haptic_time = performHapticFeedback(seekBar, last_haptic_time);
+                                last_haptic_time = performHapticFeedbackIfSafe(seekBar, last_haptic_time);
                             }
                         }
                         preview.setExposure(new_exposure);
@@ -6448,6 +5757,37 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
                     @Override
                     public void onStopTrackingTouch(SeekBar seekBar) {
+                    }
+                });*/
+
+                exposure_wheel.setBigTickValues(big_values);
+                exposure_wheel.setSnapValues(snap_values); // must do before setProgress
+                exposure_wheel.setTextValues(text_values);
+                // The distance between big ticks will be tick_spacing/exposure_step, and we want that to be at least a minimum distance.
+                // Otherwise we'll have clashing text e.g. Nexus 5X API 23 emulator where exposure_step==0.5.
+                float tick_spacing = Math.max(7.0f, 40*exposure_step);
+                exposure_wheel.setTickSpacing(tick_spacing);
+                exposure_wheel.setMax( exposure_seekbar_values.size()-1 );
+                exposure_wheel.setProgress( current_progress );
+                exposure_wheel.setOnChangeListener(new HorizontalWheelView.OnChangeListener() {
+                    private long last_haptic_time;
+
+                    @Override
+                    public void onProgressChanged(HorizontalWheelView wheel, int progress, boolean fromUser) {
+                        if( MyDebug.LOG )
+                            Log.d(TAG, "exposure seekbar onProgressChanged: " + progress);
+                        if( exposure_seekbar_values == null ) {
+                            Log.e(TAG, "exposure_seekbar_values is null");
+                            return;
+                        }
+                        int new_exposure = getExposureSeekbarValue(progress);
+                        if( fromUser ) {
+                            // check if not scrolling past the repeated zeroes
+                            if( preview.getCurrentExposure() != new_exposure ) {
+                                last_haptic_time = performHapticFeedbackIfSafe(wheel, last_haptic_time);
+                            }
+                        }
+                        preview.setExposure(new_exposure);
                     }
                 });
             }
@@ -6467,14 +5807,14 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
         // needed as availability of some icons is per-camera (e.g., flash, RAW)
         // for making icons visible, this is done elsewhere in call to MainUI.showGUI()
-        if( checkDisableGUIIcons() ) {
+        if( mainUI.getOnScreenIcons().checkDisableGUIIcons() ) {
             if( MyDebug.LOG )
                 Log.d(TAG, "cameraSetup: need to layoutUI as we hid some icons");
             mainUI.layoutUI();
         }
 
         // need to update some icons, e.g., white balance and exposure lock due to them being turned off when pause/resuming
-        mainUI.updateOnScreenIcons();
+        mainUI.getOnScreenIcons().updateOnScreenIcons();
 
         mainUI.setPopupIcon(); // needed so that the icon is set right even if no flash mode is set when starting up camera (e.g., switching to front camera with no flash)
         if( MyDebug.LOG )
@@ -6501,22 +5841,68 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         }
     }
 
-    public static long performHapticFeedback(SeekBar seekBar, long last_haptic_time) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(seekBar.getContext());
-        if( sharedPreferences.getBoolean(PreferenceKeys.AllowHapticFeedbackPreferenceKey, true) ) {
-            long time_ms = System.currentTimeMillis();
-            if( time_ms > last_haptic_time + 16 ) {
-                last_haptic_time = time_ms;
-                // SEGMENT_TICK or SEGMENT_TICK doesn't work on Galaxy S24+ at least, even though on Android 14!
-                /*if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ) {
-                    seekBar.performHapticFeedback(HapticFeedbackConstants.SEGMENT_FREQUENT_TICK);
-                }
-                else*/ {
-                    seekBar.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
-                }
-            }
+    /** For Camera2 only. Sets whether the zoom ratios should be sticky or not (see documentation of
+     *  CameraController2.setZoomSticky), and updates the zoom seekbar.
+     */
+    void setZoomSticky(boolean sticky) {
+        if( preview.supportsZoom() && preview.usingCamera2API() ) {
+            preview.setZoomSticky(sticky);
+            setZoomSeekbar(); // need to update max and progress of the seekbar
+        }
+    }
+
+    /** Performs haptic feedback if safe to do so (i.e. not video recording), and allowed by
+     *  settings.
+     */
+    private long performHapticFeedbackIfSafe(View view, long last_haptic_time) {
+        if( !preview.isVideoRecording() ) {
+            return MainUI.performHapticFeedback(view, last_haptic_time);
         }
         return last_haptic_time;
+    }
+
+    /** Sets up the zoom seekbar based on available zoom values.
+     */
+    public void setZoomSeekbar() {
+        if( preview.getCameraController() == null ) {
+            // just in case - have seen rare NullPointerException crashes from Google Play
+            return;
+        }
+        SeekBar zoomSeekBar = findViewById(R.id.zoom_seekbar);
+        zoomSeekBar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+        zoomSeekBar.setMax(preview.getMaxZoom());
+        zoomSeekBar.setProgress(preview.getMaxZoom()-preview.getCameraController().getZoom());
+        zoomSeekBar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
+            private long last_haptic_time;
+
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if( MyDebug.LOG )
+                    Log.d(TAG, "zoom onProgressChanged: " + progress);
+                // note we zoom even if !fromUser, as various other UI controls (multitouch, volume key zoom)
+                // indirectly set zoom via this method, from setting the zoom slider
+                // if hasSmoothZoom()==true, then the preview already handled zooming to the current value
+                if( !preview.hasSmoothZoom() ) {
+                    int new_zoom_factor = preview.getMaxZoom() - progress;
+                    if( fromUser && preview.getCameraController() != null ) {
+                        float old_zoom_ratio = preview.getZoomRatio();
+                        float new_zoom_ratio = preview.getZoomRatio(new_zoom_factor);
+                        if( new_zoom_ratio != old_zoom_ratio ) {
+                            last_haptic_time = performHapticFeedbackIfSafe(seekBar, last_haptic_time);
+                        }
+                    }
+                    preview.zoomTo(new_zoom_factor, false, true);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+            }
+        });
     }
 
     public void setManualFocusSeekbarProgress(final boolean is_target_distance, float focus_distance) {
@@ -6613,8 +5999,13 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         if( preview.getSupportedWhiteBalances() != null && preview.supportsWhiteBalanceTemperature() ) {
             if( MyDebug.LOG )
                 Log.d(TAG, "set up manual white balance");
-            SeekBar white_balance_seek_bar = findViewById(R.id.white_balance_seekbar);
-            white_balance_seek_bar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
+            //SeekBar white_balance_seek_bar = findViewById(R.id.white_balance_seekbar);
+            //white_balance_seek_bar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
+            HorizontalWheelView white_balance_wheel = findViewById(R.id.white_balance_wheel);
+            white_balance_wheel.setOnChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
             final int minimum_temperature = preview.getMinimumWhiteBalanceTemperature();
             final int maximum_temperature = preview.getMaximumWhiteBalanceTemperature();
 			/*
@@ -6622,8 +6013,9 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 			white_balance_seek_bar.setMax(maximum_temperature - minimum_temperature);
 			white_balance_seek_bar.setProgress(preview.getCameraController().getWhiteBalanceTemperature() - minimum_temperature);
 			*/
-            manualSeekbars.setProgressSeekbarWhiteBalance(white_balance_seek_bar, minimum_temperature, maximum_temperature, preview.getCameraController().getWhiteBalanceTemperature());
-            white_balance_seek_bar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
+            manualSeekbars.setProgressSeekbarWhiteBalance(null, white_balance_wheel, minimum_temperature, maximum_temperature, preview.getCameraController().getWhiteBalanceTemperature());
+
+            /*white_balance_seek_bar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
                 private long last_haptic_time;
 
                 @Override
@@ -6634,7 +6026,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                     //preview.setWhiteBalanceTemperature(temperature);
                     preview.setWhiteBalanceTemperature( manualSeekbars.getWhiteBalanceTemperature(progress) );
                     if( fromUser ) {
-                        last_haptic_time = performHapticFeedback(seekBar, last_haptic_time);
+                        last_haptic_time = performHapticFeedbackIfSafe(seekBar, last_haptic_time);
                     }
                 }
 
@@ -6644,6 +6036,22 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
                 @Override
                 public void onStopTrackingTouch(SeekBar seekBar) {
+                }
+            });*/
+
+            white_balance_wheel.setOnChangeListener(new HorizontalWheelView.OnChangeListener() {
+                private long last_haptic_time;
+
+                @Override
+                public void onProgressChanged(HorizontalWheelView wheel, int progress, boolean fromUser) {
+                    if( MyDebug.LOG )
+                        Log.d(TAG, "white balance seekbar onProgressChanged: " + progress);
+                    //int temperature = minimum_temperature + progress;
+                    //preview.setWhiteBalanceTemperature(temperature);
+                    preview.setWhiteBalanceTemperature( manualSeekbars.getWhiteBalanceTemperature(progress) );
+                    if( fromUser ) {
+                        last_haptic_time = performHapticFeedbackIfSafe(wheel, last_haptic_time);
+                    }
                 }
             });
         }
@@ -6829,6 +6237,10 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
     public File getImageFolder() {
         return this.applicationInterface.getStorageUtils().getImageFolder();
+    }
+
+    public SaveLocationHandler getSaveLocationHandler() {
+        return this.saveLocationHandler;
     }
 
     public ToastBoxer getChangedAutoStabiliseToastBoxer() {
@@ -7068,7 +6480,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                 toast_string += "\nISO: " + iso_value;
                 if( preview.supportsExposureTime() ) {
                     long exposure_time_value = applicationInterface.getExposureTimePref();
-                    toast_string += " " + preview.getExposureTimeString(exposure_time_value);
+                    toast_string += " " + preview.getExposureTimeString(exposure_time_value, true);
                 }
                 simple = false;
             }
@@ -7158,7 +6570,11 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         push_info_toast_text = null; // reset
     }
 
-    private void freeAudioListener(boolean wait_until_done) {
+    public boolean hasAudioListener() {
+        return audio_listener != null;
+    }
+
+    public void freeAudioListener(boolean wait_until_done) {
         if( MyDebug.LOG )
             Log.d(TAG, "freeAudioListener");
         if( audio_listener != null ) {
@@ -7168,11 +6584,11 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         mainUI.audioControlStopped();
     }
 
-    private void startAudioListener() {
+    public void startAudioListener() {
         if( MyDebug.LOG )
             Log.d(TAG, "startAudioListener");
-        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
-            // we restrict the checks to Android 6 or later just in case, see note in LocationSupplier.setupLocationListener()
+        //if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M )
+        {
             if( MyDebug.LOG )
                 Log.d(TAG, "check for record audio permission");
             if( ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ) {
@@ -7224,18 +6640,6 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             audio_listener = null;
             preview.showToast(null, R.string.audio_listener_failed);
         }
-    }
-
-    public boolean hasAudioControl() {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-        String audio_control = sharedPreferences.getString(PreferenceKeys.AudioControlPreferenceKey, "none");
-        /*if( audio_control.equals("voice") ) {
-            return speechControl.hasSpeechRecognition();
-        }
-        else*/ if( audio_control.equals("noise") ) {
-            return true;
-        }
-        return false;
     }
 
 	/*void startAudioListeners() {
@@ -7314,24 +6718,6 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             Log.d(TAG, "takePhotoButtonLongClickCancelled");
         if( preview.getCameraController() != null && preview.getCameraController().isContinuousBurstInProgress() ) {
             preview.getCameraController().stopContinuousBurst();
-        }
-    }
-
-    // for testing:
-    public SaveLocationHistory getSaveLocationHistory() {
-        return this.save_location_history;
-    }
-
-    public SaveLocationHistory getSaveLocationHistorySAF() {
-        return this.save_location_history_saf;
-    }
-
-    public void usedFolderPicker() {
-        if( applicationInterface.getStorageUtils().isUsingSAF() ) {
-            save_location_history_saf.updateFolderHistory(getStorageUtils().getSaveLocationSAF(), true);
-        }
-        else {
-            save_location_history.updateFolderHistory(getStorageUtils().getSaveLocation(), true);
         }
     }
 

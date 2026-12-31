@@ -4,11 +4,12 @@ import android.util.Log;
 import android.widget.SeekBar;
 
 import net.sourceforge.opencamera.MyDebug;
+import net.sourceforge.opencamera.preview.Preview;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** This contains functionality related to the seekbars for manual controls.
+/** This contains functionality related to the seekbars and wheels for manual controls.
  */
 public class ManualSeekbars {
     private static final String TAG = "ManualSeekbars";
@@ -78,7 +79,7 @@ public class ManualSeekbars {
         return seekbar_values_shutter_speed.get(progress);
     }
 
-    static private void setProgressBarToClosest(SeekBar seekBar, List<Long> seekbar_values, long current_value) {
+    static private void setProgressBarToClosest(SeekBar seekBar, HorizontalWheelView wheel, List<Long> seekbar_values, long current_value) {
         if( MyDebug.LOG )
             Log.d(TAG, "setProgressBarToClosest");
         int closest_indx = -1;
@@ -96,132 +97,249 @@ public class ManualSeekbars {
         }
         if( MyDebug.LOG )
             Log.d(TAG, "closest_indx: " + closest_indx);
-        if( closest_indx != -1 )
-            seekBar.setProgress(closest_indx);
+        if( closest_indx != -1 ) {
+            if( seekBar != null )
+                seekBar.setProgress(closest_indx);
+            if( wheel != null )
+               wheel.setProgress(closest_indx);
+        }
     }
 
-    void setISOProgressBarToClosest(SeekBar seekBar, long current_iso) {
-        setProgressBarToClosest(seekBar, seekbar_values_iso, current_iso);
+    void setISOProgressBarToClosest(SeekBar seekBar, HorizontalWheelView wheel, long current_iso) {
+        setProgressBarToClosest(seekBar, wheel, seekbar_values_iso, current_iso);
     }
 
-    public void setProgressSeekbarWhiteBalance(SeekBar seekBar, long min_white_balance, long max_white_balance, long current_white_balance) {
+    public void setProgressSeekbarWhiteBalance(SeekBar seekBar, HorizontalWheelView wheel, long min_white_balance, long max_white_balance, long current_white_balance) {
         if( MyDebug.LOG )
             Log.d(TAG, "setProgressSeekbarWhiteBalance");
         seekbar_values_white_balance = new ArrayList<>();
         List<Long> seekbar_values = seekbar_values_white_balance;
 
+        List<Integer> big_values = new ArrayList<>();
+        final int big_freq = 2500;
+
         // min to max, per 100
         for(long i=min_white_balance;i<max_white_balance;i+=100) {
             seekbar_values.add(i);
+            if( i % big_freq == 0 ) {
+                big_values.add(seekbar_values.size()-1);
+            }
         }
 
         seekbar_values.add(max_white_balance);
+        if( max_white_balance % big_freq == 0 ) {
+            big_values.add(seekbar_values.size()-1);
+        }
 
-        seekBar.setMax(seekbar_values.size()-1);
+        if( seekBar != null )
+            seekBar.setMax(seekbar_values.size()-1);
+        wheel.setMax(seekbar_values.size()-1);
 
-        setProgressBarToClosest(seekBar, seekbar_values, current_white_balance);
+        wheel.setBigTickValues(big_values);
+
+        List<String> text_values = new ArrayList<>();
+        for(long seekbar_value : seekbar_values) {
+            text_values.add("" + seekbar_value);
+        }
+        wheel.setTextValues(text_values);
+
+        wheel.setTickSpacing(2.0f);
+        wheel.setSmallTickFreq(4);
+
+        setProgressBarToClosest(seekBar, wheel, seekbar_values, current_white_balance);
     }
 
-    public void setProgressSeekbarISO(SeekBar seekBar, long min_iso, long max_iso, long current_iso) {
+    public void setProgressSeekbarISO(SeekBar seekBar, HorizontalWheelView wheel, long min_iso, long max_iso, long current_iso) {
         if( MyDebug.LOG )
             Log.d(TAG, "setProgressSeekbarISO");
         seekbar_values_iso = new ArrayList<>();
         List<Long> seekbar_values = seekbar_values_iso;
 
+        List<Integer> big_values = new ArrayList<>();
+
         seekbar_values.add(min_iso);
+        if( min_iso % 50 == 0 ) {
+            big_values.add(seekbar_values.size()-1);
+        }
 
         // 1 to 99, per 1
         for(long i=1;i<100;i++) {
-            if( i > min_iso && i < max_iso )
+            if( i > min_iso && i < max_iso ) {
                 seekbar_values.add(i);
+                if( i == 10 || i == 30 || i == 50 ) {
+                //if( i % 25 == 0 ) {
+                    big_values.add(seekbar_values.size()-1);
+                }
+            }
         }
 
         // 100 to 500, per 5
         for(long i=100;i<500;i+=5) {
-            if( i > min_iso && i < max_iso )
+            if( i > min_iso && i < max_iso ) {
                 seekbar_values.add(i);
+                if( i == 100 || i == 300 ) {
+                //if( i % 100 == 0 ) {
+                    big_values.add(seekbar_values.size()-1);
+                }
+            }
         }
 
         // 500 to 1000, per 10
         for(long i=500;i<1000;i+=10) {
-            if( i > min_iso && i < max_iso )
+            if( i > min_iso && i < max_iso ) {
                 seekbar_values.add(i);
+                //if( i == 250 /*|| i == 800*/ ) {
+                //if( i % 250 == 0 ) {
+                if( i == 500 ) {
+                    big_values.add(seekbar_values.size()-1);
+                }
+            }
         }
 
         // 1000 to 5000, per 50
         for(long i=1000;i<5000;i+=50) {
-            if( i > min_iso && i < max_iso )
+            if( i > min_iso && i < max_iso ) {
                 seekbar_values.add(i);
+                if( i == 1000 || i == 3000 ) {
+                //if( i % 1000 == 0 ) {
+                    big_values.add(seekbar_values.size()-1);
+                }
+            }
         }
 
         // 5000 to 10000, per 100
         for(long i=5000;i<10000;i+=100) {
-            if( i > min_iso && i < max_iso )
+            if( i > min_iso && i < max_iso ) {
                 seekbar_values.add(i);
+                if( i == 5000 ) {
+                //if( i % 2500 == 0 ) {
+                    big_values.add(seekbar_values.size()-1);
+                }
+            }
         }
 
         seekbar_values.add(max_iso);
+        if( max_iso % 5000 == 0 ) {
+            big_values.add(seekbar_values.size()-1);
+        }
 
-        seekBar.setMax(seekbar_values.size()-1);
+        if( seekBar != null )
+            seekBar.setMax(seekbar_values.size()-1);
+        wheel.setMax(seekbar_values.size()-1);
 
-        setProgressBarToClosest(seekBar, seekbar_values, current_iso);
+        wheel.setBigTickValues(big_values);
+
+        List<String> text_values = new ArrayList<>();
+        for(long seekbar_value : seekbar_values) {
+            text_values.add("" + seekbar_value);
+        }
+        wheel.setTextValues(text_values);
+
+        wheel.setTickSpacing(1.4f);
+        wheel.setSmallTickFreq(5);
+
+        setProgressBarToClosest(seekBar, wheel, seekbar_values, current_iso);
     }
 
-    public void setProgressSeekbarShutterSpeed(SeekBar seekBar, long min_exposure_time, long max_exposure_time, long current_exposure_time) {
+    public void setProgressSeekbarShutterSpeed(Preview preview, SeekBar seekBar, HorizontalWheelView wheel, long min_exposure_time, long max_exposure_time, long current_exposure_time) {
         if( MyDebug.LOG )
             Log.d(TAG, "setProgressSeekbarShutterSpeed");
         seekbar_values_shutter_speed = new ArrayList<>();
         List<Long> seekbar_values = seekbar_values_shutter_speed;
 
+        List<Integer> big_values = new ArrayList<>();
+
         seekbar_values.add(min_exposure_time);
+        //big_values.add(seekbar_values.size()-1);
 
-        // 1/10,000 to 1/1,000
-        for(int i=10;i>=1;i--) {
-            long exposure = 1000000000L/(i* 1000L);
-            if( exposure > min_exposure_time && exposure < max_exposure_time )
+        // 1/10,000 to 1/5,000 (steps of 1000)
+        for(int i=10000;i>5000;i-=500) {
+            long exposure = 1000000000L/i;
+            if( exposure > min_exposure_time && exposure < max_exposure_time ) {
                 seekbar_values.add(exposure);
+                /*if( i == 10000 )
+                    big_values.add(seekbar_values.size()-1);*/
+            }
         }
 
-        // 1/900 to 1/100
-        for(int i=9;i>=1;i--) {
-            long exposure = 1000000000L/(i* 100L);
-            if( exposure > min_exposure_time && exposure < max_exposure_time )
+        // 1/5,000 to 1/1,000 (steps of 500)
+        for(int i=5000;i>1000;i-=250) {
+            long exposure = 1000000000L/i;
+            if( exposure > min_exposure_time && exposure < max_exposure_time ) {
                 seekbar_values.add(exposure);
+                if( i == 5000 )
+                    big_values.add(seekbar_values.size()-1);
+            }
         }
 
-        // 1/90 to 1/60 (steps of 10)
-        for(int i=9;i>=6;i--) {
-            long exposure = 1000000000L/(i* 10L);
-            if( exposure > min_exposure_time && exposure < max_exposure_time )
+        // 1/1000 to 1/500 (steps of 50)
+        for(int i=1000;i>500;i-=50) {
+            long exposure = 1000000000L/i;
+            if( exposure > min_exposure_time && exposure < max_exposure_time ) {
                 seekbar_values.add(exposure);
+                if( i == 1000 )
+                    big_values.add(seekbar_values.size()-1);
+            }
+        }
+
+        // 1/500 to 1/100 (steps of 25)
+        for(int i=500;i>100;i-=25) {
+            long exposure = 1000000000L/i;
+            if( exposure > min_exposure_time && exposure < max_exposure_time ) {
+                seekbar_values.add(exposure);
+                if( i == 500 )
+                    big_values.add(seekbar_values.size()-1);
+            }
+        }
+
+        // 1/100 to 1/50 (steps of 10)
+        for(int i=100;i>50;i-=5) {
+            long exposure = 1000000000L/i;
+            if( exposure > min_exposure_time && exposure < max_exposure_time ) {
+                seekbar_values.add(exposure);
+                if( i == 100 )
+                    big_values.add(seekbar_values.size()-1);
+            }
         }
 
         // 1/50 to 1/15 (steps of 5)
         for(int i=50;i>=15;i-=5) {
             long exposure = 1000000000L/i;
-            if( exposure > min_exposure_time && exposure < max_exposure_time )
+            if( exposure > min_exposure_time && exposure < max_exposure_time ) {
                 seekbar_values.add(exposure);
+                if( i == 50 )
+                    big_values.add(seekbar_values.size()-1);
+            }
         }
 
         // 0.1 to 1.9, per 1.0s
         for(int i=1;i<20;i++) {
             long exposure = (1000000000L/10)*i;
-            if( exposure > min_exposure_time && exposure < max_exposure_time )
+            if( exposure > min_exposure_time && exposure < max_exposure_time ) {
                 seekbar_values.add(exposure);
+                if( i == 1 || i == 10 )
+                    big_values.add(seekbar_values.size()-1);
+            }
         }
 
         // 2 to 19, per 1s
         for(int i=2;i<20;i++) {
             long exposure = 1000000000L*i;
-            if( exposure > min_exposure_time && exposure < max_exposure_time )
+            if( exposure > min_exposure_time && exposure < max_exposure_time ) {
                 seekbar_values.add(exposure);
+                if( i == 5 || i == 10 )
+                    big_values.add(seekbar_values.size()-1);
+            }
         }
 
         // 20 to 60, per 5s
         for(int i=20;i<60;i+=5) {
             long exposure = 1000000000L*i;
-            if( exposure > min_exposure_time && exposure < max_exposure_time )
+            if( exposure > min_exposure_time && exposure < max_exposure_time ) {
                 seekbar_values.add(exposure);
+                if( i == 20 )
+                    big_values.add(seekbar_values.size()-1);
+            }
         }
 
         // n.b., very long exposure times are not widely supported, but requested at https://sourceforge.net/p/opencamera/code/merge-requests/49/
@@ -229,28 +347,51 @@ public class ManualSeekbars {
         // 60 to 180, per 15s
         for(int i=60;i<180;i+=15) {
             long exposure = 1000000000L*i;
-            if( exposure > min_exposure_time && exposure < max_exposure_time )
+            if( exposure > min_exposure_time && exposure < max_exposure_time ) {
                 seekbar_values.add(exposure);
+                if( i == 60 )
+                    big_values.add(seekbar_values.size()-1);
+            }
         }
 
         // 180 to 600, per 60s
         for(int i=180;i<600;i+=60) {
             long exposure = 1000000000L*i;
-            if( exposure > min_exposure_time && exposure < max_exposure_time )
+            if( exposure > min_exposure_time && exposure < max_exposure_time ) {
                 seekbar_values.add(exposure);
+                if( i == 180 )
+                    big_values.add(seekbar_values.size()-1);
+            }
         }
 
         // 600 to 1200, per 120s
         for(int i=600;i<=1200;i+=120) {
             long exposure = 1000000000L*i;
-            if( exposure > min_exposure_time && exposure < max_exposure_time )
+            if( exposure > min_exposure_time && exposure < max_exposure_time ) {
                 seekbar_values.add(exposure);
+                if( i == 600 )
+                    big_values.add(seekbar_values.size()-1);
+            }
         }
 
         seekbar_values.add(max_exposure_time);
+        //big_values.add(seekbar_values.size()-1);
 
-        seekBar.setMax(seekbar_values.size()-1);
+        if( seekBar!= null )
+            seekBar.setMax(seekbar_values.size()-1);
+        wheel.setMax(seekbar_values.size()-1);
 
-        setProgressBarToClosest(seekBar, seekbar_values, current_exposure_time);
+        wheel.setBigTickValues(big_values);
+
+        List<String> text_values = new ArrayList<>();
+        for(long seekbar_value : seekbar_values) {
+            text_values.add(preview.getExposureTimeString(seekbar_value, false));
+        }
+        wheel.setTextValues(text_values);
+
+        wheel.setTickSpacing(4.0f);
+        wheel.setSmallTickFreq(2);
+
+        setProgressBarToClosest(seekBar, wheel, seekbar_values, current_exposure_time);
     }
 }

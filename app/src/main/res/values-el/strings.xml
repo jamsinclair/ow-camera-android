@@ -73,7 +73,6 @@
     
     <string name="preference_category_camera_effects">Εφέ κάμερας</string>
     <string name="preference_auto_stabilise">Αυτόματο Επίπεδο</string>
-    <string name="preference_auto_stabilise_summary">Οι εικόνες θα πρέπει να εναλλάσσονται έτσι ώστε να είναι ενεργό το αυτόματο επίπεδο (μόνο για φωτογραφίες) (τραβήξτε φωτογραφίες πιο αργά, γιατί μπορεί να αποτύχει σε συσκευές με χαμηλή μνήμη)</string>
     <string name="preference_color_effect">Εφαρμογή ενός χρωματικού εφέ</string>
     <string name="preference_color_effect_summary">Εφαρμόζει το επιλεγμένο εφέ χρώματος στην φωτογραφία</string>
     <string name="preference_scene_mode">Εφαρμόστε μια λειτουργία σκηνής</string>
@@ -221,8 +220,6 @@
     <string name="preference_category_online">Διάφορα</string>
     <string name="preference_online_help">Διαδικτυακή Βοήθεια</string>
     <string name="preference_online_help_summary">Ανοιγμα της Open Camera ιστοσελίδας στο πρόγραμμα περιηγησής σας</string>
-    <string name="preference_use_camera2">Χρήση τού Camera2 API</string>
-    <string name="preference_use_camera2_summary">Ενεργοποίηση του Camera2 API - προσφέρει επιπλέον χαρακτηριστικά, αλλά ενδέχεται να μην λειτουργούν σωστά σε όλες τις συσκευές (θα προκαλέσει μια επανεκκίνηση)</string>
     <string name="preference_about">Σχετικά με</string>
     <string name="preference_about_summary">Εφαρμογή και πληροφορίες εντοπισμού σφαλμάτων</string>
     <string name="preference_reset">Ρυθμίσεις επαναφοράς</string>
@@ -271,11 +268,10 @@
 
     <string name="audio_control_start">Εναρξη αναπαραγωγής ήχου</string>
     <string name="audio_control_stop">Τέλος αναπαραγωγής ήχου</string>
-    <string name="speech_recognizer_started">Πείτε \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
     <string name="audio_listener_started">Κάντε έναν δυνατό θόρυβο</string>
 
     <string name="auto_stabilise_info">Το αυτόματο επίπεδο θα περιστρέφει αυτόματα τις φωτογραφίες ώστε να εμφανίζονται επίπεδες.\n\nΣημειώστε ότι αυτό σημαίνει ότι οι εικόνες θα έχουν ελαφρώς χαμηλότερη ανάλυση (λόγω της περιστροφής και της περικοπής\'s που απαιτείται).</string>
-    <string name="raw_info">DNG αρχεία περιέχουν πλήρες ασυμπίεστα και μη επεξεργασμένα στοιχεία από την φωτογραφική μηχανή σας.\n\nΟι περισσότερες εφαρμογές δεν\'t αναγνωρίζουν αρχείαDNG, αντίθετα θα πρέπει να χρησιμοποιείται εξειδικευμένες εφαρμογές.\n\nΣημειώστε ότι οι διάφορες επιλογές επεξεργασίας όπως η "Σφραγίδα φωτογραφιών" και "Αυτόματο επίπεδο" ισχύουν μόνο για εικόνες JPEG, και όχι DNG.\n\nΤα DNG αρχεία καταλαμβάνουν πολύ χώρο, ένα αρχείο εξερευνητής μπορεί να είναι χρήσιμο για τη μεταφορά ή τη διαγραφή τους.\n\nΤα DNG αρχεία αποθηκεύονται μόνο στο πρότυπο.</string>
+    <string name="raw_info">DNG αρχεία περιέχουν πλήρες ασυμπίεστα και μη επεξεργασμένα στοιχεία από την φωτογραφική μηχανή σας.\n\nΟι περισσότερες εφαρμογές δεν\'t αναγνωρίζουν αρχείαDNG, αντίθετα θα πρέπει να χρησιμοποιείται εξειδικευμένες εφαρμογές.\n\nΣημειώστε ότι οι διάφορες επιλογές επεξεργασίας όπως η \"Σφραγίδα φωτογραφιών\" και \"Αυτόματο επίπεδο\" ισχύουν μόνο για εικόνες JPEG, και όχι DNG.\n\nΤα DNG αρχεία καταλαμβάνουν πολύ χώρο, ένα αρχείο εξερευνητής μπορεί να είναι χρήσιμο για τη μεταφορά ή τη διαγραφή τους.\n\nΤα DNG αρχεία αποθηκεύονται μόνο στο πρότυπο.</string>
     <string name="hdr_info">Η λειτουργία HDR είναι χρήσιμη για λήψεις με μεγάλες διαφορές στην φωτεινότητα. Λειτουργεί με πολλαπλές λήψεις σε διαφορετικές εκθέσεις, και τις συνδυάζει για να δημιουργήσει την τελική εικόνα.\n\nΣημειώστε ότι το HDR δεν είναι κατάλληλο για σκηνές με γρήγορη κίνηση, και μπορεί να οδηγήσει σε λιγότερο ακριβή αναπαραγωγή των χρωμάτων.\n\nΗ λήψη φωτογραφιών σε λειτουργία HDR θα είναι πιο αργή.</string>
 
     <string name="dont_show_again">Καμμία εμφάνιση ξανά</string>
@@ -294,8 +290,7 @@
     <string name="permission_rationale_title">Απαιτείται άδεια χρήσης</string>
     <string name="permission_rationale_camera">Απαιτείται άδεια χρήσης για ενεργοποίηση της κάμερας</string>
 
-    <string name="preference_category_photo_debugging">Επιλογές εντοπισμού σφαλμάτων</string>
-    <string name="preference_category_video_debugging">Επιλογές εντοπισμού σφαλμάτων</string>
+    <string name="preference_category_debugging">Επιλογές εντοπισμού σφαλμάτων</string>
     <string name="preference_camera2_fake_flash">Χρήση εναλλακτικής μεθόδου φλας</string>
     <string name="preference_camera2_fake_flash_summary">Ενεργοποιήστε αυτό αν η συσκευή σας έχει λανθασμένη συμπεριφορά σε σχέση με το Camera2 API</string>
 

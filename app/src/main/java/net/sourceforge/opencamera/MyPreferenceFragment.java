@@ -47,6 +47,7 @@ import android.view.WindowMetrics;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
@@ -736,6 +737,26 @@ public class MyPreferenceFragment extends PreferenceFragment implements OnShared
         }
 
         setupDependencies();
+
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA ) {
+            // handle on back behaviour - workaround for not yet using AndroidX Fragments
+            preferenceFragmentOnBackPressedCallback = new PreferenceFragmentOnBackPressedCallback(true);
+            MainActivity main_activity = (MainActivity)MyPreferenceFragment.this.getActivity();
+            main_activity.getOnBackPressedDispatcher().addCallback(main_activity, preferenceFragmentOnBackPressedCallback);
+        }
+    }
+
+    private PreferenceFragmentOnBackPressedCallback preferenceFragmentOnBackPressedCallback;
+
+    private class PreferenceFragmentOnBackPressedCallback extends OnBackPressedCallback {
+        public PreferenceFragmentOnBackPressedCallback(boolean enabled) {
+            super(enabled);
+        }
+
+        @Override
+        public void handleOnBackPressed() {
+            getFragmentManager().popBackStack();
+        }
     }
 
     @Override
@@ -863,7 +884,7 @@ public class MyPreferenceFragment extends PreferenceFragment implements OnShared
             MainActivity main_activity = (MainActivity)this.getActivity();
             if( main_activity != null ) { // main_activity may be null if this is being closed via MainActivity.onNewIntent()
                 String new_save_location = this.getChosenFolder();
-                main_activity.updateSaveFolder(new_save_location);
+                main_activity.getSaveLocationHandler().updateSaveFolder(new_save_location);
             }
             super.onDismiss(dialog);
         }
@@ -907,18 +928,18 @@ public class MyPreferenceFragment extends PreferenceFragment implements OnShared
         // note, setting color here only seems to affect the "main" preference fragment screen, and not sub-screens
         // note, on Galaxy Nexus Android 4.3 this sets to black rather than the dark grey that the background theme should be (and what the sub-screens use); works okay on Nexus 7 Android 5
         // we used to use a light theme for the PreferenceFragment, but mixing themes in same activity seems to cause problems (e.g., for EditTextPreference colors)
-        TypedArray array = fragment.getActivity().getTheme().obtainStyledAttributes(new int[] {
+        try (TypedArray array = fragment.getActivity().getTheme().obtainStyledAttributes(new int[]{
                 android.R.attr.colorBackground
-        });
-        int backgroundColor = array.getColor(0, Color.BLACK);
-		/*if( MyDebug.LOG ) {
-			int r = (backgroundColor >> 16) & 0xFF;
-			int g = (backgroundColor >> 8) & 0xFF;
-			int b = (backgroundColor >> 0) & 0xFF;
-			Log.d(TAG, "backgroundColor: " + r + " , " + g + " , " + b);
-		}*/
-        fragment.getView().setBackgroundColor(backgroundColor);
-        array.recycle();
+        })) {
+            int backgroundColor = array.getColor(0, Color.BLACK);
+            /*if( MyDebug.LOG ) {
+                int r = (backgroundColor >> 16) & 0xFF;
+                int g = (backgroundColor >> 8) & 0xFF;
+                int b = (backgroundColor >> 0) & 0xFF;
+                Log.d(TAG, "backgroundColor: " + r + " , " + g + " , " + b);
+            }*/
+            fragment.getView().setBackgroundColor(backgroundColor);
+        }
     }
 
     @Override
@@ -941,6 +962,12 @@ public class MyPreferenceFragment extends PreferenceFragment implements OnShared
         if( MyDebug.LOG )
             Log.d(TAG, "onDestroy");
         super.onDestroy();
+
+        if( preferenceFragmentOnBackPressedCallback != null ) {
+            this.preferenceFragmentOnBackPressedCallback.setEnabled(false);
+            this.preferenceFragmentOnBackPressedCallback.remove();
+            this.preferenceFragmentOnBackPressedCallback = null;
+        }
 
         if( MyDebug.LOG )
             Log.d(TAG, "isRemoving?: " + isRemoving());
@@ -1038,7 +1065,7 @@ public class MyPreferenceFragment extends PreferenceFragment implements OnShared
             else {
                 folder_name = main_activity.getStorageUtils().getSaveLocation();
             }
-            folder_name = main_activity.getHumanReadableSaveFolder(folder_name);
+            folder_name = main_activity.getSaveLocationHandler().getHumanReadableSaveFolder(folder_name);
             String summary = main_activity.getResources().getString(R.string.preference_save_location_summary);
             if( !folder_name.isEmpty() ) {
                 summary += "\n" + folder_name;

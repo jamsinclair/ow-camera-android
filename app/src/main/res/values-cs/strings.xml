@@ -73,7 +73,6 @@
     
     <string name="preference_category_camera_effects">Efekty</string>
     <string name="preference_auto_stabilise">Automatická stabilizace</string>
-    <string name="preference_auto_stabilise_summary">Obrázky budou otočeny, aby byly zarovnány (pouze fotografie) (pomalejší a může selhat na zařízeních s příliš malou pamětí)</string>
     <string name="preference_color_effect">Použít barevný efekt</string>
     <string name="preference_color_effect_summary">Použije vybraný barevný effekt na fotografii</string>
     <string name="preference_scene_mode">Použít režim scény</string>
@@ -208,8 +207,6 @@
     
     <string name="preference_category_online">Různé</string>
     <string name="preference_online_help">Online nápověda</string>
-    <string name="preference_use_camera2">Použít Camera2 API</string>
-    <string name="preference_use_camera2_summary">Zapne Camera2 API - nabízí možnosti navíc, ale je v současné době experimentální (způsobí restart aplikace)</string>
     <string name="preference_about">O programu</string>
     <string name="preference_about_summary">Informace aplikace a ladění</string>
     <string name="preference_reset">Obnovit nastavení</string>

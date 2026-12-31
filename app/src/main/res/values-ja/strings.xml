@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">カメラエフェクト</string>
     <string name="preference_auto_stabilise">傾き補正</string>
-    <string name="preference_auto_stabilise_summary">水平を(写真のみ)自動的に修正します(撮影後の処理に時間がかかります。メモリの少ない端末では失敗する事があります)</string>
     <string name="preference_color_effect">カラーエフェクト</string>
     <string name="preference_color_effect_summary">選択した色による効果を適用します</string>
     <string name="preference_scene_mode">シーンモード</string>
@@ -174,9 +173,9 @@
     <string name="preference_quality_summary">JPEG形式とWebP形式の保存品質を設定します(初期値は90%%)。PNG形式には影響しません。\n%s</string> <!-- '%' is encoded as '%%' - a single % can crash devices, and this isn't picked up by Android Lint! -->
     <string name="preference_raw">RAW</string>
     <string name="preference_location">位置情報を使用する</string>
-    <string name="preference_location_summary">写真/ビデオにジオタグを埋め込みます(写真の場合、JPEGまたはDNGの場合のみ埋め込み可能)</string>
+    <string name="preference_location_summary">写真/ビデオにジオタグを埋め込みます</string>
     <string name="preference_gps_direction">方角情報を使用する</string>
-    <string name="preference_gps_direction_summary">写真にコンパスを埋め込みます(JPEG形式のみ)</string>
+    <string name="preference_gps_direction_summary">写真にコンパスを埋め込みます(JPEG等の形式のみ)</string>
     <string name="preference_require_location">位置情報を要求する</string>
     <string name="preference_require_location_summary">有効にすると位置情報を取得可能な場合のみ写真/ビデオの撮影が動作します</string>
     <string name="preference_stamp">スタンプを貼り付ける</string>
@@ -221,8 +220,6 @@
     <string name="preference_category_online">その他の内容</string>
     <string name="preference_online_help">オンラインヘルプ</string>
     <string name="preference_online_help_summary">Open Camera のWEBサイトをブラウザで開きます</string>
-    <string name="preference_use_camera2">Camera2 APIを使う</string>
-    <string name="preference_use_camera2_summary">有効にするとCamera2 APIを使用します。この設定は試験的に提供しています (再起動が必要です)</string>
     <string name="preference_about">このアプリについて</string>
     <string name="preference_about_summary">アプリとデバッグの情報を表示します</string>
     <string name="preference_reset">設定をリセットする</string>
@@ -270,7 +267,6 @@
 
     <string name="audio_control_start">音声コントロールのリスニングを開始する</string>
     <string name="audio_control_stop">音声コントロールのリスニングを停止する</string>
-    <string name="speech_recognizer_started">\"チーズ\"と言ってください</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
     <string name="audio_listener_started">何か大きな音を立ててください</string>
 
     <string name="auto_stabilise_info">傾き補正は写真が水平になるよう自動的に角度を調整します。\n\n注意:これには回転と切り抜きの処理が必要になるため、解像度と画角(写る範囲)が小さくなります。</string>
@@ -295,11 +291,9 @@
     <string name="permission_rationale_title">権限が必要です</string>
     <string name="permission_rationale_camera">カメラを有効にするにはカメラの権限が必要です</string>
     <string name="permission_rationale_record_audio">音声付き動画の撮影と音声コントロールを使用するにはマイクの権限が必要です</string>
-    <string name="permission_rationale_location">ジオタギング(位置情報を写真やビデオに付加する)には位置情報の権限が必要です。
-        位置情報の権限はBluetooth LE リモートコントロールデバイスの接続にも必要です (Android 11 or earlier)。</string>
+    <string name="permission_rationale_location">ジオタギング(位置情報を写真やビデオに付加する)には位置情報の権限が必要です。</string>
 
-    <string name="preference_category_photo_debugging">デバッグ用オプション</string>
-    <string name="preference_category_video_debugging">デバッグ用オプション</string>
+    <string name="preference_category_debugging">デバッグ用オプション</string>
     <string name="preference_camera2_fake_flash">代替のフラッシュ方式を使用</string>
     <string name="preference_camera2_fake_flash_summary">Camera2 API 使用中に端末のフラッシュの挙動が不安定な場合は有効にしてください。</string>
 
@@ -430,11 +424,11 @@
 
     <string name="preference_video_fps_default">デフォルト</string>
 
-    <string name="preference_category_exif_tags">カスタムEXIFタグ</string>
+    <string name="preference_category_exif_tags">カスタムExifタグ</string>
     <string name="preference_exif_artist">アーティスト</string>
-    <string name="preference_exif_artist_summary">EXIFデータ内の\"Artist\"タグに記録されます。(JPEG形式のみ)(使用しない場合は空にします)</string>
+    <string name="preference_exif_artist_summary">Exifデータ内の\"Artist\"タグに記録されます。(JPEG等の形式のみ)(使用しない場合は空にします)</string>
     <string name="preference_exif_copyright">著作権表記</string>
-    <string name="preference_exif_copyright_summary">EXIFデータ内の\"Copyright\"タグに記録されます。(JPEG形式のみ)(使用しない場合は空にします)</string>
+    <string name="preference_exif_copyright_summary">Exifデータ内の\"Copyright\"タグに記録されます。(JPEG等の形式のみ)(使用しない場合は空にします)</string>
 
     <string name="processing">処理中…あと</string>
 
@@ -754,12 +748,6 @@
     <string name="preference_water_type_summary">水中ハウジングの場合、正しい水のタイプを選択すると精度が向上します。</string>
     <string name="remote_connected">接続されています</string>
 
-    <string name="preference_stamp_geo_address">住所の使用</string>
-    <!-- preference_stamp_geo_address_summary defined below -->
-    <string name="preference_stamp_geo_address_both">もし可能であればGPS座標だけでなく住所も表示する。</string>
-    <string name="preference_stamp_geo_address_prefer">住所を優先して表示する(取得できない場合はGPS座標)</string>
-    <string name="preference_stamp_geo_address_no">住所を表示しない</string>
-
     <string name="preference_show_store_location">位置情報記録アイコンを表示する</string>
     <string name="preference_show_store_location_summary">位置情報記録のオンオフを切り替えるアイコンを表示します(ジオタギング)</string>
     <string name="preference_location_enable">位置情報を記録する</string>
@@ -848,6 +836,5 @@
 
     <string name="preference_audio_control_none">なし</string>
     <string name="preference_audio_control_noise">音に反応</string>
-    <string name="preference_audio_control_voice">音声コマンド: \"チーズ\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
 </resources>

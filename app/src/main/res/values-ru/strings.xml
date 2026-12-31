@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Эффекты</string>
     <string name="preference_auto_stabilise">Автостабилизация</string>
-    <string name="preference_auto_stabilise_summary">Изображение будет стабилизироваться. Не рекомендуется на слабых устройствах</string>
     <string name="preference_color_effect">Цветовой эффект</string>
     <string name="preference_color_effect_summary">Применение выбранного эффекта на фото</string>
     <string name="preference_scene_mode">Сцена</string>
@@ -223,8 +222,6 @@
     <string name="preference_category_online">Разное</string>
     <string name="preference_online_help">Помощь в Интернете</string>
     <string name="preference_online_help_summary">Открыть веб-сайт Open Camera в вашем браузере</string>
-    <string name="preference_use_camera2">Использовать Camera2 API</string>
-    <string name="preference_use_camera2_summary">Разрешает использование Camera2 API - дополнительные, но экспериментальные возможности (требуется перезапуск)</string>
     <string name="preference_about">О программе</string>
     <string name="preference_about_summary">Информация</string>
     <string name="preference_reset">Сброс настроек</string>
@@ -273,11 +270,10 @@
 
     <string name="audio_control_start">Включить управление звуком</string>
     <string name="audio_control_stop">Выключить управление звуком</string>
-    <string name="speech_recognizer_started">Скажите \"cheese\"</string>
     <string name="audio_listener_started">Создайте громкий шум</string>
 
     <string name="auto_stabilise_info">Автоматическая стабилизация будет поворачивать фотографии для их выравнивания.\n\nВажно: разрешение полученных фото слегка уменьшится из-за поворота и обрезки.</string>
-    <string name="raw_info">Файлы DNG содержат несжатую и необработанную информацию с вашей камеры.\n\nБольшинство программ для просмотра изображений не поддерживают DNG. Их нужно открывать специальными программами.\n\nВажно: различные опции наподобие "Штамп на фото" или "Автоматическая стабилизация" работают только для изображений формата JPEG, а не DNG.\n\nФайлы DNG имеют большой объем. Для их копирования или удаления может быть полезен файловый менеджер.\n\nФайлы DNG сохраняются только в режиме фото "Стандарт".</string>
+    <string name="raw_info">Файлы DNG содержат несжатую и необработанную информацию с вашей камеры.\n\nБольшинство программ для просмотра изображений не поддерживают DNG. Их нужно открывать специальными программами.\n\nВажно: различные опции наподобие \"Штамп на фото\" или \"Автоматическая стабилизация\" работают только для изображений формата JPEG, а не DNG.\n\nФайлы DNG имеют большой объем. Для их копирования или удаления может быть полезен файловый менеджер.\n\nФайлы DNG сохраняются только в режиме фото "Стандарт".</string>
     <string name="hdr_info">Режим HDR полезен для фото с большой разницей яркости. В нем делается несколько фото с различной экспозицией, которые объединяются в окончательное фото.\n\nВажно: HDR не рекомендуется для съемки кадров с быстрым движением, это может привести к менее корректной цветопередаче.\n\nСъемка фото в режиме HDR будет гораздо медленнее, чем в обычном режиме.</string>
 
     <string name="dont_show_again">Больше не показывать</string>
@@ -298,11 +294,9 @@
     <string name="no_permission">РАЗРЕШЕНИЯ НЕДОСТУПНЫ</string>
     <string name="permission_rationale_title">Требуется разрешение</string>
     <string name="permission_rationale_camera">Требуется разрешение на доступ к камере для ее включения</string>
-    <string name="permission_rationale_location">Требуется разрешение на определение местоположения для геотеггинга (хранение информации о местоположении
-        внутри фото и видео). Разрешение на определение местоположения также требуется для подключения к устройствам удаленного управления по Bluetooth LE (Android 11 or earlier).</string>
+    <string name="permission_rationale_location">Требуется разрешение на определение местоположения для геотеггинга (хранение информации о местоположении внутри фото и видео).</string>
 
-    <string name="preference_category_photo_debugging">Настройки отладки</string>
-    <string name="preference_category_video_debugging">Настройки отладки</string>
+    <string name="preference_category_debugging">Настройки отладки</string>
     <string name="preference_camera2_fake_flash">Использовать альтернативный способ вспышки</string>
     <string name="preference_camera2_fake_flash_summary">Включите, если у вашего устройства проблемы со вспышкой в Camera2 API</string>
 
@@ -448,11 +442,11 @@
 
     <string name="preference_video_fps_default">По умолчанию</string>
 
-    <string name="preference_category_exif_tags">Пользовательские теги EXIF</string>
+    <string name="preference_category_exif_tags">Пользовательские теги Exif</string>
     <string name="preference_exif_artist">Автор</string>
-    <string name="preference_exif_artist_summary">Текст для хранения в метаданных изображения под меткой "автор" (только в формате JPEG). (Оставьте пустым при отсутствии.)</string>
+    <string name="preference_exif_artist_summary">Текст для хранения в метаданных изображения под меткой \"автор\" (только в формате JPEG и т. д.). (Оставьте пустым при отсутствии.)</string>
     <string name="preference_exif_copyright">Авторское право</string>
-    <string name="preference_exif_copyright_summary">Текст для хранения в метаданных изображения под меткой "авторское право" (только в формате JPEG). (Оставьте пустым при отсутствии.)</string>
+    <string name="preference_exif_copyright_summary">Текст для хранения в метаданных изображения под меткой \"авторское право\" (только в формате JPEG и т. д.). (Оставьте пустым при отсутствии.)</string>
 
     <string name="processing">Обработка…</string>
 
@@ -697,7 +691,7 @@
     <string name="preference_audio_noise_control_sensitivity_m3">-3 (низкая чувствительность)</string>
 
     <string name="preference_hdr_contrast_enhancement">Улучшение контрастности HDR</string>
-    <string name="preference_hdr_contrast_enhancement_summary">Использовать алгоритм улучшения контрастности для HDR. Может улучшить качество при очень высоком динамическом диапазоне в кадре, в результате чего изображение становится "похожим на HDR".\n%s</string>
+    <string name="preference_hdr_contrast_enhancement_summary">Использовать алгоритм улучшения контрастности для HDR. Может улучшить качество при очень высоком динамическом диапазоне в кадре, в результате чего изображение становится \"похожим на HDR\".\n%s</string>
     <string name="preference_hdr_contrast_enhancement_off">Выкл.</string>
     <string name="preference_hdr_contrast_enhancement_smart">Умный</string>
     <string name="preference_hdr_contrast_enhancement_always">Всегда</string>
@@ -792,12 +786,6 @@
     <string name="preference_water_type_summary">При размещении под водой улучшает точность, если выбран правильный тип воды.</string>
     <string name="remote_connected">Удаленное устройство подключено</string>
 
-    <string name="preference_stamp_geo_address">Использовать адреса</string>
-    <!-- preference_stamp_geo_address_summary defined below -->
-    <string name="preference_stamp_geo_address_both">По возможности показывать адреса вместе с GPS-координатами</string>
-    <string name="preference_stamp_geo_address_prefer">Предпочитать адреса GPS-координатам</string>
-    <string name="preference_stamp_geo_address_no">Не показывать адреса</string>
-
     <string name="preference_show_store_location">Показывать ярлык сохранения данных о местоположении</string>
     <string name="preference_show_store_location_summary">Показывать на экране ярлык для включения или отключения данных о местоположении (геотеггинг)</string>
     <string name="preference_location_enable">Сохранять данные о местоположении</string>
@@ -856,8 +844,6 @@
     <string name="preference_stamp_style_shadowed">Текст с тенью</string>
     <string name="preference_stamp_style_plain">Обычный текст</string>
     <string name="preference_stamp_style_background">Текст с тенью фона</string>
-
-    <string name="image_saving_notification">Сохранение изображений…</string>
 
     <string name="finish_panorama">Закончить панораму</string>
     <string name="cancel_panorama">Отменить панораму</string>
@@ -957,10 +943,9 @@
     <string name="error_features_slow_motion">Замедление времени</string>
 
     <string name="preference_comment_ypr">Сохранять связанную систему координат</string>
-    <string name="preference_comment_ypr_summary">Сохранять связанную систему координат устройства в EXIF фото в комментарии пользователя (только для формата JPEG)</string>
+    <string name="preference_comment_ypr_summary">Сохранять связанную систему координат устройства в Exif фото в комментарии пользователя (только для формата JPEG и т. д.)</string>
 
     <string name="preference_audio_control_none">Нет</string>
     <string name="preference_audio_control_noise">Громкий шум</string>
-    <string name="preference_audio_control_voice">Голосовая команда: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
 </resources>

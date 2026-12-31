@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Effetti fotocamera</string>
     <string name="preference_auto_stabilise">Auto-stabilizzazione</string>
-    <string name="preference_auto_stabilise_summary">Le immagini saranno ruotate in modo da raddrizzarle automaticamente (solo per le foto) (è più lento per fare foto e può fallire su dispositivi con poca memoria)</string>
     <string name="preference_color_effect">Applica effetti colore</string>
     <string name="preference_color_effect_summary">L\'effetto di colore selezionato è stato applicato alla foto</string>
     <string name="preference_scene_mode">Applica modalità scenica</string>
@@ -223,8 +222,6 @@
     <string name="preference_category_online">Varie</string>
     <string name="preference_online_help">Aiuto online</string>
     <string name="preference_online_help_summary">Apre il sito web di Open Camera nel browser</string>
-    <string name="preference_use_camera2">Usa le API Camera2</string>
-    <string name="preference_use_camera2_summary">Abilita caratteristiche extra come la modalità manuale per esposizione, messa a fuoco, bilanciamento del bianco, e RAW (se supportato), ma potrebbe non funzionare correttamente su tutti i modelli (potrebbe causare un riavvio)</string>
     <string name="preference_about">Informazioni</string>
     <string name="preference_about_summary">App e informazioni di debug</string>
     <string name="preference_reset">Reset impostazioni</string>
@@ -273,7 +270,6 @@
 
     <string name="audio_control_start">Inizio registrazione audio</string>
     <string name="audio_control_stop">Termina registrazione audio</string>
-    <string name="speech_recognizer_started">Comando vocale \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
     <string name="audio_listener_started">Emetti un forte rumore</string>
 
     <string name="auto_stabilise_info">Livello automatico ruota automaticamente le foto per raddrizzarle.\n\nCiò comporta che le immagini risulteranno di risoluzione leggermente più bassa (a causa della rotazione e del taglio che si sono resi necessari).</string>
@@ -298,10 +294,9 @@
     <string name="no_permission">PERMESSO NON DISPONIBILE</string>
     <string name="permission_rationale_title">Richiesto permesso</string>
     <string name="permission_rationale_camera">Il permesso di utilizzo della fotocamera è necessario per abilitare la fotocamera</string>
-    <string name="permission_rationale_location">Per utilizzare il geotagging è richiesto il permesso di rilevamento della posizione (Android 11 or earlier: necessario anche per collegarsi a dispositivi di controllo Bluetooth LE)</string>
+    <string name="permission_rationale_location">Per utilizzare il geotagging è richiesto il permesso di rilevamento della posizione.</string>
 
-    <string name="preference_category_photo_debugging">Opzioni di debugging</string>
-    <string name="preference_category_video_debugging">Opzioni di debugging</string>
+    <string name="preference_category_debugging">Opzioni di debugging</string>
     <string name="preference_camera2_fake_flash">Usa metodo flash alternativo</string>
     <string name="preference_camera2_fake_flash_summary">Abilita questa opzione se il tuo dispositivo mostra un comportamento anomalo del flash con le API Camera2</string>
 
@@ -447,11 +442,11 @@
 
     <string name="preference_video_fps_default">Default</string>
 
-    <string name="preference_category_exif_tags">Tag EXIF personalizzati</string>
+    <string name="preference_category_exif_tags">Tag Exif personalizzati</string>
     <string name="preference_exif_artist">Artista</string>
-    <string name="preference_exif_artist_summary">Testo da inserire nei metadati della foto per il tag \"artista\" (solo JPEG). (Lasciare vuoto per eliminarlo.)</string>
+    <string name="preference_exif_artist_summary">Testo da inserire nei metadati della foto per il tag \"artista\" (solo JPEG/ecc). (Lasciare vuoto per eliminarlo.)</string>
     <string name="preference_exif_copyright">Copyright</string>
-    <string name="preference_exif_copyright_summary">Testo da inserire nei metadati della foto per il tag \"copyright\" (solo JPEG). (Lasciare vuoto per eliminarlo.)</string>
+    <string name="preference_exif_copyright_summary">Testo da inserire nei metadati della foto per il tag \"copyright\" (solo JPEG/ecc). (Lasciare vuoto per eliminarlo.)</string>
 
     <string name="processing">Elaborazione…</string>
 
@@ -792,12 +787,6 @@
     <string name="preference_water_type_summary">Per gli alloggiamenti subacquei, improva l\'accuratezza se viene selezionato il tipo corretto di acqua.</string>
     <string name="remote_connected">Dispositivo remoto collegato</string>
 
-    <string name="preference_stamp_geo_address">Usa indirizzi</string>
-    <!-- preference_stamp_geo_address_summary defined below -->
-    <string name="preference_stamp_geo_address_both">Mostra l\'indirizzo se possibile, oltre alle coordinate GPS</string>
-    <string name="preference_stamp_geo_address_prefer">Preferisci l\'indirizzo alle coordinate GPS</string>
-    <string name="preference_stamp_geo_address_no">Non mostrare l\'indirizzo</string>
-
     <string name="preference_show_store_location">Mostra icona salva dati posizione</string>
     <string name="preference_show_store_location_summary">Determina se mostrare sullo schermo l\'icona per abilitare o disabilitare i dati di posizione (geotagging)</string>
     <string name="preference_location_enable">Salva dati posizione</string>
@@ -857,8 +846,6 @@
     <string name="preference_stamp_style_plain">Testo semplice</string>
     <string name="preference_stamp_style_background">Testo con sfondo ombreggiato</string>
 
-    <string name="image_saving_notification">Salvataggio immagini…</string>
-
     <string name="finish_panorama">Termina panorama</string>
     <string name="cancel_panorama">Annulla panorama</string>
     <string name="panorama_cancelled">Panorama annullato</string>
@@ -880,7 +867,7 @@
 
     <string name="exposure_compensation_seekbar">Barra per cambiare la compensazione dell\'esposizione</string>
 
-    <string name="preference_image_format_summary">Scegli il formato file da usare per salvare le foto. Questo verrà usato per la scelta \"standard\" (non RAW). Solo JPEG supporta il salvataggio dei metadati Exif. Nota che il formato PNG non è realmente lossless, ma viene convertito da una JPEG al 100%% di qualità.\n%s</string>
+    <string name="preference_image_format_summary">Scegli il formato file da usare per salvare le foto. Questo verrà usato per la scelta \"standard\" (non RAW). Nota che il formato PNG non è realmente lossless, ma viene convertito da una JPEG al 100%% di qualità.\n%s</string>
 
     <string name="preference_camera_api">API fotocamera</string>
     <string name="preference_camera_api_summary">Scegli l\'API Camera2 per abilitare funzioni extra come la modalità manuale per esposizione, messa a fuoco, bilanciamento del bianco, e RAW (se supportato dal dispositivo). Cambiare l\'API provocherà un riavvio.\n%s</string>
@@ -956,12 +943,11 @@
     <string name="error_features_slow_motion">Slow motion</string>
 
     <string name="preference_comment_ypr">Salva imbardata, beccheggio e rollio</string>
-    <string name="preference_comment_ypr_summary">Salva imbardata, beccheggio e rollio del dispositivo nei commenti utente dei metadati Exif delle foto (solo formato JPEG)</string>
+    <string name="preference_comment_ypr_summary">Salva imbardata, beccheggio e rollio del dispositivo nei commenti utente dei metadati Exif delle foto (solo formato JPEG/ecc)</string>
 
     <string name="array_seekbar_preference_seekbar">Barra per cambiare il valore attuale di preferenza</string>
 
     <string name="preference_audio_control_none">Nessuno</string>
     <string name="preference_audio_control_noise">Rumore forte</string>
-    <string name="preference_audio_control_voice">Comando vocale: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
 </resources>

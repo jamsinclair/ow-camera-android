@@ -4,12 +4,12 @@
         <item>Foco Automático</item>
         <item>Foco Infinito</item>
         <item>Foco Macro</item>
-        <item>Foco Travado</item>
+        <item>Foco Bloqueado</item>
         <item>Foco Manual</item>
         <item>Foco Fixo</item>
         <item>Foco EDOF</item>
-        <item>Foco Contínuo</item>
-        <item>Foco Contínuo</item>
+        <item>Foco Contínuo p/ Foto</item>
+        <item>Foco Contínuo p/ Vídeo</item>
     </string-array>
     <string-array name="focus_mode_values">
         <item>focus_mode_auto</item>
@@ -23,9 +23,9 @@
         <item>focus_mode_continuous_video</item>
     </string-array>
     <string-array name="preference_lock_orientation_entries">
-        <item>Orientação Livre</item>
-        <item>Paisagem</item>
-        <item>Retrato</item>
+        <item>Sem bloqueio</item>
+        <item>Bloquear em paisagem</item>
+        <item>Bloquear em retrato</item>
     </string-array>
     <string-array name="preference_lock_orientation_values">
         <item>none</item>
@@ -33,7 +33,7 @@
         <item>portrait</item>
     </string-array>
     <string-array name="preference_timer_entries">
-        <item>Desligado</item>
+        <item>Off</item>
         <item>1s</item>
         <item>2s</item>
         <item>3s</item>
@@ -42,9 +42,9 @@
         <item>15s</item>
         <item>20s</item>
         <item>30s</item>
-        <item>1min</item>
-        <item>2min</item>
-        <item>5min</item>
+        <item>1m</item>
+        <item>2m</item>
+        <item>5m</item>
     </string-array>
     <string-array name="preference_timer_values">
         <item>0</item>
@@ -61,30 +61,30 @@
         <item>300</item>
     </string-array>
     <string-array name="preference_preview_size_entries">
-        <item>Maximizar tamanho de visualização</item>
-        <item>Combinar tamanho de foto (WYSIWYG)</item>
+        <item>Maximizar o tamanho da pré-visualização</item>
+        <item>Corresponder ao tamanho da foto (WYSIWYG)</item>
     </string-array>
     <string-array name="preference_preview_size_values">
         <item>preference_preview_size_display</item>
         <item>preference_preview_size_wysiwyg</item>
     </string-array>
     <string-array name="preference_touch_capture_entries">
-        <item>None</item>
-        <item>Single touch</item>
-        <item>Double tap</item>
-        </string-array>
+        <item>Nenhum</item>
+        <item>Toque único</item>
+        <item>Batida leve dupla</item>
+    </string-array>
     <string-array name="preference_touch_capture_values">
         <item>none</item>
         <item>single</item>
         <item>double</item>
     </string-array>
     <string-array name="preference_volume_keys_entries">
-        <item>Tirar foto (ou começar/parar gravação de vídeo)</item>
+        <item>Tirar foto (ou iniciar/interromper gravação de vídeo)</item>
         <item>Foco</item>
-        <item>Zoom</item>
-        <item>Mudar nível de exposição</item>
-        <item>Alternar autoestabilidade ligada/desligada</item>
-        <item>Mudar volume do dispositivo</item>
+        <item>Aumentar/diminuir zoom</item>
+        <item>Alterar nível de exposição</item>
+        <item>Ligar/desligar ajuste automático de nível</item>
+        <item>Alterar volume do dispositivo</item>
         <item>Não fazer nada</item>
     </string-array>
     <string-array name="preference_volume_keys_values">
@@ -97,20 +97,20 @@
         <item>volume_really_nothing</item>
     </string-array>
     <string-array name="preference_rotate_preview_entries">
-        <item>Não rotacionar</item>
-        <item>Rotacionar a 180º</item>
+        <item>Não girar</item>
+        <item>Girar 180 graus</item>
     </string-array>
     <string-array name="preference_rotate_preview_values">
         <item>0</item>
         <item>180</item>
     </string-array>
-    <string-array name="preference_angle_highlight_color_entries">
-        <item>Red</item>
-        <item>Green</item>
-        <item>Blue</item>
-        <item>Yellow</item>
-        <item>Purple</item>
-        <item>White</item>
+    <string-array name="preference_angle_highlight_color_entries"> <!-- n.b., also used for focus peaking colors -->
+        <item>Vermelha</item>
+        <item>Verde</item>
+        <item>Azul</item>
+        <item>Amarela</item>
+        <item>Roxa</item>
+        <item>Branca</item>
     </string-array>
     <string-array name="preference_angle_highlight_color_values">
         <item>#f44336</item> <!-- Red 500 -->
@@ -122,17 +122,17 @@
     </string-array>
     <string-array name="preference_grid_entries">
         <item>Nenhuma</item>
-        <item>Grade 3x3</item>
+        <item>3x3</item>
         <item>Phi 3x3</item>
-        <item>Grade 4x2</item>
-        <item>Crosshair</item>
-        <item>Golden (1)</item>
-        <item>Golden (2)</item>
-        <item>Golden (3)</item>
-        <item>Golden (4)</item>
-        <item>Triangle (1)</item>
-        <item>Triangle (2)</item>
-        <item>Diagonals</item>
+        <item>4x2</item>
+        <item>Mira</item>
+        <item>Dourada (1)</item>
+        <item>Dourada (2)</item>
+        <item>Dourada (3)</item>
+        <item>Dourada (4)</item>
+        <item>Triângulo (1)</item>
+        <item>Triângulo (2)</item>
+        <item>Diagonais</item>
     </string-array>
     <string-array name="preference_grid_values">
         <item>preference_grid_none</item>
@@ -149,18 +149,18 @@
         <item>preference_grid_diagonals</item>
     </string-array>
     <string-array name="preference_stamp_entries">
-        <item>Sem marca d\'água</item>
-        <item>Com marca d\'água</item>
+        <item>Sem carimbo</item>
+        <item>Carimbar fotos</item>
     </string-array>
     <string-array name="preference_stamp_values">
         <item>preference_stamp_no</item>
         <item>preference_stamp_yes</item>
     </string-array>
     <string-array name="preference_stamp_timeformat_entries">
-        <item>Default</item>
-        <item>12 hour</item>
-        <item>24 hour</item>
-        <item>None</item>
+        <item>Padrão</item>
+        <item>12 horas</item>
+        <item>24 horas</item>
+        <item>Nenhum</item>
     </string-array>
     <string-array name="preference_stamp_timeformat_values">
         <item>preference_stamp_timeformat_default</item>
@@ -169,9 +169,9 @@
         <item>preference_stamp_timeformat_none</item>
     </string-array>
     <string-array name="preference_stamp_gpsformat_entries">
-        <item>Default</item>
-        <item>Degrees/minutes/seconds</item>
-        <item>None</item>
+        <item>Padrão</item>
+        <item>Graus/minutos/segundos</item>
+        <item>Nenhum</item>
     </string-array>
     <string-array name="preference_stamp_gpsformat_values">
         <item>preference_stamp_gpsformat_default</item>
@@ -208,16 +208,16 @@
     </string-array>
     <string-array name="preference_video_restart_entries">
         <item>Não reiniciar</item>
-        <item>Repetir 1x</item>
-        <item>Repetir 2x</item>
-        <item>Repetir 3x</item>
-        <item>Repetir 4x</item>
-        <item>Repetir 5x</item>
-        <item>Repetir 6x</item>
-        <item>Repetir 7x</item>
-        <item>Repetir 8x</item>
-        <item>Repetir 9x</item>
-        <item>Repetir 10x</item>
+        <item>Repetir 1 vez</item>
+        <item>Repetir 2 vezes</item>
+        <item>Repetir 3 vezes</item>
+        <item>Repetir 4 vezes</item>
+        <item>Repetir 5 vezes</item>
+        <item>Repetir 6 vezes</item>
+        <item>Repetir 7 vezes</item>
+        <item>Repetir 8 vezes</item>
+        <item>Repetir 9 vezes</item>
+        <item>Repetir 10 vezes</item>
     </string-array>
     <string-array name="preference_video_restart_values">
         <item>0</item>
@@ -233,13 +233,57 @@
         <item>10</item>
     </string-array>
     <string-array name="preference_record_audio_channels_entries">
-        <item>Default</item>
+        <item>Padrão</item>
         <item>Mono</item>
-        <item>Stereo (only supported on some devices)</item>
+        <item>Estéreo (somente suportado em alguns dispositivos)</item>
     </string-array>
     <string-array name="preference_record_audio_channels_values">
         <item>audio_default</item>
         <item>audio_mono</item>
         <item>audio_stereo</item>
+    </string-array>
+    <string-array name="preference_save_zulu_time_entries">
+        <item>Hora Local</item>
+        <item>UTC (Zulu)</item>
+    </string-array>
+    <string-array name="preference_save_zulu_time_values">
+        <item>local</item>
+        <item>zulu</item>
+    </string-array>
+    <string-array name="preference_expo_bracketing_n_images_entries">
+        <item>3</item>
+        <item>5</item>
+    </string-array>
+    <string-array name="preference_expo_bracketing_n_images_values">
+        <item>3</item>
+        <item>5</item>
+    </string-array>
+    <string-array name="preference_expo_bracketing_stops_entries">
+        <item>0.5</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string-array name="preference_expo_bracketing_stops_values">
+        <item>0.5</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string-array name="preference_front_camera_mirror_entries">
+        <item>Sem espelho</item>
+        <item>Espelhar foto</item>
+    </string-array>
+    <string-array name="preference_front_camera_mirror_values">
+        <item>preference_front_camera_mirror_no</item>
+        <item>preference_front_camera_mirror_photo</item>
+    </string-array>
+    <string-array name="preference_video_subtitle_entries">
+        <item>Sem legendas</item>
+        <item>Gravar legendas</item>
+    </string-array>
+    <string-array name="preference_video_subtitle_values">
+        <item>preference_video_subtitle_no</item>
+        <item>preference_video_subtitle_yes</item>
     </string-array>
 </resources>

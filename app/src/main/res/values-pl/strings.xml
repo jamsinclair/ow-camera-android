@@ -14,7 +14,7 @@
     <string name="clear_folder_history_question">Wyczyścić historię katalogów?</string>
     <string name="choose_another_folder">Wybierz inny katalog</string>
     <string name="changed_save_location">Zmieniono miejsce zapisywania na:</string>
-    <string name="stopped_recording_video">Zatrzymano nagrywanie filmu</string>
+    <string name="stopped_recording_video">Zatrzymano nagrywanie wideo</string>
     <string name="repeats_to_go">pozostało powtórzeń</string> <!--    intentionally starts lower case -->
     <string name="failed_to_reconnect_camera">Nie udało się połączyć z aparatem</string>
     <string name="video_may_be_corrupted">Błąd, nagranie może być uszkodzone</string>
@@ -30,7 +30,7 @@
     <string name="front_camera">Przedni aparat</string>
     <string name="back_camera">Tylny aparat</string>
     <string name="photo">Zdjęcie</string>
-    <string name="video">Film</string>
+    <string name="video">Wideo</string>
     <string name="exposure_locked">Zablokowano ekspozycję</string>
     <string name="exposure_unlocked">Odblokowano ekspozycję</string>
     <string name="cancelled_timer">Anulowano samowyzwalacz</string>
@@ -73,22 +73,21 @@
     <string name="metres_abbreviation">m</string> <!-- symbol short for metres -->
 
     <string name="preference_category_camera_effects">Efekty aparatu</string>
-    <string name="preference_auto_stabilise">Autopoziomowanie</string>
-    <string name="preference_auto_stabilise_summary">Zdjęcia będą obracane i wyrównywane do poziomu (wolniejszy zapis zdjęcia, może nie działać na urządzeniach z małą ilością pamięci)</string>
-    <string name="preference_color_effect">Nałóż efekt kolorystyczny</string>
-    <string name="preference_color_effect_summary">Nakłada efekt kolorystyczny na zdjęcie</string>
+    <string name="preference_auto_stabilise">Automatyczne poziomowanie</string>
+    <string name="preference_color_effect">Zastosuj efekt koloru</string>
+    <string name="preference_color_effect_summary">Dodaje wybrany efekt koloru do zdjęcia</string>
     <string name="preference_scene_mode">Zastosuj tryb scenerii</string>
-    <string name="preference_scene_mode_summary">Optymalizuje zdjęcie dla innych scenerii</string>
+    <string name="preference_scene_mode_summary">Optymalizuje zdjęcie pod kątem różnych scen</string>
     <string name="preference_white_balance">Ustaw balans bieli</string>
-    <string name="preference_white_balance_summary">Dopasowuje balans bieli</string>
-    <string name="preference_iso">Ustaw czułość ISO</string>
-    <string name="preference_iso_summary">Wyższa wartość oznacza większą czułość na światło (może nie działać na niektórych urządzeniach)</string>
-    <string name="preference_exposure">Ustaw korektę ekspozycji</string>
-    <string name="preference_exposure_summary">Ustaw 0 dla domyślnej korekty ekspozycji</string>
-    <string name="preference_lock_orientation">Zablokuj orientację zdjęcia/filmu</string>
-    <string name="preference_lock_orientation_summary">Jeśli włączono, orientacja urządzenia będzie ignorowana, priorytet będzie miała wybrana opcja\n%s</string>
+    <string name="preference_white_balance_summary">Wybierz ustawienie, aby dostosować balans bieli</string>
+    <string name="preference_iso">Ustaw ISO</string>
+    <string name="preference_iso_summary">Wyższa wartość oznacza większą wrażliwość na światło (może nie działać na niektórych urządzeniach)</string>
+    <string name="preference_exposure">Ustaw kompensację ekspozycji</string>
+    <string name="preference_exposure_summary">Ustaw wartość 0, aby przywrócić domyślną kompensację ekspozycji</string>
+    <string name="preference_lock_orientation">Zablokuj orentację zdjęcia/wideo</string>
+    <string name="preference_lock_orientation_summary">Jeśli ta opcja zostanie włączona, orientacja urządzenia zostanie zignorowana, a orientacja zdjęcia/wideo będzie dostosowana do podanej orientacji\n%s</string>
     <string name="preference_face_detection">Wykrywanie twarzy</string>
-    <string name="preference_face_detection_summary">Używa wykrywania twarzy zamiast obszarów ostrości</string>
+    <string name="preference_face_detection_summary">Używaj wykrywania twarzy zamiast obszarów ostrości</string>
 
     <string name="preference_category_camera_controls">Sterowanie aparatem</string>
     <string name="preference_timer">Samowyzwalacz</string>
@@ -112,18 +111,18 @@
     <string name="preference_audio_noise_control_sensitivity_summary">Poziom czułości na głośne dźwięki aktywujące aparat\n%s</string>
     <string name="preference_save_location">Lokalizacja zapisu</string>
     <string name="preference_save_location_summary">Katalog, do którego będą zapisywane pliki</string>
-    <string name="preference_using_saf_summary">Używa Storage Access Framework do zapisu plików zdjęć i filmów</string>
+    <string name="preference_using_saf_summary">Używa Storage Access Framework do zapisu plików zdjęć i wideo</string>
     <string name="preference_save_photo_prefix">Przedrostek nazw zdjęć</string>
     <string name="preference_save_photo_prefix_summary">Przedrostek używany w nazwach plików zdjęć</string>
-    <string name="preference_save_video_prefix">Przedrostek nazw filmów</string>
-    <string name="preference_save_video_prefix_summary">Przedrostek używany w nazwach plików filmów</string>
+    <string name="preference_save_video_prefix">Przedrostek nazw wideo</string>
+    <string name="preference_save_video_prefix_summary">Przedrostek używany w nazwach plików wideo</string>
     <string name="preference_save_zulu_time">Format czasu w nazwie pliku</string>
-    <string name="preference_show_when_locked">Pokaż aparat, gdy zablokowany</string>
+    <string name="preference_show_when_locked">Pokazuj aparat, gdy zablokowany</string>
     <string name="preference_show_when_locked_summary">Jeśli włączono, aplikacja Open Camera będzie widoczna ponad ekranem blokady (dostęp do opcji, galerii itp. wymaga odblokowania)</string>
     <string name="preference_startup_focus">Automatyczna ostrość podczas uruchamiania</string>
     <string name="preference_startup_focus_summary">Autofokus będzie uruchamiany podczas włączania aplikacji. Jeśli występuje problem z włączaniem lampy błyskowej podczas uruchamiania, wyłącz tę opcję</string>
-    <string name="preference_lock_video">Blokuj ekranu podczas nagrywania filmu</string>
-    <string name="preference_lock_video_summary">Podczas nagrywania filmu interfejs będzie zablokowany, aby zapobiec przypadkowemu zatrzymaniu nagrania. Przesuń palcem po ekranie, aby odblokować. Pamiętaj, że nagrywanie zostanie przerwane jeśli aplikacja zacznie działać w tle lub ekran zostanie wygaszony.</string>
+    <string name="preference_lock_video">Blokuj ekranu podczas nagrywania wideo</string>
+    <string name="preference_lock_video_summary">Podczas nagrywania wideo interfejs będzie zablokowany, aby zapobiec przypadkowemu zatrzymaniu nagrania. Przesuń palcem po ekranie, aby odblokować. Pamiętaj, że nagrywanie zostanie przerwane jeśli aplikacja zacznie działać w tle lub ekran zostanie wygaszony.</string>
     <string name="preference_rotate_preview">Obracaj podgląd</string>
     <string name="preference_rotate_preview_summary">Umożliwia obrót podglądu (nie wpływa na zapisywane pliki)\n%s</string>
     <string name="preference_screen_gui">Interfejs fotografowania…</string>
@@ -150,7 +149,7 @@
     <string name="preference_show_time_summary">Wyświetla na ekranie aktualny czas</string>
     <string name="preference_show_battery">Bateria</string>
     <string name="preference_show_battery_summary">Wyświetla na ekranie aktualny poziom baterii</string>
-    <string name="preference_grid">Pokaż siatkę</string>
+    <string name="preference_grid">Pokazuj siatkę</string>
     <string name="grid">Siatka</string> <!-- short form of Show a grid -->
     <string name="preference_crop_guide">Prowadnice kadrowania</string>
     <string name="preference_crop_guide_summary">Prowadnice pokazują jak wyglądają wybrane proporcje obrazu. Jest to przydatne gdy chcemy później przyciąć zdjęcie do innych proporcji niż plik z aparatu. Wymaga trybu WYSIWYG lub trybu filmowania\n%s</string>
@@ -165,9 +164,9 @@
     <string name="preference_max_brightness">Wymuś maksymalną jasność</string>
     <string name="preference_max_brightness_summary">Wymusza maksymalną jasność ekranu pomijając ustawienie systemu operacyjnego urządzenia</string>
     
-    <string name="preference_category_camera_quality">Ustawienia zdjęć i filmów</string>
+    <string name="preference_category_camera_quality">Ustawienia zdjęć i wideo</string>
     <string name="preference_screen_photo_settings">Ustawienia zdjęć…</string>
-    <string name="preference_screen_video_settings">Ustawienia filmów…</string>
+    <string name="preference_screen_video_settings">Ustawienia wideo…</string>
     <string name="preference_screen_location_settings">Ustawienia lokalizacji…</string>
     <string name="preference_resolution">Rozdzielczość aparatu</string>
     <string name="preference_quality">Jakość obrazu</string>
@@ -175,11 +174,11 @@
     <!-- '%' is encoded as '%%' - a single % can crash devices, and this isn't picked up by Android Lint! -->
     <string name="preference_raw">RAW</string>
     <string name="preference_location">Zapisuj dane lokalizacji (Geolokalizacja)</string>
-    <string name="preference_location_summary">Zapisuje dane lokalizacji GPS na zdjęciach/filmach (w przypadku zdjęć dane lokalizacji mogą być przechowywane tylko w formatach JPEG i DNG)</string>
+    <string name="preference_location_summary">Zapisuje dane lokalizacji GPS na zdjęciach/wideo</string>
     <string name="preference_gps_direction">Zapisuj kierunek kompasu</string>
-    <string name="preference_gps_direction_summary">Zapisuje kierunek kompasu GPS na zdjęciach (tylko format JPEG)</string>
+    <string name="preference_gps_direction_summary">Zapisuje kierunek kompasu GPS na zdjęciach (tylko format JPEG/itp)</string>
     <string name="preference_require_location">Wymagaj danych geolokalizacji</string>
-    <string name="preference_require_location_summary">Jeśli zapisywanie danych geolokalizacyjnych jest włączone, zapisanie zdjęcia lub filmu nastąpi tylko gdy te dane będą dostępne</string>
+    <string name="preference_require_location_summary">Jeśli zapisywanie danych geolokalizacyjnych jest włączone, zapisanie zdjęcia lub wideo nastąpi tylko gdy te dane będą dostępne</string>
     <string name="preference_stamp">Stempluj zdjęcia</string>
     <string name="preference_stamp_summary">Stempluje zdjęcia datą i czasem, jeśli są dostępne także danymi z GPS\n%s</string>
     <string name="preference_stamp_dateformat">Format daty stempla</string>
@@ -196,24 +195,24 @@
     <string name="preference_background_photo_saving">Użyj wątku w tle</string>
     <string name="preference_background_photo_saving_summary">Używa wątku aplikacji działającego w tle do zapisu zdjęć (dla szybszego działania)</string>
     <string name="video_quality">Rozdzielczość wideo</string>
-    <string name="preference_force_video_4k">Wymuś nagrywanie filmów 4K UHD (działa tylko na niektórych urządzeniach)</string>
-    <string name="preference_force_video_4k_summary">Włącza rozdzielczość 3840x2160 przy nagrywaniu filmów z tylnego aparatu. Ta opcja to hack, który pozwala urządzeniom z obsługą 4K na nagrywanie filmów w 4K, mimo zablokowania takiej możliwości dla niefirmowych aplikacji nagrywających. Nie ma gwarancji, że to zadziała, proszę przetestować.</string>
+    <string name="preference_force_video_4k">Wymuś nagrywanie wideo 4K UHD (działa tylko na niektórych urządzeniach)</string>
+    <string name="preference_force_video_4k_summary">Włącza rozdzielczość 3840x2160 przy nagrywaniu wideo z tylnego aparatu. Ta opcja to hack, który pozwala urządzeniom z obsługą 4K na nagrywanie wideo w 4K, mimo zablokowania takiej możliwości dla niefirmowych aplikacji nagrywających. Nie ma gwarancji, że to zadziała, proszę przetestować.</string>
     <string name="preference_video_stabilization">Cyfrowa stabilizacja obrazu</string>
-    <string name="preference_video_stabilization_summary">Redukuje wstrząsy wywołane ruchem urządzenia. Działa podczas podglądu oraz nagrywania filmów. Ta funkcja może być zbędna, jeżeli urządzenie zostało wyposażone w optyczną stabilizację obrazu (OIS)</string>
-    <string name="preference_video_bitrate">Bitrate filmów (przybliżony)</string>
-    <string name="preference_video_bitrate_summary">Ustawia przybliżony bitrate filmów (wyższa wartość oznacza lepszą jakość, ale zabiera więcej pamięci; ustawienie nieobsługiwanego bitrate może spowodować błąd zapisu)\n%s</string>
+    <string name="preference_video_stabilization_summary">Redukuje wstrząsy wywołane ruchem urządzenia. Działa podczas podglądu oraz nagrywania wideo. Ta funkcja może być zbędna, jeżeli urządzenie zostało wyposażone w optyczną stabilizację obrazu (OIS)</string>
+    <string name="preference_video_bitrate">Bitrate wideo (przybliżony)</string>
+    <string name="preference_video_bitrate_summary">Ustawia przybliżony bitrate wideo (wyższa wartość oznacza lepszą jakość, ale zabiera więcej pamięci; ustawienie nieobsługiwanego bitrate może spowodować błąd zapisu)\n%s</string>
     <string name="preference_video_fps">Częstotliwość klatek (przybliżona)</string>
-    <string name="preference_video_fps_summary">Ustawia częstotliwość klatek (kl/s) filmów (wartość przybliżona, może nie zadziałać, dodatkowo ustawienie nieobsługiwanej wartości może spowodować błąd zapisu)\n%s</string>
-    <string name="preference_video_max_duration">Określ czas nagrywania filmu</string>
-    <string name="preference_video_max_duration_summary">Nagrywanie filmu zostanie zatrzymane po określonym czasie\n%s</string>
+    <string name="preference_video_fps_summary">Ustawia częstotliwość klatek (kl/s) wideo (wartość przybliżona, może nie zadziałać, dodatkowo ustawienie nieobsługiwanej wartości może spowodować błąd zapisu)\n%s</string>
+    <string name="preference_video_max_duration">Określ czas nagrywania wideo</string>
+    <string name="preference_video_max_duration_summary">Nagrywanie wideo zostanie zatrzymane po określonym czasie\n%s</string>
     <string name="preference_video_restart">Restart nagrywania według czasu</string>
     <string name="preference_video_restart_summary">Jeśli nagranie zatrzymało się po osiągnięciu maksymalnego czasu trwania (jeśli został ustawiony), ta opcja spowoduje ponowne uruchomienie nagrywania, aż do określonej liczby razy\n%s</string>
     <string name="preference_video_max_filesize">Określ rozmiar pliku nagrania</string>
-    <string name="preference_video_max_filesize_summary">Nagrywanie filmu zostanie zatrzymane, jeśli plik osiągnie określony rozmiar. Większość urządzeń z Androidem ma ustawioną maksymalną wielkość pliku wideo (2GB lub 4GB), ale ta opcja pozwala ustalić konkretną wartość\n%s</string>
+    <string name="preference_video_max_filesize_summary">Nagrywanie wideo zostanie zatrzymane, jeśli plik osiągnie określony rozmiar. Większość urządzeń z Androidem ma ustawioną maksymalną wielkość pliku wideo (2GB lub 4GB), ale ta opcja pozwala ustalić konkretną wartość\n%s</string>
     <string name="preference_video_restart_max_filesize">Restart nagrywania według rozmiaru</string>
     <string name="preference_video_restart_max_filesize_summary">Nagrywanie wznowi się automatycznie, gdy rozmiar pliku osiągnie ustawioną maksymalną wartość</string>
     <string name="preference_record_audio">Nagrywanie z dźwiękiem</string>
-    <string name="preference_record_audio_summary">Nagrywa film wraz z dźwiękiem</string>
+    <string name="preference_record_audio_summary">Nagrywa wideo wraz z dźwiękiem</string>
     <string name="preference_record_audio_src">Źródło dźwięku</string>
     <string name="preference_record_audio_src_summary">Wybór mikrofonu, z którego będzie nagrywany dźwięk\n%s</string>
     <string name="preference_record_audio_channels">Źródło dźwięku</string>
@@ -224,8 +223,6 @@
     <string name="preference_category_online">Różne</string>
     <string name="preference_online_help">Pomoc on-line</string>
     <string name="preference_online_help_summary">Otwiera stronę aplikacji Open Camera w przeglądarce internetowej</string>
-    <string name="preference_use_camera2">Camera2 API</string>
-    <string name="preference_use_camera2_summary">Włącza interfejs Camera2 API, który oferuje wiele dodatkowych funkcji, ale może działać niepoprawnie na niektórych urządzeniach (powoduje restart aplikacji)</string>
     <string name="preference_about">O aplikacji</string>
     <string name="preference_about_summary">Informacje o aplikacji i debugowanie</string>
     <string name="preference_reset">Resetuj ustawienia</string>
@@ -265,8 +262,8 @@
     <string name="permission_record_audio_not_available">Brak pozwolenia na dostęp do mikrofonu</string>
     <string name="permission_location_not_available">Brak pozwolenia na dostęp do lokalizacji</string>
 
-    <string name="start_video">Rozpoczęto nagrywanie filmu</string>
-    <string name="stop_video">Zakończono nagrywanie filmu</string>
+    <string name="start_video">Rozpoczęto nagrywanie wideo</string>
+    <string name="stop_video">Zakończono nagrywanie wideo</string>
 
     <string name="max_filesize">Maksymalny rozmiar pliku</string>
     <string name="mb_abbreviation">MB</string>     <!-- symbol short for megabytes -->
@@ -274,7 +271,6 @@
     
     <string name="audio_control_start">Rozpoczęto nasłuchiwanie</string>
     <string name="audio_control_stop">Zakończono nasłuchiwanie</string>
-    <string name="speech_recognizer_started">Powiedz \"cheese\"</string>
     <string name="audio_listener_started">Wydaj głośny dźwięk</string>
     
     <string name="auto_stabilise_info">Autopoziomowanie obraca zdjęcia tak jakby były zrobione przy poziomicy.\n\nObrócone zdjęcia będą w nieco mniejszej rozdzielczości, gdyż po obróceniu konieczne jest ich wykadrowanie.</string>
@@ -293,18 +289,17 @@
     <string name="photo_mode_noise_reduction">RSz</string> <!-- keep short, as this shows in the popup menu; probably shouldn't be translated? -->
     <string name="photo_mode_noise_reduction_full">Redukcja szumów</string>
     <string name="preference_category_stamp">Stempel zdjęcia</string>
-    <string name="preference_hdr_save_expo">Zapisz wszystkie zdjęcia dla HDR</string>
+    <string name="preference_hdr_save_expo">Zapisuj wszystkie zdjęcia dla HDR</string>
     <string name="preference_hdr_save_expo_summary">W trybie HDR zapisuje wszystkie zdjęcia, które posłużyły do powstania obrazu HDR. Może to spowodować wolniejszy zapis, zwłaszcza przy włączonej opcji stemplowania lub autopoziomowania.</string>
     
     <string name="no_permission">POZWOLENIA NIEDOSTĘPNE</string>
     <string name="permission_rationale_title">Wymagane pozwolenie</string>
     <string name="permission_rationale_camera">Wymagane pozwolenie na dostęp do aparatu</string>
-    <string name="permission_rationale_storage">Do zapisywania plików wynikowych, takich jak zdjęcia lub filmy, wymagane jest uprawnienie do odczytu/zapisu pamięci masowej</string>
+    <string name="permission_rationale_storage">Do zapisywania plików wynikowych, takich jak zdjęcia lub wideo, wymagane jest uprawnienie do odczytu/zapisu pamięci masowej</string>
     <string name="permission_rationale_record_audio">Zezwolenie na korzystanie z mikrofonu jest wymagane do nagrywania wideo z dźwiękiem, a także do korzystania z opcji \"Aktywacja za pomocą dźwięków\"</string>
-    <string name="permission_rationale_location">Zezwolenie na lokalizację jest wymagane do geotagowania (przechowywania danych o lokalizacji na zdjęciach i filmach, w tym opcji znaczników i napisów). Zezwolenie na lokalizację jest również wymagane (przynajmniej w systemie Android 11 i wcześniejszych) do łączenia się z urządzeniami zdalnego sterowania Bluetooth LE</string>
+    <string name="permission_rationale_location">Zezwolenie na lokalizację jest wymagane do geotagowania (przechowywania danych o lokalizacji na zdjęciach i wideo, w tym opcji znaczników i napisów).</string>
 
-    <string name="preference_category_photo_debugging">Opcje debugowania</string>
-    <string name="preference_category_video_debugging">Opcje debugowania</string>
+    <string name="preference_category_debugging">Opcje debugowania</string>
     <string name="preference_camera2_fake_flash">Użyj alternatywnej lampy błyskowej</string>
     <string name="preference_camera2_fake_flash_summary">Włącz jeśli w twoim urządzeniu lampa błyskowa przejawia dziwne zachowanie z Camera2 API</string>
     
@@ -317,15 +312,15 @@
     <string name="preference_nr_save_summary">Zapisuje oryginalne zdjęcia w trybie redukcji szumów. Pamiętaj, że może to znacznie spowolnić zapisywanie zdjęć.\n%s</string>
 
     <string name="preference_nr_save_no">Nie zapisuj oryginalnych zdjęć</string>
-    <string name="preference_nr_save_single">Zapisz jedno oryginalne zdjęcie</string>
-    <string name="preference_nr_save_all">Zapisz wszystkie oryginalne zdjęcia (wolno)</string>
+    <string name="preference_nr_save_single">Zapisuj jedno oryginalne zdjęcie</string>
+    <string name="preference_nr_save_all">Zapisuj wszystkie oryginalne zdjęcia (wolno)</string>
 
     <string name="seconds_abbreviation">s</string> <!-- short for seconds -->
 
-    <string name="video_no_free_space">Brak wystarczającej ilości pamięci, aby nagrać film</string>
+    <string name="video_no_free_space">Brak wystarczającej ilości pamięci, aby nagrać wideo</string>
     <string name="video_power_critical">Filmowanie zatrzymane\nKrytyczny poziom baterii</string>
     <string name="preference_video_low_power_check">Sprawdzanie niskiego poziomu baterii</string>
-    <string name="preference_video_low_power_check_summary">Zatrzymuje filmowanie, jeśli poziom baterii jest krytycznie niski. Zapobiega to utracie pliku z filmem w przypadku całkowitego wyczerpania się baterii.</string>
+    <string name="preference_video_low_power_check_summary">Zatrzymuje filmowanie, jeśli poziom baterii jest krytycznie niski. Zapobiega to utracie pliku z wideo w przypadku całkowitego wyczerpania się baterii.</string>
     
     <string name="dark">Ciemniej</string>       <!-- exposure compensation dark -->
     <string name="bright">Jaśniej</string>     <!-- exposure compensation bright -->
@@ -337,7 +332,7 @@
     <string name="preference_camera2_fast_burst_summary">Pozwala na szybsze wykonywanie zdjęć HDR lub bracketing. Wyłącz, jeśli na twoim urządzeniu powoduje błędy.</string>
     
     <string name="camera">Aparat</string>
-    <string name="record_video">Nagraj film</string>
+    <string name="record_video">Nagraj wideo</string>
     <string name="selfie">Autoportret</string>
     
     <string name="preference_front_camera_mirror">Efekt lustra przedniego aparatu</string>
@@ -386,10 +381,10 @@
     <string name="duration_1h">1 godzina</string>
     
     <string name="preference_show_take_photo">Zrób zdjęcie</string>
-    <string name="preference_show_take_photo_summary">Pokazuje przycisk do robienia zdjęć i nagrywania filmów. Można go wyłączyć na urządzeniach, które posiadają fizyczny przycisk aparatu.</string>
+    <string name="preference_show_take_photo_summary">Pokazuje przycisk do robienia zdjęć i nagrywania wideo. Można go wyłączyć na urządzeniach, które posiadają fizyczny przycisk aparatu.</string>
     
-    <string name="video_pause">Wstrzymano film</string>
-    <string name="video_resume">Wznowiono film</string>
+    <string name="video_pause">Wstrzymano filmowanie</string>
+    <string name="video_resume">Wznowiono filmowanie</string>
     <string name="pause_video">Wstrzymaj filmowanie</string>
     <string name="resume_video">Wznów filmowanie</string>
     
@@ -450,11 +445,11 @@
 
     <string name="preference_video_fps_default">Domyślnie</string>
 
-    <string name="preference_category_exif_tags">Własne znaczniki EXIF</string>
+    <string name="preference_category_exif_tags">Własne znaczniki Exif</string>
     <string name="preference_exif_artist">Autor</string>
-    <string name="preference_exif_artist_summary">Tekst do zapisania w metadanych obrazu dla znacznika artysty (tylko format JPEG). (Pozostaw puste dla żadnego)</string>
+    <string name="preference_exif_artist_summary">Tekst do zapisania w metadanych obrazu dla znacznika artysty (tylko format JPEG/itp). (Pozostaw puste dla żadnego)</string>
     <string name="preference_exif_copyright">Prawa autorskie</string>
-    <string name="preference_exif_copyright_summary">Tekst do przechowywania w metadanych obrazu dla znacznika praw autorskich (tylko format JPEG). (Pozostaw puste dla żadnego)</string>
+    <string name="preference_exif_copyright_summary">Tekst do przechowywania w metadanych obrazu dla znacznika praw autorskich (tylko format JPEG/itp). (Pozostaw puste dla żadnego)</string>
 
     <string name="processing">Przetwarzanie…</string>
 
@@ -529,8 +524,8 @@
     <string name="open_files_saf_exception_ghost">Na tym urządzeniu nie znaleziono okna dialogowego pliku, opcja efektu "ducha" nie jest obsługiwana</string>
     <string name="saf_permission_failed_open_image">Nie można otworzyć tego obrazu</string>
 
-    <string name="preference_camera2_photo_video_recording">Zezwalaj na zdjęcia podczas nagrywania filmu</string>
-    <string name="preference_camera2_photo_video_recording_summary">Umożliwia robienie zdjęć podczas nagrywania filmów. Wyłącz tę opcję, jeśli występują problemy z nagrywaniem wideo przy włączonym interfejsie Camera2 API na twoim urządzeniu.</string>
+    <string name="preference_camera2_photo_video_recording">Zezwalaj na zdjęcia podczas nagrywania wideo</string>
+    <string name="preference_camera2_photo_video_recording_summary">Umożliwia robienie zdjęć podczas nagrywania wideo. Wyłącz tę opcję, jeśli występują problemy z nagrywaniem wideo przy włączonym interfejsie Camera2 API na twoim urządzeniu.</string>
 
     <string name="preference_video_log">Profile wideo</string>
     <string name="preference_video_log_summary">Ustaw standardowy lub płaski profil obrazu dla trybu wideo\n%s</string>
@@ -579,7 +574,7 @@
     <string name="no_burst">Bez serii</string> <!-- string for burst mode not being supported for a resolution -->
 
     <string name="preference_show_video_max_amp">Miernik poziomu dźwięku</string>
-    <string name="preference_show_video_max_amp_summary">Pokazuje poziom dźwięku na ekranie podczas nagrywania filmu</string>
+    <string name="preference_show_video_max_amp_summary">Pokazuje poziom dźwięku na ekranie podczas nagrywania wideo</string>
 
     <string name="photo_mode_focus_bracketing">Ostr. {}</string> <!-- keep short, as this shows in the popup menu -->
     <string name="photo_mode_focus_bracketing_full">Bracketing ostrości</string>
@@ -599,7 +594,7 @@
     <string name="accuracy_unknown">Nieznany</string>
 
     <string name="preference_units_distance">Jednostka odległości</string>
-    <string name="preference_units_distance_summary">Służy do określania wysokości GPS w przypadku stemplowania zdjęć oraz napisów do filmów\n%s</string>
+    <string name="preference_units_distance_summary">Służy do określania wysokości GPS w przypadku stemplowania zdjęć oraz napisów do wideo\n%s</string>
     <string name="preference_units_distance_m">Metry</string>
     <string name="preference_units_distance_ft">Stopy</string>
     <string name="feet_abbreviation">ft</string> <!-- symbol short for feet -->
@@ -689,6 +684,8 @@
     <string name="preference_crop_guide_2_33">2.33 (21:9)</string>
     <string name="preference_crop_guide_2_35">2.35 (47:20)</string>
     <string name="preference_crop_guide_2_4">2.4 (12:5)</string>
+    <string name="preference_crop_guide_2_71">2.71 (65:24)</string>
+    <string name="preference_crop_guide_3">3 (3:1)</string>
 
     <string name="preference_audio_noise_control_sensitivity_3">+3 (wysoka czułość)</string>
     <string name="preference_audio_noise_control_sensitivity_2">+2</string>
@@ -796,12 +793,6 @@
     <string name="preference_water_type_summary">W przypadku obudów podwodnych poprawia dokładność, jeśli zostanie wybrany właściwy rodzaj wody.</string>
     <string name="remote_connected">Połączono zdalnie</string>
 
-    <string name="preference_stamp_geo_address">Użyj adresów</string>
-    <!-- preference_stamp_geo_address_summary defined below -->
-    <string name="preference_stamp_geo_address_both">Wyświetlaj adres jeśli to możliwe oprócz współrzędnych GPS</string>
-    <string name="preference_stamp_geo_address_prefer">Preferuj adres aniżeli współrzędne GPS</string>
-    <string name="preference_stamp_geo_address_no">Nie wyświetlaj adresu</string>
-
     <string name="preference_show_store_location">Dane lokalizacji</string>
     <string name="preference_show_store_location_summary">Wyświetla ikonę na ekranie do włączania lub wyłączania danych lokalizacji (geotagowanie)</string>
     <string name="preference_location_enable">Przechowuj dane o lokalizacji</string>
@@ -841,14 +832,14 @@
     <string name="preference_preview">Podgląd aparatu…</string>
 
     <string name="cycle_flash">Tryby lampy błyskowej</string>
-    <string name="preference_show_cycle_flash">Pokazuje ikonkę lampy błyskowej</string>
+    <string name="preference_show_cycle_flash">Pokazuje ikonę lampy błyskowej</string>
     <string name="preference_show_cycle_flash_summary">Wyświetla ikonę na ekranie do przełączania opcji lampy błyskowej, zamiast wyświetlać opcje lampy błyskowej w menu podręcznym. Pamiętaj, że latarka nie jest dostępna, jeśli używasz tej ikony.</string>
 
     <string name="preference_raw_expo_bracketing">Zezwalaj na format RAW dla braketingu ekspozycji</string>
-    <string name="preference_raw_expo_bracketing_summary">Określa, czy opcja RAW powinna mieć zastosowanie również w trybie zdjęć z braketingiem ekspozycji (lub w trybie HDR, gdy włączona jest opcja „Zapisz wszystkie obrazy w trybie HDR”). Jeśli ta opcja jest wyłączona, w tych trybach zdjęć zapisywane będą tylko obrazy inne niż DNG (JPEG/etc).</string>
+    <string name="preference_raw_expo_bracketing_summary">Określa, czy opcja RAW powinna mieć zastosowanie również w trybie zdjęć z braketingiem ekspozycji (lub w trybie HDR, gdy włączona jest opcja „Zapisuj wszystkie obrazy w trybie HDR”). Jeśli ta opcja jest wyłączona, w tych trybach zdjęć zapisywane będą tylko obrazy inne niż RAW (JPEG/etc).</string>
 
     <string name="preference_raw_focus_bracketing">Zezwalaj na format RAW dla braketingu ostrości</string>
-    <string name="preference_raw_focus_bracketing_summary">Określa, czy opcja RAW powinna mieć zastosowanie również w trybie zdjęć z braketingiem ostrości. Jeśli ta opcja jest wyłączona, w trybach zdjęć z bracketingiem ostrości zapisywane będą tylko zdjęcia w formacie innym niż DNG (JPEG/etc).</string>
+    <string name="preference_raw_focus_bracketing_summary">Określa, czy opcja RAW powinna mieć zastosowanie również w trybie zdjęć z braketingiem ostrości. Jeśli ta opcja jest wyłączona, w trybach zdjęć z bracketingiem ostrości zapisywane będą tylko zdjęcia w formacie innym niż RAW (JPEG/etc).</string>
 
     <string name="cycle_raw">Tryby RAW</string>
     <string name="preference_show_cycle_raw">Ikona RAW</string>
@@ -861,8 +852,6 @@
     <string name="preference_stamp_style_plain">Tekst zwykły</string>
     <string name="preference_stamp_style_background">Tekst z zacienionym tłem</string>
 
-    <string name="image_saving_notification">Zapisywanie zdjęć…</string>
-
     <string name="finish_panorama">Zakończ panoramę</string>
     <string name="cancel_panorama">Anuluj panoramę</string>
     <string name="panorama_cancelled">Panorama anulowana</string>
@@ -871,27 +860,27 @@
     <string name="preference_panorama_crop">Automatyczne kadrowanie panoramy</string>
     <string name="preference_panorama_crop_summary">W trybie panoramy: Usuwa faliste granice\n%s</string>
 
-    <string name="panorama_info">Aby zrobić zdjęcie panoramiczne, trzymając urządzenie pionowo dotknij przycisku "Zrób zdjęcie". Następnie skieruj urządzenie w lewo lub w prawo tak, aby białe kółko (na środku ekranu) pokryło się z niebieską kropką. Po przechwyceniu każdego nowego zdjęcia kieruj urządzenie, aby zakryć po kolei każdą nową niebieską kropkę.\n\nDotknij ikonkę "fajki", aby zapisać panoramę, lub ikonę "krzyżyka", aby anulować.\n\nPamiętaj, że przetwarzanie i zapisywanie zdjęć panoramicznych może zająć trochę czasu.</string>
+    <string name="panorama_info">Aby zrobić zdjęcie panoramiczne, trzymając urządzenie pionowo dotknij przycisku "Zrób zdjęcie". Następnie skieruj urządzenie w lewo lub w prawo tak, aby białe kółko (na środku ekranu) pokryło się z niebieską kropką. Po przechwyceniu każdego nowego zdjęcia kieruj urządzenie, aby zakryć po kolei każdą nową niebieską kropkę.\n\nDotknij ikony "fajki", aby zapisać panoramę, lub ikonę "krzyżyka", aby anulować.\n\nPamiętaj, że przetwarzanie i zapisywanie zdjęć panoramicznych może zająć trochę czasu.</string>
 
     <string name="preference_panorama_save">Oryginalne zdjęcia w trybie panoramy</string>
     <string name="preference_panorama_save_summary">Zapisuje oryginalne obrazy w trybie panoramy. Pamiętaj, że spowolni to zapisywanie zdjęć panoramicznych. Daje także możliwość zapisania pliku XML, co może być przydatne przy zgłaszaniu problemów z panoramą.\n%s</string>
 
     <string name="preference_panorama_save_no">Nie zapisuj oryginalnych zdjęć</string>
-    <string name="preference_panorama_save_all">Zapisz oryginalne zdjęcia</string>
-    <string name="preference_panorama_save_all_plus_debug">Zapisz oryginalne obrazy i debuguj XML</string>
+    <string name="preference_panorama_save_all">Zapisuj oryginalne zdjęcia</string>
+    <string name="preference_panorama_save_all_plus_debug">Zapisuj oryginalne obrazy i debuguj XML</string>
 
     <string name="camera_id">ID</string> <!-- ID as in camera ID -->
 
     <string name="exposure_compensation_seekbar">Pasek do zmiany kompensacji ekspozycji</string>
 
-    <string name="preference_image_format_summary">Wybierz format pliku używany do zapisywania zdjęć. Dotyczy to zdjęć „standardowych” (nie RAW). Tylko JPEG obsługuje zapisywanie metadanych Exif. Ultra HDR nie jest obsługiwany dla trybów RSz, HDR, Pan, X-. Należy pamiętać, że format PNG nie jest naprawdę bezstratny, zamiast tego jest konwertowany z JPEG przy 100%% jakości.\n%s</string>
+    <string name="preference_image_format_summary">Wybierz format pliku używany do zapisywania zdjęć. Dotyczy to zdjęć „standardowych” (nie RAW). Ultra HDR nie jest obsługiwany dla trybów RSz, HDR, Pan, X-. Należy pamiętać, że format PNG nie jest naprawdę bezstratny, zamiast tego jest konwertowany z JPEG przy 100%% jakości.\n%s</string>
 
     <string name="preference_camera_api">Interfejs aparatu (Camera API)</string>
     <string name="preference_camera_api_summary">Wybierz interfejs (Camera2 API), aby włączyć dodatkowe funkcje, takie jak ręczne tryby ekspozycji, ostrości, balansu bieli oraz RAW (jeśli jest obsługiwany przez urządzenie). Zmiana interfejsu API spowoduje ponowne uruchomienie aplikacji.\n%s</string>
     <string name="preference_camera_api_old">Oryginalny interfejs (Camera API)</string>
     <string name="preference_camera_api_camera2">Camera2 API</string>
 
-    <string name="preference_audio_control_summary">Rób zdjęcia/nagrywaj filmy po wykryciu hałasu.
+    <string name="preference_audio_control_summary">Rób zdjęcia/nagrywaj wideo po wykryciu hałasu.
         Po włączeniu użyj przycisku mikrofonu na ekranie, aby rozpocząć/zatrzymać nasłuchiwanie.
         \n%s</string>
 
@@ -946,11 +935,11 @@
     <string name="preference_multi_cam_button">Ikona wielu aparatów</string>
     <string name="preference_multi_cam_button_summary">Jeśli ta opcja jest włączona, użyj oddzielnych przycisków do przełączania między przednimi/tylnymi aparatami oraz do przełączania między wieloma przednimi/tylnymi kamerami. Jeśli jest wyłączona, ikona "Przełącz aparat" będzie przełączać między wszystkimi aparatami.</string>
 
-    <string name="preference_show_camera_id">Pokaż ID aparatu</string>
+    <string name="preference_show_camera_id">Pokazuj ID aparatu</string>
     <string name="preference_show_camera_id_summary">Wyświetla aktualny numer ID aparatu na ekranie</string>
 
     <string name="preference_allow_long_press">Zezwalaj na długie naciśnięcia</string>
-    <string name="preference_allow_long_press_summary">Zezwala na długie naciśnięcie (np. długie przytrzymanie ikonki galeria, zmienia lokalizację zapisywania zdjęć).</string>
+    <string name="preference_allow_long_press_summary">Zezwala na długie naciśnięcie (np. długie przytrzymanie ikony galeria, zmienia lokalizację zapisywania zdjęć).</string>
 
     <string name="aperture">Przysłona</string>
 
@@ -960,13 +949,12 @@
     <string name="error_features_slow_motion">Zwolnione tempo</string>
 
     <string name="preference_comment_ypr">Przechowuj odchylenie, nachylenie i przechylenie</string>
-    <string name="preference_comment_ypr_summary">Przechowuje odchylenie, pochylenie i przechylenie urządzenia w komentarzu Exif zdjęcia (tylko formaty JPEG).</string>
+    <string name="preference_comment_ypr_summary">Przechowuje odchylenie, pochylenie i przechylenie urządzenia w komentarzu Exif zdjęcia (tylko formaty JPEG/itp).</string>
 
     <string name="array_seekbar_preference_seekbar">Pasek do zmiany bieżącej wartości preferencji</string>
 
     <string name="preference_audio_control_none">Wyłączono</string>
     <string name="preference_audio_control_noise">Głośny dźwięk</string>
-    <string name="preference_audio_control_voice">Komenda głosowa: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
     <string name="preference_camera2_dummy_capture_hack">Włącz pozorną korektę HDR/ekspozycji</string>
     <string name="preference_camera2_dummy_capture_hack_summary">Spróbuj włączyć tę opcję, jeśli w twoim urządzeniu występują problemy z wykonywaniem zdjęć w trybach HDR lub Ekspo (jeśli zdjęcia ekspo mają taką samą wartość ekspozycji). Ma to znaczenie tylko wtedy, gdy włączona jest także poniższa opcja "Szybka seria HDR/bracketing.</string>
@@ -991,15 +979,15 @@
     <string name="preference_hdr_tonemapping_exponential">Wykładniczo</string>
     <string name="preference_hdr_tonemapping_default">Domyślnie</string>
 
-    <string name="preference_remove_device_exif">Usuń dane EXIF urządzenia</string>
-    <string name="preference_remove_device_exif_summary">Czy usuwać metadane EXIF urządzenia ze zdjęć JPEG. Nie spowoduje to usunięcia znaczników exif zastosowanych w innych ustawieniach, które stosują metadane EXIF (np. lokalizacja/geotagowanie). Te inne opcje są niezależne i zastąpią to ustawienie. Nie dotyczy to zdjęć RAW/DNG oraz filmów.\n%s</string>
-    <string name="preference_remove_device_exif_off">Nie usuwaj danych EXIF urządzenia</string>
-    <string name="preference_remove_device_exif_on">Usuń dane EXIF urządzenia</string>
+    <string name="preference_remove_device_exif">Usuń dane Exif urządzenia</string>
+    <string name="preference_remove_device_exif_summary">Czy usuwać metadane Exif urządzenia ze zdjęć JPEG/itp. Nie spowoduje to usunięcia znaczników Exif zastosowanych w innych ustawieniach, które stosują metadane Exif (np. lokalizacja/geotagowanie). Te inne opcje są niezależne i zastąpią to ustawienie. Nie dotyczy to zdjęć RAW/DNG oraz wideo.\n%s</string>
+    <string name="preference_remove_device_exif_off">Nie usuwaj danych Exif urządzenia</string>
+    <string name="preference_remove_device_exif_on">Usuń dane Exif urządzenia</string>
     <string name="preference_remove_device_exif_keep_datetime">Usuń z wyjątkiem daty/godziny</string>
     
     <string name="choose_camera">Wybierz aparat:</string>
     
-    <string name="preference_show_focus_peaking">Pokaż ikonę ostrości szczytowej</string>
+    <string name="preference_show_focus_peaking">Pokazuj ikonę ostrości szczytowej</string>
     <string name="preference_show_focus_peaking_summary">Określa, czy na ekranie ma być wyświetlana ikona włączania lub wyłączania funkcji ostrości szczytowej. Gdy funkcja ostrości sztywoej jest włączona, podświetlenia będą wyświetlane na krawędziach (konturach), na których ustawiona jest ostrość. Patrz Ustawienia/Podgląd aparatu/"Ostrość szczytowa".</string>
     <string name="focus_peaking_enable">Włącz ostrość szczytową</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) -->
     <string name="focus_peaking_disable">Wyłącz ostrość szczytową</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) -->
@@ -1010,7 +998,7 @@
     <string name="preference_photo_optimise_focus_quality">Jakość</string>
 
     <string name="preference_save_preshots">Zapisuj podgląd zdjęć</string>
-    <string name="preference_save_preshots_summary">Po włączeniu tej funkcji wraz z każdym zdjęciem zostanie zapisany krótki film zawierający ujęcia z momentu poprzedzającego wykonanie zdjęcia. Nieobsługiwane w trybach ekspozycji, bracketingu ostrości i panoramy.\n%s</string>
+    <string name="preference_save_preshots_summary">Po włączeniu tej funkcji wraz z każdym zdjęciem zostanie zapisany krótkie wideo zawierające ujęcia z momentu poprzedzającego wykonanie zdjęcia. Nieobsługiwane w trybach ekspozycji, bracketingu ostrości i panoramy.\n%s</string>
 
     <string name="telephoto">Teleobiektyw</string>
     <string name="auto_lens">Automatyczny obiektyw</string>
@@ -1021,4 +1009,26 @@
 
     <string name="preference_allow_haptic_feedback">Zezwalaj na wibracje</string>
     <string name="preference_allow_haptic_feedback_summary">Czy zezwalać na wibracje dotykowe, na przykład podczas dostosowywania niektórych elementów sterujących. Należy pamiętać, że wymaga to również włączenia interakcji dotykowych w ustawieniach urządzenia.</string>
+
+    <string name="cycle_lock_orientation">Blokowanie orentację</string>
+    <string name="preference_show_cycle_lock_orientation">Pokazuj ikonę orientacji</string>
+    <string name="preference_show_cycle_lock_orientation_summary">Czy wyświetlać na ekranie ikonę służącą do przełączania między zablokowaniem orientacji zdjęcia/wideo w trybie pionowym, poziomym.</string>
+
+    <string name="preference_show_preview_shots">Pokazuj ikonę podglądu zdjęć</string>
+    <string name="preference_show_preview_shots_summary">Czy wyświetlać na ekranie ikonę służącą do włączania lub wyłączania podglądu zdjęć</string>
+    <string name="preview_shots_enable">Włącz podgląd zdjęć</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) -->
+    <string name="preview_shots_disable">Wyłącz podgląd zdjęć</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) -->
+    <string name="preview_shots_enabled">Włączono podgląd zdjęć</string>
+    <string name="preview_shots_disabled">Wyłączono podgląd zdjęć</string>
+
+    <string name="preference_gallery">Galeria</string>
+    <string name="preference_gallery_summary">Ikona miniatury otwiera aplikację galerii zainstalowaną na urządzeniu. Jeśli preferowana aplikacja galerii nie pojawia się wśród opcji, spróbuj zmienić to ustawienie.\n%s</string>
+    <string name="preference_gallery_include_legacy">Domyślnie</string>
+    <string name="preference_gallery_exclude_legacy">Wykluczaj starsze wersje</string>
+    <string name="preference_gallery_all_editors">Uwzględniaj redaktorów</string>
+
+    <string name="preference_remote_video_mode">Czynności wykonywane za pomocą pilota podczas nagrywania wideo</string>
+    <string name="preference_remote_video_mode_standard">Domyślne (uruchomienie/zatrzymanie odtwarzania wideo)</string>
+    <string name="preference_remote_video_mode_pause">Wstrzymaj/wznów odtwarzanie wideo</string>
+
 </resources>

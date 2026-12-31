@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string-array name="focus_mode_icons">
-        <item>drawable/focus_mode_auto</item>
-        <item>drawable/focus_mode_infinity</item>
-        <item>drawable/baseline_filter_vintage_white_48</item>
-        <item>drawable/focus_mode_locked</item>
-        <item>drawable/focus_mode_manual</item>
-        <item>drawable/focus_mode_fixed</item>
-        <item>drawable/focus_mode_edof</item>
-        <item>drawable/focus_mode_continuous_picture</item>
-        <item>drawable/focus_mode_continuous_video</item>
-    </string-array>
+    <array name="focus_mode_icons">
+        <item>@drawable/focus_mode_auto</item>
+        <item>@drawable/focus_mode_infinity</item>
+        <item>@drawable/baseline_filter_vintage_white_48</item>
+        <item>@drawable/focus_mode_locked</item>
+        <item>@drawable/focus_mode_manual</item>
+        <item>@drawable/focus_mode_fixed</item>
+        <item>@drawable/focus_mode_edof</item>
+        <item>@drawable/focus_mode_continuous_picture</item>
+        <item>@drawable/focus_mode_continuous_video</item>
+    </array>
     <string-array name="focus_mode_entries">
         <item>Focus Auto</item>
         <item>Focus Infinity</item>
@@ -217,16 +217,6 @@
         <item>22</item>
         <item>24</item>
     </string-array>
-    <string-array name="preference_stamp_style_entries">
-        <item>@string/preference_stamp_style_plain</item>
-        <item>@string/preference_stamp_style_shadowed</item>
-        <item>@string/preference_stamp_style_background</item>
-    </string-array>
-    <string-array name="preference_stamp_style_values">
-        <item>preference_stamp_style_plain</item>
-        <item>preference_stamp_style_shadowed</item>
-        <item>preference_stamp_style_background</item>
-    </string-array>
     <string-array name="preference_video_restart_entries">
         <item>Don\'t restart</item>
         <item>Repeat 1 time</item>
@@ -333,6 +323,16 @@
          other arrays.xml file.
     -->
 
+    <string-array name="preference_stamp_style_entries">
+        <item>@string/preference_stamp_style_plain</item>
+        <item>@string/preference_stamp_style_shadowed</item>
+        <item>@string/preference_stamp_style_background</item>
+    </string-array>
+    <string-array name="preference_stamp_style_values">
+        <item>preference_stamp_style_plain</item>
+        <item>preference_stamp_style_shadowed</item>
+        <item>preference_stamp_style_background</item>
+    </string-array>
     <string-array name="preference_video_max_duration_entries">
         <item>@string/duration_unlimited</item>
         <item>@string/duration_3s</item>
@@ -511,16 +511,16 @@
         <item>150</item>
         <item>200</item>
     </string-array>
-    <string-array name="flash_icons">
-        <item>drawable/flash_off</item>
-        <item>drawable/flash_auto</item>
-        <item>drawable/flash_on</item>
-        <item>drawable/baseline_highlight_white_48</item>
-        <item>drawable/baseline_remove_red_eye_white_48</item>
-        <item>drawable/flash_auto</item>
-        <item>drawable/flash_on</item>
-        <item>drawable/baseline_highlight_white_48</item>
-    </string-array>
+    <array name="flash_icons">
+        <item>@drawable/flash_off</item>
+        <item>@drawable/flash_auto</item>
+        <item>@drawable/flash_on</item>
+        <item>@drawable/baseline_highlight_white_48</item>
+        <item>@drawable/baseline_remove_red_eye_white_48</item>
+        <item>@drawable/flash_auto</item>
+        <item>@drawable/flash_on</item>
+        <item>@drawable/baseline_highlight_white_48</item>
+    </array>
     <string-array name="flash_entries">
         <item>@string/flash_off</item>
         <item>@string/flash_auto</item>
@@ -913,15 +913,13 @@
     <string-array name="preference_remote_type_values">
         <item>preference_remote_type_kraken</item>
     </string-array>
-    <string-array name="preference_stamp_geo_address_entries">
-        <item>@string/preference_stamp_geo_address_both</item>
-        <item>@string/preference_stamp_geo_address_prefer</item>
-        <item>@string/preference_stamp_geo_address_no</item>
+    <string-array name="preference_remote_video_mode_entries">
+        <item>@string/preference_remote_video_mode_standard</item>
+        <item>@string/preference_remote_video_mode_pause</item>
     </string-array>
-    <string-array name="preference_stamp_geo_address_values">
-        <item>preference_stamp_geo_address_both</item>
-        <item>preference_stamp_geo_address_prefer</item>
-        <item>preference_stamp_geo_address_no</item>
+    <string-array name="preference_remote_video_mode_values">
+        <item>preference_remote_video_mode_standard</item>
+        <item>preference_remote_video_mode_pause</item>
     </string-array>
     <string-array name="preference_histogram_entries">
         <item>@string/preference_histogram_off</item>
@@ -1053,5 +1051,15 @@
     <string-array name="preference_save_preshots_values">
         <item>preference_save_preshots_off</item>
         <item>preference_save_preshots_on</item>
+    </string-array>
+    <string-array name="preference_gallery_entries">
+        <item>@string/preference_gallery_include_legacy</item>
+        <item>@string/preference_gallery_exclude_legacy</item>
+        <item>@string/preference_gallery_all_editors</item>
+    </string-array>
+    <string-array name="preference_gallery_values">
+        <item>preference_gallery_include_legacy</item>
+        <item>preference_gallery_exclude_legacy</item>
+        <item>preference_gallery_all_editors</item>
     </string-array>
 </resources>

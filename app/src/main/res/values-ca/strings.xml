@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Efectes de la càmera</string>
     <string name="preference_auto_stabilise">Estabilització automàtica</string>
-    <string name="preference_auto_stabilise_summary">Les imatges es giraran perquè s\'anivellin automàticament (només les fotos) (fa les fotos més lentament i pot fallar en dispositius amb poca memòria)</string>
     <string name="preference_color_effect">Aplica un efecte de color</string>
     <string name="preference_color_effect_summary">Aplica a la foto l\'efecte de color escollit</string>
     <string name="preference_scene_mode">Aplica el mode d\'escena</string>
@@ -176,9 +175,9 @@
     <string name="preference_quality_summary">Defineix la qualitat de les imatges desades en JPEG o WebP (el valor per defecte és del 90%%). No té cap efecte sobre les imatges en format PNG.\n%s</string> <!-- '%' is encoded as '%%' - a single % can crash devices, and this isn't picked up by Android Lint! -->
     <string name="preference_raw">RAW</string>
     <string name="preference_location">Emmagatzema les dades d\'ubicació (Geotagging)</string>
-    <string name="preference_location_summary">Emmagatzema les dades d\'ubicació del GPS a les fotos/vídeos (per a les fotos les dades d\'ubicació només es desaran en els formats JPEG i DNG)</string>
+    <string name="preference_location_summary">Emmagatzema les dades d\'ubicació del GPS a les fotos/vídeos</string>
     <string name="preference_gps_direction">Emmagatzema la direcció de brúixola</string>
-    <string name="preference_gps_direction_summary">Emmagatzema la direcció de la brúixola del GPS a les fotos (només per al format JPEG)</string>
+    <string name="preference_gps_direction_summary">Emmagatzema la direcció de la brúixola del GPS a les fotos (només per al format JPEG/etc)</string>
     <string name="preference_require_location">Exigeix les dades d\'ubicació</string>
     <string name="preference_require_location_summary">Si s\'habiliten les dades d\'ubicació, només es faran fotos/vídeos si hi ha dades d\'ubicació disponibles</string>
     <string name="preference_stamp">Estampa les fotos</string>
@@ -225,8 +224,6 @@
     <string name="preference_category_online">Més coses</string>
     <string name="preference_online_help">Ajuda en línia</string>
     <string name="preference_online_help_summary">Obre el lloc web d\'Open Camera al teu navegador</string>
-    <string name="preference_use_camera2">Usa l\'API Camera2</string>
-    <string name="preference_use_camera2_summary">Habilita funcions extra com ara els modes manuals d\'exposició, enfocament, balanç de blancs, també el mode RAW (si és compatible amb el dispositiu), però podria no funcionar correctament en tots els dispositius i provocar un reinici</string>
     <string name="preference_about">Quant a</string>
     <string name="preference_about_summary">Informació de l\'aplicació i la depuració</string>
     <string name="preference_reset">Restableix els paràmetres</string>
@@ -275,11 +272,10 @@
 
     <string name="audio_control_start">Comença a escoltar l\'àudio</string>
     <string name="audio_control_stop">Atura escoltar l\'àudio</string>
-    <string name="speech_recognizer_started">Digues \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
     <string name="audio_listener_started">Fes un soroll fort</string>
 
     <string name="auto_stabilise_info">L\'estabilització automàtica girarà les fotos perquè apareguin anivellades.\n\nTingues present que les imatges sortiran amb una resolució lleugerament menor com a conseqüència de la rotació i el retall.</string>
-    <string name="raw_info">Els fitxers DNG contenen la informació completa de la càmera sense comprimir-la ni processar-la.\n\nTingues present que moltes aplicacions de galeria no reconeixen els fitxers DNG i potser hauràs de fer servir un editor d\'imatge especialitzat.\n\nTingues també present que algunes opcions de processament com ara "Estampa les fotos" o "Estabilització automàtica" només s\'aplicaran a les imatges no-DNG (JPEG/etc) i no a les imatges DNG.</string>
+    <string name="raw_info">Els fitxers DNG contenen la informació completa de la càmera sense comprimir-la ni processar-la.\n\nTingues present que moltes aplicacions de galeria no reconeixen els fitxers DNG i potser hauràs de fer servir un editor d\'imatge especialitzat.\n\nTingues també present que algunes opcions de processament com ara \"Estampa les fotos\" o \"Estabilització automàtica\" només s\'aplicaran a les imatges no-DNG (JPEG/etc) i no a les imatges DNG.</string>
     <string name="hdr_info">El mode HDR es útil per fer fotos amb una gran variació de lluminositat. Funciona fent múltiples fotos amb diferents exposicions i combinant-les per crear la imatge final.\n\nTingues present que l\'HDR no és adequat per a escenes amb moviment ràpid i pot donar com a resultat una reproducció de color menys precisa.\n\nFer fotos en mode HDR serà més lent.</string>
 
     <string name="dont_show_again">No ho tornis a mostrar</string>
@@ -302,11 +298,9 @@
     <string name="permission_rationale_camera">Cal el permís de càmera per habilitar-la</string>
     <string name="permission_rationale_storage">Cal el permís de lectura/escriptura de l\'emmagatzematge per poder desar els fitxers de foto i vídeo</string>
     <string name="permission_rationale_record_audio">Cal el permís de micròfon per poder enregistrar vídeo amb àudio i també per usar les opcions de \"Control d\'àudio\"</string>
-    <string name="permission_rationale_location">Cal el permís d\'ubicació per geoetiquetar (emmagatzemar les dades d\'ubicació a
-        fotos i vídeos, com també les opcions d\'annexació d\'informació i subtítols). També cal el permís d\'ubicació, almenys en Android 11 i anteriors, per connectar dispositius de control remot Bluetooth LE.</string>
+    <string name="permission_rationale_location">Cal el permís d\'ubicació per geoetiquetar (emmagatzemar les dades d\'ubicació a fotos i vídeos, com també les opcions d\'annexació d\'informació i subtítols).</string>
         
-    <string name="preference_category_photo_debugging">Opcions de depuració</string>
-    <string name="preference_category_video_debugging">Opcions de depuració</string>
+    <string name="preference_category_debugging">Opcions de depuració</string>
     <string name="preference_camera2_fake_flash">Usa un mètode de flaix alternatiu</string>
     <string name="preference_camera2_fake_flash_summary">Habilita-ho si el flaix del teu dispositiu no funciona bé amb l\'API Camera2</string>
 
@@ -452,11 +446,11 @@
 
     <string name="preference_video_fps_default">Per defecte</string>
     
-    <string name="preference_category_exif_tags">Personalització d\'etiquetes EXIF</string>
+    <string name="preference_category_exif_tags">Personalització d\'etiquetes Exif</string>
     <string name="preference_exif_artist">Autor</string>
-    <string name="preference_exif_artist_summary">Text que s\'emmagatzemarà a les metadades per a l\'etiqueta "Autor" (només en formats JPEG). Deixa-ho en blanc per a cap</string>
+    <string name="preference_exif_artist_summary">Text que s\'emmagatzemarà a les metadades per a l\'etiqueta \"Autor\" (només en formats JPEG/etc). Deixa-ho en blanc per a cap</string>
     <string name="preference_exif_copyright">Copyright</string>
-    <string name="preference_exif_copyright_summary">Text que s\'emmagatzemarà a les metadades per a l\'etiqueta "Copyright" (només en formats JPEG). Deixa-ho en blanc per a cap</string>
+    <string name="preference_exif_copyright_summary">Text que s\'emmagatzemarà a les metadades per a l\'etiqueta \"Copyright\" (només en formats JPEG/etc). Deixa-ho en blanc per a cap</string>
 
     <string name="processing">Processant…</string>
 
@@ -701,7 +695,7 @@
     <string name="preference_audio_noise_control_sensitivity_m3">-3 (baixa sensibilitat)</string>
     
     <string name="preference_hdr_contrast_enhancement">Millora del contrast HDR</string>
-    <string name="preference_hdr_contrast_enhancement_summary">Quan s\'usa un algorisme de millora del contrast per a HDR. Això pot millorar l\'aparença en els casos en què hi ha un rang dinàmic molt alt a l\'escena i confereix també un "aire HDR" als resultats.\n%s</string>
+    <string name="preference_hdr_contrast_enhancement_summary">Quan s\'usa un algorisme de millora del contrast per a HDR. Això pot millorar l\'aparença en els casos en què hi ha un rang dinàmic molt alt a l\'escena i confereix també un \"aire HDR\" als resultats.\n%s</string>
     <string name="preference_hdr_contrast_enhancement_off">Inhabilitat</string>
     <string name="preference_hdr_contrast_enhancement_smart">Intel·ligent</string>
     <string name="preference_hdr_contrast_enhancement_always">Sempre</string>
@@ -798,12 +792,6 @@
     <string name="preference_water_type_summary">En ubicacions subaquàtiques millora la precisió si es tria el tipus d\'aigua correcte.</string>
     <string name="remote_connected">Remot connectat</string>  
     
-    <string name="preference_stamp_geo_address">Usa les adreces</string>
-    <!-- preference_stamp_geo_address_summary defined below -->
-    <string name="preference_stamp_geo_address_both">Mostra l\'adreça si és possible, a més a més de les coordenades del GPS</string>
-    <string name="preference_stamp_geo_address_prefer">Prefereix l\'adreça a les coordenades del GPS</string>
-    <string name="preference_stamp_geo_address_no">No mostris l\'adreça</string>
-
     <string name="preference_show_store_location">Mostra emmagatzema dades d\'ubicació</string>
     <string name="preference_show_store_location_summary">Mosta o no una icona en pantalla per habilitar o inhabilitar l\'emmagatzematge de les dades d\'ubicació (geotagging)</string>
     <string name="preference_location_enable">Emmagatzema les dades d\'ubicació</string>
@@ -847,10 +835,10 @@
     <string name="preference_show_cycle_flash_summary">Mostra o no una icona en pantalla per canviar entre les opcions de flaix en lloc de mostrar les opcions de flaix al menú emergent. Tingues present que el mode Llanterna no estarà disponible si uses aquesta icona.</string>     
     
     <string name="preference_raw_expo_bracketing">Permet RAW per al bràqueting d\'exposició</string>
-    <string name="preference_raw_expo_bracketing_summary">Si s\'habilita, l\'opció RAW també s\'aplicarà al bràqueting d\'exposició (o al mode HDR si \"Desa totes les imatges del mode HDR\" està habilitat). Si aquesta opció està inhabilitada, només es desaran les imatges no-DNG (JPEG/etc) en aquests modes.</string>
+    <string name="preference_raw_expo_bracketing_summary">Si s\'habilita, l\'opció RAW també s\'aplicarà al bràqueting d\'exposició (o al mode HDR si \"Desa totes les imatges del mode HDR\" està habilitat). Si aquesta opció està inhabilitada, només es desaran les imatges no-RAW (JPEG/etc) en aquests modes.</string>
 
     <string name="preference_raw_focus_bracketing">Permet RAW per al bràqueting d\'enfocament</string>
-    <string name="preference_raw_focus_bracketing_summary">Si s\'habilita, l\'opció RAW també s\'aplicarà al bràqueting d\'enfocament. Si aquesta opció està inhabilitada, només es desaran les imatges no-DNG (JPEG/etc) en el mode bràqueting d\'enfocament.</string>
+    <string name="preference_raw_focus_bracketing_summary">Si s\'habilita, l\'opció RAW també s\'aplicarà al bràqueting d\'enfocament. Si aquesta opció està inhabilitada, només es desaran les imatges no-RAW (JPEG/etc) en el mode bràqueting d\'enfocament.</string>
 
     <string name="cycle_raw">Canvia els modes RAW</string>
     <string name="preference_show_cycle_raw">Mostra la icona RAW</string>
@@ -863,8 +851,6 @@
     <string name="preference_stamp_style_plain">Text pla</string>
     <string name="preference_stamp_style_background">Text amb fons ombrejat</string>
     
-    <string name="image_saving_notification">Desant les imatges…</string>
-
     <string name="finish_panorama">Acaba panorama</string>
     <string name="cancel_panorama">Cancel·la panorama</string>
     <string name="panorama_cancelled">Panorama cancel·lat</string>
@@ -886,7 +872,7 @@
 
     <string name="exposure_compensation_seekbar">Barra de selecció per canviar la compensació de l\'exposició</string>
 
-    <string name="preference_image_format_summary">Tria el format de fitxer per desar les fotos. Això afecta les fotos estàndard (no RAW). Només el format JPEG és compatible amb desar les metadades Exif. UltraHDR no és compatible amb els modes NR, HDR, Pano, X-.Tingues present que PNG no és un format sense pèrdues, sinó que es converteix des de JPEG al 100%% de qualitat.\n%s</string>
+    <string name="preference_image_format_summary">Tria el format de fitxer per desar les fotos. Això afecta les fotos estàndard (no RAW). UltraHDR no és compatible amb els modes NR, HDR, Pano, X-.Tingues present que PNG no és un format sense pèrdues, sinó que es converteix des de JPEG al 100%% de qualitat.\n%s</string>
 
     <string name="preference_camera_api">API de la càmera</string>
     <string name="preference_camera_api_summary">Tria l\'API Camera2 per habilitar funcions extra com ara els modes manuals d\'exposició, enfocament, balanç de blancs i també RAW (si és compatible amb el teu dispositiu). Si canvies l\'Api es reiniciarà l\'aplicació.\n%s</string>
@@ -962,13 +948,12 @@
     <string name="error_features_slow_motion">Càmera lenta</string>
 
     <string name="preference_comment_ypr">Emmagatzema guinyada, capcineig i balanceig</string>
-    <string name="preference_comment_ypr_summary">Emmagatzema la guinyada, el capcineig i el balanceig del dispositiu a l\'Exif de la foto (només en formats JPEG)</string>
+    <string name="preference_comment_ypr_summary">Emmagatzema la guinyada, el capcineig i el balanceig del dispositiu a l\'Exif de la foto (només en formats JPEG/etc)</string>
 
     <string name="array_seekbar_preference_seekbar">Barra de selecció per canviar el valor de preferència actual</string>
 
     <string name="preference_audio_control_none">Cap</string>
     <string name="preference_audio_control_noise">Soroll fort</string>
-    <string name="preference_audio_control_voice">Ordre de veu: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
     <string name="preference_camera2_dummy_capture_hack">Habilita captura simulada HDR/Expo</string>
     <string name="preference_camera2_dummy_capture_hack_summary">Prova d\'habilitar-ho si el teu dispositiu té problemes en fer fotos en mode HDR o Expo (si les fotos Expo surten amb les mateixes exposicions). Només és rellevant si l\'opció HDR/Expo ràpida també està habilitada.</string>
@@ -993,10 +978,10 @@
     <string name="preference_hdr_tonemapping_exponential">Exponencial</string>
     <string name="preference_hdr_tonemapping_default">Per defecte</string>
 
-    <string name="preference_remove_device_exif">Suprimeix les dades EXIF del dispositiu</string>
-    <string name="preference_remove_device_exif_summary">Suprimeix o no les metadades EXIF del dispositiu en les fotos JPEG. No se suprimiran les etiquetes EXIF provinents d\'altres paràmetres, com ara ubicació/geotagging. Aquestes altres opcions són independents i passen per damunt d\'aquest paràmetre. RAW/DNG i els vídeos no es veuen afectats.\n%s</string>
-    <string name="preference_remove_device_exif_off">No suprimeixis les dades EXIF del dispositiu</string>
-    <string name="preference_remove_device_exif_on">Suprimeix les dades EXIF del dispositiu</string>
+    <string name="preference_remove_device_exif">Suprimeix les dades Exif del dispositiu</string>
+    <string name="preference_remove_device_exif_summary">Suprimeix o no les metadades Exif del dispositiu en les fotos JPEG/etc. No se suprimiran les etiquetes Exif provinents d\'altres paràmetres, com ara ubicació/geotagging. Aquestes altres opcions són independents i passen per damunt d\'aquest paràmetre. RAW/DNG i els vídeos no es veuen afectats.\n%s</string>
+    <string name="preference_remove_device_exif_off">No suprimeixis les dades Exif del dispositiu</string>
+    <string name="preference_remove_device_exif_on">Suprimeix les dades Exif del dispositiu</string>
     <string name="preference_remove_device_exif_keep_datetime">Suprimeix-les tret de data/hora</string>
 
     <string name="choose_camera">Tria la càmera:</string>   

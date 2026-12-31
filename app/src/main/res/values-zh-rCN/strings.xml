@@ -73,7 +73,6 @@
     
     <string name="preference_category_camera_effects">相机特效</string>
     <string name="preference_auto_stabilise">自动水平</string>
-    <string name="preference_auto_stabilise_summary">图像将被旋转，使它们自动水平(仅照片) (拍照更慢，并且在内存过低的设备上失败)</string>
     <string name="preference_color_effect">应用一个颜色效果</string>
     <string name="preference_color_effect_summary">应用选定的颜色效果到照片</string>
     <string name="preference_scene_mode">应用一个场景模式</string>
@@ -214,8 +213,6 @@
     
     <string name="preference_category_online">杂项</string>
     <string name="preference_online_help">在线帮助</string>
-    <string name="preference_use_camera2">使用 Camera2 API</string>
-    <string name="preference_use_camera2_summary">启用 Camera2 API - 提供附加功能，但当前处于实验阶段 (会引起重启)</string>
     <string name="preference_about">关于</string>
     <string name="preference_about_summary">应用程序和调试信息</string>
     <string name="preference_reset">复位设置</string>
@@ -258,7 +255,6 @@
 
     <string name="audio_control_start">开始音频监听</string>
     <string name="audio_control_stop">停止音频监听</string>
-    <string name="speech_recognizer_started">说 \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
     <string name="audio_listener_started">发出大的声音</string>
 
     <string name="duration_unlimited">无限</string>
@@ -344,8 +340,7 @@
     <string name="gb_abbreviation">GB</string>
 
 
-    <string name="preference_category_photo_debugging">调试选项</string>
-    <string name="preference_category_video_debugging">调试选项</string>
+    <string name="preference_category_debugging">调试选项</string>
     <string name="preference_camera2_fake_flash">使用替代闪光灯的方法</string>
     <string name="preference_camera2_fake_flash_summary">如果您的设备使用Camera2 API时闪光灯有异常，请启用此功能</string>
     <string name="preference_expo_bracketing_n_images">包围曝光</string>
@@ -477,15 +472,15 @@
     <string name="top_of_screen">在屏幕顶端</string>
     <string name="bottom_of_screen">在屏幕底端</string>
     <string name="centre_of_screen">在屏幕中央</string>
-    <string name="preference_category_exif_tags">自定义EXIF标签</string>
+    <string name="preference_category_exif_tags">自定义Exif标签</string>
 
     <string name="high_speed">高速</string> <!-- in the sense of high speed video frame rates -->
 
 
     <string name="preference_exif_artist">艺术家</string>
-    <string name="preference_exif_artist_summary">存储在艺术家标签内的文本（仅限JPEG格式）。留空代表不保存。</string>
+    <string name="preference_exif_artist_summary">存储在艺术家标签内的文本（仅限JPEG等等格式）。留空代表不保存。</string>
     <string name="preference_exif_copyright">版权</string>
-    <string name="preference_exif_copyright_summary">存储在版权标签内的文本（仅限JPEG格式）。留空代表不保存。</string>
+    <string name="preference_exif_copyright_summary">存储在版权标签内的文本（仅限JPEG等等格式）。留空代表不保存。</string>
 
 
     <string name="pause_video">暂停录像</string>
@@ -749,11 +744,6 @@
     <string name="preference_water_type_summary">设置正确的水下兔笼的类型，可以提高水下拍摄时深度计算的准确性</string>
     <string name="remote_connected">控制器已连接</string>
 
-    <string name="preference_stamp_geo_address">使用地址</string>
-    <string name="preference_stamp_geo_address_both">尽量显示地址和坐标</string>
-    <string name="preference_stamp_geo_address_prefer">GPS坐标优先</string>
-    <string name="preference_stamp_geo_address_no">不显示地址</string>
-
     <string name="preference_show_store_location">显示保存位置信息的按钮</string>
     <string name="preference_show_store_location_summary">在屏幕上显示是否保存GPS位置信息的按钮</string>
     <string name="preference_location_enable">保存位置信息</string>
@@ -809,8 +799,6 @@
 
     <string name="bluetooth_current_remote">当前控制器:</string>
     <string name="bluetooth_scan">扫描</string>
-
-    <string name="image_saving_notification">保存照片…</string>
 
     <string name="finish_panorama">完成全景</string>
     <string name="cancel_panorama">取消全景</string>
@@ -932,16 +920,15 @@
     <string name="preference_multi_cam_button_summary">如果启用，使用一个按钮切换默认的前后相机，使用另一个按钮循环切换同侧的不同相机。如果禁用，切换相机按钮将在所有相机之间循环。</string>
 
     <string name="preference_comment_ypr">保存三轴运动信息</string>
-    <string name="preference_comment_ypr_summary">在照片的 Exit 用户备注字段保存设备的三轴运动信息(仅适用于JPEG格式)</string>
+    <string name="preference_comment_ypr_summary">在照片的 Exit 用户备注字段保存设备的三轴运动信息(仅适用于JPEG等等格式)</string>
     <string name="preference_audio_control_summary">启用此功能后，可以点击屏幕上的麦克风按钮来启动监听。麦克风检测到声音后，自动拍照或者录像。
         \n%s</string>
     <string name="intro_text">点击来对焦，然后按下蓝色相机按钮以拍照。要在 Android 5 之后的设备上保存至 SD 卡，查阅设置/更多相机控制/\"Storage Access Framework\"。如需更多帮助，在设置中点击“在线帮助”。</string>
 
     <string name="preference_audio_control_none">不使用</string>
     <string name="preference_audio_control_noise">大的声音</string>
-    <string name="preference_audio_control_voice">语音命令: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
     <string name="permission_rationale_storage">需要存储读/写权限才能保存照片或视频文件</string>
-    <string name="permission_rationale_location">地理标记需要位置权限（将位置数据存储在照片和视频，包括水印和）。还需要位置权限（至少对于 Android 11 及更早版本）才能连接到BLE远程控制设备。</string>
+    <string name="permission_rationale_location">地理标记需要位置权限（将位置数据存储在照片和视频，包括水印和）。</string>
 
     <string name="photo_mode_x_night">夜景</string>
     <string name="photo_mode_x_night_full">夜景(Night)</string>
@@ -953,10 +940,10 @@
     <string name="preference_hdr_tonemapping">HDR映射</string>
     <string name="preference_hdr_tonemapping_summary">在HDR模式中使用的色调映射算法\n%s</string>
 
-    <string name="preference_remove_device_exif">删除设备 EXIF 信息</string>
-    <string name="preference_remove_device_exif_summary">是否删除 JPEG 照片中的设备 EXIF 信息。其他 EXIF 信息（如坐标/海拔）不受影响，RAW/DNG 和视频也不受影响。\n%s</string>
-    <string name="preference_remove_device_exif_off">不删除设备 EXIF 信息</string>
-    <string name="preference_remove_device_exif_on">删除设备 EXIF 信息</string>
+    <string name="preference_remove_device_exif">删除设备 Exif 信息</string>
+    <string name="preference_remove_device_exif_summary">是否删除 JPEG 等等照片中的设备 Exif 信息。其他 Exif 信息（如坐标/海拔）不受影响，RAW/DNG 和视频也不受影响。\n%s</string>
+    <string name="preference_remove_device_exif_off">不删除设备 Exif 信息</string>
+    <string name="preference_remove_device_exif_on">删除设备 Exif 信息</string>
     <string name="preference_remove_device_exif_keep_datetime">删除日期/时间以外的信息</string>
 
     <string name="choose_camera">选择相机：</string>

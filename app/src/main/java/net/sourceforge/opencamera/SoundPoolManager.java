@@ -7,6 +7,12 @@ import android.media.SoundPool;
 import android.util.Log;
 import android.util.SparseIntArray;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
 /** Manages loading and playing sounds, via SoundPool.
  */
 class SoundPoolManager {
@@ -16,6 +22,8 @@ class SoundPoolManager {
 
     private SoundPool sound_pool;
     private SparseIntArray sound_ids;
+
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     SoundPoolManager(Context context) {
         this.context = context;
@@ -43,9 +51,38 @@ class SoundPoolManager {
         if( sound_pool != null ) {
             if( MyDebug.LOG )
                 Log.d(TAG, "release sound_pool");
-            sound_pool.release();
-            sound_pool = null;
+
+            long debug_time = 0;
+            if( MyDebug.LOG ) {
+                debug_time = System.currentTimeMillis();
+            }
+            final long debug_time_f = debug_time;
+
+            SoundPool sp = sound_pool;
+            sound_pool = null; // prevent further use on UI thread
             sound_ids = null;
+
+            Future<?> f = executor.submit(() -> {
+                sp.release();
+                if( MyDebug.LOG )
+                    Log.d(TAG, "releaseSound [background]: time to release: " + (System.currentTimeMillis() - debug_time_f));
+            });
+
+            // Wait on UI thread, but only briefly.
+            // sp.release() only takes ~1-10ms on Galaxy S24+, but we've had ANRs from Google Play for
+            // sp.release(). Also seems better to at least wait for a bit.
+            try {
+                f.get(50, TimeUnit.MILLISECONDS);
+            }
+            catch(TimeoutException e) {
+                if( MyDebug.LOG )
+                    Log.d(TAG, "releaseSound: release timed out, leave it to continue on background thread");
+            }
+            catch(Exception e) {
+                MyDebug.logStackTrace(TAG, "exception waiting for sp.release thread", e);
+            }
+            if( MyDebug.LOG )
+                Log.d(TAG, "releaseSound [UI thread]: time to release: " + (System.currentTimeMillis() - debug_time));
         }
     }
 

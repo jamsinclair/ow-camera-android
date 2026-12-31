@@ -1,14 +1,13 @@
 apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'
 
 android {
-    compileSdk 36
+    compileSdk = 37
     compileOptions.encoding = 'UTF-8'
 
     defaultConfig {
         applicationId "net.sourceforge.opencamera"
         minSdkVersion 24
-        targetSdkVersion 36
+        targetSdkVersion 37
         //compileSdkVersion 31 // needed to support appcompat:1.4.0 (which we need for emoji policy support, and not yet ready to target SDK 30)
 
         testApplicationId "net.sourceforge.opencamera.test"
@@ -19,7 +18,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.txt'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.txt'
         }
     }
 
@@ -49,17 +48,17 @@ dependencies {
     //implementation 'androidx.activity:activity:1.9.3' // needed for EdgeToEdge.enable(this)
 
     // appcompat version must be 1.4.0 or later to satisfy emoji policy!
-    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
 
     // needed to fix errors since upgrading to appcompat:1.7.0, see https://stackoverflow.com/questions/75263047/duplicate-class-in-kotlin-android
-    implementation(platform("org.jetbrains.kotlin:kotlin-bom:2.1.0"))
-    implementation 'org.jetbrains.kotlin:kotlin-stdlib'
+    // update: no longer needed after upgrading to Gradle 9
+    //implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.9.0"))
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx'
 
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
 
-    implementation 'androidx.exifinterface:exifinterface:1.4.1'
+    implementation 'androidx.exifinterface:exifinterface:1.4.2'
 
     implementation 'com.github.pebble-dev.PebbleKitAndroid2:client:3dea822ae9'
 

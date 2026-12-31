@@ -3,220 +3,360 @@
 
     <string name="app_name">Open Camera</string>
     <string name="action_settings">Configurações</string>
-    <string name="action_popup">Configurações rápidas</string>
+    <string name="action_popup">Pop-up de configurações</string>
     <string name="intro_ok">OK (Essa mensagem não será mostrada novamente)</string>
 
-    <string name="on">Ligado</string> <!-- whether a setting is turned on, e.g., "Auto-stabilise: On" -->
-    <string name="off">Desligado</string> <!-- whether a setting is turned off, e.g., "Auto-stabilise: Off" -->
-	
-    <string name="choose_save_location">Escolha um local de armazenamento:</string>
-    <string name="clear_folder_history">Limpar histórico de pastas?</string>
-    <string name="clear_folder_history_question">Deseja mesmo limpar histórico de pastas?</string>
+    <string name="on">Ligado(a)</string> <!-- whether a setting is turned on, e.g., "Auto-level: On" -->
+    <string name="off">Desligado(a)</string> <!-- whether a setting is turned off, e.g., "Auto-level: Off" -->
+    
+    <string name="choose_save_location">Escolha o local de salvamento:</string>
+    <string name="clear_folder_history">Limpar histórico de pastas</string>
+    <string name="clear_folder_history_question">Limpar histórico de pastas?</string>
     <string name="choose_another_folder">Escolha outra pasta</string>
-    <string name="changed_save_location">Local de armazenamento alterado para:</string>
-    <string name="stopped_recording_video">Gravação de vídeo finalizada</string>
-    <string name="repeats_to_go">repeats to go</string> <!--  intentionally starts lower case -->
+    <string name="changed_save_location">Local de salvamento alterado para:</string>
+    <string name="stopped_recording_video">Gravação de vídeo interrompida</string>
+    <string name="repeats_to_go">repetições a executar</string> <!--  intentionally starts lower case -->
     <string name="failed_to_reconnect_camera">Falha ao reconectar à câmera</string>
     <string name="video_may_be_corrupted">Erro, arquivo de vídeo pode estar corrompido</string>
-    <string name="not_supported">Dispositivo não suportado</string> <!--  intentionally starts lower case -->
+    <string name="not_supported">não é suportado no seu dispositivo</string> <!--  intentionally starts lower case -->
     <string name="video_error_unknown">Erro desconhecido, vídeo interrompido</string>
-    <string name="video_error_server_died">Servidor parou, vídeo interrompido</string>
-    <string name="video_max_duration">Duração máx de vídeo atingido</string>
-    <string name="video_max_filesize">Tamanho máx de vídeo atingido</string>
+    <string name="video_error_server_died">O servidor parou, vídeo interrompido</string>
+    <string name="video_max_duration">O vídeo atingiu a duração máxima</string>
+    <string name="video_max_filesize">O vídeo atingiu o tamanho máximo do arquivo</string>
     <string name="exposure_compensation">Compensação de exposição</string>
     <string name="fps">FPS</string>
-    <string name="focus_distance">Distância Focal</string>
-    <string name="infinite">Infinito</string>
+    <string name="focus_distance">Distância focal</string>
+    <string name="infinite">Infinita</string>
     <string name="front_camera">Câmera Frontal</string>
     <string name="back_camera">Câmera Traseira</string>
     <string name="photo">Foto</string>
     <string name="video">Vídeo</string>
-    <string name="exposure_locked">Exposição Travada</string>
-    <string name="exposure_unlocked">Exposição Destravada</string>
+    <string name="exposure_locked">Exposição bloqueada</string>
+    <string name="exposure_unlocked">Exposição desbloqueada</string>
     <string name="cancelled_timer">Temporizador cancelado</string>
-    <string name="cancelled_repeat_mode">Disparo contínuo cancelado</string>
-    <string name="started_timer">Temporizador começou</string>
+    <string name="cancelled_repeat_mode">Modo de repetição cancelado</string>
+    <string name="started_timer">Temporizador iniciado</string>
     <string name="failed_to_save_video">Falha ao salvar arquivo de vídeo</string>
     <string name="failed_to_record_video">Falha ao gravar vídeo</string>
-    <string name="started_recording_video">Gravação de vídeo começou</string>
-    <string name="sorry">Desculpa</string>
+    <string name="started_recording_video">Gravação de vídeo iniciada</string>
+    <string name="sorry">Desculpe</string>
     <string name="failed_to_save_photo">Falha ao salvar foto</string>
-    <string name="failed_to_auto_stabilise">Falha ao auto-estabilizar</string>
-    <string name="failed_to_start_camera_preview">Falha ao iniciar câmera</string>
+    <string name="failed_to_save_photo_raw">Falha ao salvar foto RAW</string>
+    <string name="failed_to_auto_stabilise">Falha no nivelamento automático</string>
+    <string name="failed_to_start_camera_preview">Falha ao iniciar a pré-visualização da câmera</string>
     <string name="taking_photo">Tirando foto</string>
     <string name="failed_to_take_picture">Falha ao tirar foto</string>
-    <string name="location_not_available">Localização GPS não disponível</string>
-    <string name="photo_deleted">Foto deletada</string>
-    <string name="no_gallery_app">Nenhum app de galeria disponível</string>
-    <string name="screen_is_locked">A tela está travada\ndeslize para destravar</string>
-    <string name="unlocked">Destravado</string>
-    <string name="auto_stabilise_not_supported">Desculpa, auto-estabilização não é suportada\nnesse dispositivo</string>
+    <string name="location_not_available">Localização de GPS não disponível</string>
+    <string name="photo_deleted">Foto excluída</string>
+    <string name="no_gallery_app">Nenhum aplicativo de galeria disponível</string>
+    <string name="screen_is_locked">A tela está bloqueada\ndeslize a tela para desbloquear</string>
+    <string name="unlocked">Desbloqueada</string>
+    <string name="auto_stabilise_not_supported">Desculpe, ajuste automático de nível\nnão suportado neste dispositivo</string>
     <string name="audio_disabled">Áudio desabilitado</string>
-    <string name="max_duration">Máx duração</string>
+    <string name="max_duration">Máxima duração</string>
     <string name="color_effect">Efeito de cor</string>
     <string name="scene_mode">Modo de cena</string>
-    <string name="white_balance">Balanço do branco</string>
-	
+    <string name="white_balance">Balanço de branco</string>
+    
     <string name="angle">Ângulo</string>
     <string name="direction">Direção</string>
-    <string name="failed_to_open_camera_1">FALHA AO INICIAR CÂMERA.</string>
-    <string name="failed_to_open_camera_2">CÂMERA PODE ESTAR EM USO</string>
-    <string name="failed_to_open_camera_3">POR OUTRA APLICAÇÃO?</string>
+    <string name="failed_to_open_camera_1">FALHA AO ABRIR A CÂMERA.</string>
+    <string name="failed_to_open_camera_2">A CÂMERA PODE ESTAR EM USO</string>
+    <string name="failed_to_open_camera_3">POR OUTRO APLICATIVO?</string>
     <string name="iso">ISO</string>
     <string name="zoom">Zoom</string>
     <string name="free_memory">Livre</string>
-    <string name="screen_lock_message_1">[TRAVADO:</string>
-    <string name="screen_lock_message_2">Deslize para destravar]</string>
-	
-    <string name="failed_to_stamp">Falha ao estampar foto</string>
+    <string name="screen_lock_message_1">[BLOQUEADA:</string>
+    <string name="screen_lock_message_2">Deslize para desbloquear]</string>
+    
+    <string name="failed_to_stamp">Falha ao carimbar informações na foto</string>
     <string name="metres_abbreviation">m</string> <!-- symbol short for metres -->
-	
-    <string name="preference_category_camera_effects">Efeitos de Câmera</string>
-    <string name="preference_auto_stabilise">Auto-estabilização</string>
-    <string name="preference_auto_stabilise_summary">Imagens serão rotacionadas então elas serão estabilizadas automaticamente (Somente fotos) (Lerdo para tirar fotos e pode falhar em dispositivos com pouca memória)</string>
+    
+    <string name="preference_category_camera_effects">Efeitos da Câmera</string>
+    <string name="preference_auto_stabilise">Nivelamento automático</string>
     <string name="preference_color_effect">Aplicar um efeito de cor</string>
-    <string name="preference_color_effect_summary">Aplica-se o efeito de cor selecionado para a foto</string>
+    <string name="preference_color_effect_summary">Aplicar o efeito de cor selecionado à foto</string>
     <string name="preference_scene_mode">Aplicar um modo de cena</string>
-    <string name="preference_scene_mode_summary">Otimize a foto para diferentes cenas</string>
-    <string name="preference_white_balance">Definir o balanço do branco</string>
-    <string name="preference_white_balance_summary">Escolha uma configuração para ajustar o balanço do branco</string>
-    <string name="preference_iso">Definir ISO</string>
-    <string name="preference_iso_summary">Um valor alto quer dizer mais sensibilidade à luz (pode não funcionar em alguns dispositivos)</string>
-    <string name="preference_exposure">Defina a compensação de exposição</string>
-    <string name="preference_exposure_summary">Definido 0 como padrão para compensação de exposição.</string>
-    <string name="preference_lock_orientation">Travar orientação de foto/vídeo</string>
-    <string name="preference_lock_orientation_summary">Se definida, a orientação do dispositivo será ignorada e a orientação da foto/vídeo será respeitada de acordo com a orientação especificada\n%s</string>
+    <string name="preference_scene_mode_summary">Otimizar a foto para diferentes cenários</string>
+    <string name="preference_white_balance">Definir o balanço de branco</string>
+    <string name="preference_white_balance_summary">Escolher uma configuração para ajustar o balanço de branco</string>
+    <string name="preference_iso">Definir o ISO</string>
+    <string name="preference_iso_summary">Um valor mais alto significa maior sensibilidade à luz (pode não funcionar em alguns dispositivos)</string>
+    <string name="preference_exposure">Definir a compensação de exposição</string>
+    <string name="preference_exposure_summary">Defina como 0 para a compensação de exposição padrão</string>
+    <string name="preference_lock_orientation">Bloquear a orientação da foto/do vídeo</string>
+    <string name="preference_lock_orientation_summary">Se definido, a orientação do dispositivo será ignorada e a orientação da foto/do vídeo será determinada com base na orientação especificada\n%s</string>
     <string name="preference_face_detection">Detecção de rosto</string>
-    <string name="preference_face_detection_summary">Usa detecção facial em vez de áreas focais.</string>
+    <string name="preference_face_detection_summary">Usar a detecção de rosto em vez das áreas de foco</string>
 
-    <string name="preference_category_camera_controls">Controles de Câmera</string>
+    <string name="preference_category_camera_controls">Controles da Câmera</string>
     <string name="preference_timer">Temporizador</string>
-    <string name="preference_timer_beep">Som do Temporizador</string>
-    <string name="preference_timer_beep_summary">Toca quando o temporizador está em contagem regressiva ou no intervalo do modo disparo</string>
-    <string name="preference_burst_mode">Contínuo</string>
-    <string name="preference_burst_interval">Intervalo Disparo Contínuo</string>
-    <string name="preference_screen_camera_controls_more">Mais controles de câmera</string>
+    <string name="preference_timer_beep">Bip do temporizador</string>
+    <string name="preference_timer_beep_summary">Emitir um bip quando o temporizador está em contagem regressiva ou durante o atraso do modo de repetição</string>
+    <string name="preference_timer_speak">Contagem regressiva por voz do temporizador</string>
+    <string name="preference_timer_speak_summary">Falar a contagem regressiva para o temporizador ou o atraso do modo de repetição (a partir de 60 segundos)</string>
+    <string name="preference_burst_mode">Repetição</string> <!-- preference is called "burst" for historical reasons, but is more of a repeat mode; also used in popup menu, so shouldn't be too long a string -->
+    <string name="preference_burst_interval">Intervalo do modo de repetição</string>
+    <string name="preference_screen_camera_controls_more">Mais controles da câmera…</string>
+    <string name="preference_touch_capture">Tocar para capturar</string>
+    <string name="preference_touch_capture_summary">Tirar uma foto ou gravar um vídeo simplesmente tocando ou batendo de leve duas vezes na pré-visualização\n%s</string>
     <string name="preference_pause_preview">Pausar depois de tirar foto</string>
-    <string name="preference_pause_preview_summary">Pausar a tela depois de tirar uma foto, com a opção para compartilhar ou deletar foto</string>
-    <string name="preference_shutter_sound">Som de captura</string>
-    <string name="preference_shutter_sound_summary">Toca um som quando tira uma foto</string>
+    <string name="preference_pause_preview_summary">Pausar a tela após tirar uma foto, com a opção de compartilhar ou excluir a foto</string>
+    <string name="preference_shutter_sound">Som do obturador</string>
+    <string name="preference_shutter_sound_summary">Reproduzir um som ao tirar uma foto</string>
     <string name="preference_volume_keys">Teclas de volume</string>
-    <string name="preference_save_location">Local de armazenamento</string>
-    <string name="preference_save_location_summary">Escolha a pasta para salvar os arquivos de foto/vídeo</string>
-    <string name="preference_save_photo_prefix">Salvar prefixo de foto</string>
-    <string name="preference_save_photo_prefix_summary">O prefixo usado para salvar o nome dos arquivos de foto</string>
-    <string name="preference_save_video_prefix">Salvar prefixo de vídeo</string>
-    <string name="preference_save_video_prefix_summary">O prefixo usado para salvar o nome dos arquivos de vídeo</string>
-    <string name="preference_show_when_locked">Mostrar câmera quando travado</string>
-    <string name="preference_show_when_locked_summary">Se habilitado, o Open Camera ainda será exibido acima de qualquer tela de bloqueio</string>
-    <string name="preference_lock_video">Travar tela enquanto filma</string>
-    <string name="preference_lock_video_summary">Trava a tela enquanto filma para prevenir falhas acidentais na filmagem. Deslize na tela para desbloquear.</string>
-    <string name="preference_rotate_preview">Rotação de visualização</string>
-    <string name="preference_rotate_preview_summary">Opção para rotacionar a visualização (não afetará o resultado das fotos/vídeos)\n%s</string>
-	
+    <string name="preference_audio_control">Opções de controle de áudio</string>
+    <!-- preference_audio_control_summary defined below -->
+    <string name="preference_audio_noise_control_sensitivity">Sensibilidade de controle de áudio</string>
+    <string name="preference_audio_noise_control_sensitivity_summary">Sensibilidade ao nível de ruído para a opção (ruído alto) de áudio\n%s</string>
+    <string name="preference_save_location">Local de salvamento</string>
+    <string name="preference_save_location_summary">Pasta para salvar os arquivos de foto/vídeo</string>
+    <string name="preference_using_saf_summary">Se deve ser usada a Storage Access Framework para salvar fotos e vídeos. Isso deve ser habilitado para permitir o salvamento em cartões SD externos. No Android 10 ou versões posteriores, essa opção deve estar habilitada se você quiser salvar em uma pasta fora da pasta DCIM.</string>
+    <string name="preference_save_photo_prefix">Prefixo para salvar foto</string>
+    <string name="preference_save_photo_prefix_summary">O prefixo a ser usado para salvar nomes de arquivos para fotos</string>
+    <string name="preference_save_video_prefix">Prefixo para salvar vídeo</string>
+    <string name="preference_save_video_prefix_summary">O prefixo a ser usado para salvar nomes de arquivos para vídeos</string>
+    <string name="preference_save_zulu_time">Formato de hora para nome de arquivo</string>
+    <string name="preference_save_include_milliseconds">Usar milissegundos no nome de arquivo</string>
+    <string name="preference_save_include_milliseconds_summary">Se habilitado, os nomes de arquivo incluirão milissegundos</string>
+    <string name="preference_show_when_locked">Mostrar a câmera quando bloqueada</string>
+    <string name="preference_show_when_locked_summary">Se habilitado, o Open Camera ainda será exibido acima de qualquer tela de bloqueio (você ainda precisará desbloquear para acessar Configurações, Galeria etc.)</string>
+    <string name="preference_startup_focus">Executar focagem automática na inicialização</string>
+    <string name="preference_startup_focus_summary">Se a focagem automática é executada quando o Open Camera é iniciado. Se você tiver o problema de o flash ser ligado ao iniciar, desabilite esta opção</string>
+    <string name="preference_lock_video">Bloquear a tela ao gravar vídeo</string>
+    <string name="preference_lock_video_summary">Durante a gravação de vídeo, a GUI será bloqueada para evitar que a gravação seja interrompida acidentalmente. Deslize o dedo pela tela para desbloquear. Observe que a gravação de vídeo será sempre interrompida se o aplicativo for para o segundo plano ou se a tela for apagada.</string>
+    <string name="preference_rotate_preview">Girar a pré-visualização</string>
+    <string name="preference_rotate_preview_summary">Opção para girar a pré-visualização (não afetará as fotos/os vídeos resultantes)\n%s</string>
     <string name="preference_screen_gui">GUI na tela…</string>
-    <string name="preference_preview_size">Tamanho de Visualização</string>
-    <string name="preference_ui_placement">Orientação IU</string>
-    <string name="preference_immersive_mode">Modo Imersivo</string>
+    <string name="preference_preview_size">Tamanho da pré-visualização</string>
+    <string name="preference_ui_placement">Posicionamento da UI</string>
+    <string name="preference_immersive_mode">Modo imersivo</string>
     <string name="preference_show_zoom">Mostrar zoom</string>
-    <string name="preference_show_zoom_summary">Exibe o atual nível de zoom da câmera na tela (quando ampliado)</string>
+    <string name="preference_show_zoom_summary">Exibir o atual nível de zoom da câmera na tela (quando aumentado)</string>
     <string name="preference_show_zoom_slider_controls">Mostrar controle deslizante de zoom</string>
-    <string name="preference_show_zoom_slider_controls_summary">Mostrar controle deslizante de zoom</string>
-    <string name="preference_show_iso">Mostrar ISO</string>
-    <string name="preference_show_iso_summary">Exibir o atual nível de ISO (requer Camera2 API)</string>
-    <string name="preference_free_memory">Mostrar memória livre</string>
-    <string name="preference_free_memory_summary">Exibe na tela o espaço de armazenamento restante do dispositivo</string>
-    <string name="preference_show_angle">Exibir ângulo</string>
-    <string name="preference_show_angle_summary">Exibe na tela o ângulo de orientação atual do dispositivo</string>
-    <string name="preference_show_angle_line">Exibir linha de ângulo</string>
-    <string name="preference_show_angle_line_summary">Exibe uma linha horizontal com o ângulo</string>
-    <string name="preference_show_geo_direction">Exibir direção da bússola</string>
-    <string name="preference_show_geo_direction_summary">Exibe na tela a direção da bússola do dispositivo</string>
-    <string name="preference_show_time">Exibir hora</string>
-    <string name="preference_show_time_summary">Exibe na tela a hora atual</string>
-    <string name="preference_show_battery">Exibir bateria</string>
-    <string name="preference_show_battery_summary">Exibe na tela o atual nível de bateria</string>
-    <string name="preference_grid">Mostrar grade</string>
+    <string name="preference_show_zoom_slider_controls_summary">Mostrar o controle deslizante para controlar o zoom</string>
+    <string name="preference_show_iso">Mostrar o ISO</string>
+    <string name="preference_show_iso_summary">Exibir o nível de ISO atual. (Requer a API Camera2.)</string>
+    <string name="preference_free_memory">Mostrar a memória livre</string>
+    <string name="preference_free_memory_summary">Exibir na tela o espaço de armazenamento restante do dispositivo</string>
+    <string name="preference_show_angle">Mostrar o ângulo</string>
+    <string name="preference_show_angle_summary">Exibir na tela o ângulo de orientação atual do dispositivo</string>
+    <string name="preference_show_angle_line">Mostrar linha de ângulo</string>
+    <string name="preference_show_angle_line_summary">Exibir linha de nível horizontal</string>
+    <string name="preference_angle_highlight_color">Cor de realce de ângulo/altitude</string>
+    <string name="preference_angle_highlight_color_summary">Cor de realce para quando a câmera estiver quase nivelada\n%s</string>
+    <string name="preference_show_geo_direction">Mostrar a direção da bússola</string>
+    <string name="preference_show_geo_direction_summary">Exibir na tela a direção da bússola do dispositivo</string>
+    <string name="preference_show_time">Mostrar a hora</string>
+    <string name="preference_show_time_summary">Exibir na tela a hora atual</string>
+    <string name="preference_show_battery">Mostrar a bateria</string>
+    <string name="preference_show_battery_summary">Exibir na tela o nível atual da bateria</string>
+    <string name="preference_grid">Mostrar uma grade</string>
     <string name="grid">Grade</string> <!-- short form of Show a grid -->
-    <string name="preference_crop_guide">Mostrar uma guia cortada</string>
-    <string name="preference_crop_guide_summary">Uma guia cortada exibe um retângulo mostrando a relação de aspecto especificada, o que é útil se você planeja cortar a foto/o vídeo depois para ajustá-la/ajustá-lo a essa diferente relação de aspecto. Requer o modo WYSIWYG ou estar em modo de vídeo\n%s</string>
-    <string name="preference_thumbnail_animation">Mostrar animação para captura de fotos</string>
-    <string name="preference_thumbnail_animation_summary">Exibe uma animação quando uma foto é tirada</string>
+    <string name="preference_crop_guide">Mostrar uma guia de corte</string>
+    <string name="preference_crop_guide_summary">Uma guia de corte exibe um retângulo mostrando a aparência da proporção especificada — útil se você planeja cortar a foto/o vídeo posteriormente para uma proporção diferente. Requer o modo de foto WYSIWYG ou estar no modo de vídeo.\n%s</string>
+    <string name="preference_show_toasts">Mostrar mensagens na tela</string>
+    <string name="preference_show_toasts_summary">Se devem ser exibidas mensagens informativas temporárias na tela</string>
+    <string name="preference_thumbnail_animation">Mostrar animação em miniatura</string>
+    <string name="preference_thumbnail_animation_summary">Exibir animação em miniatura em movimento ao tirar uma foto</string>
+    <string name="preference_take_photo_border">Mostrar borda ao tirar foto</string>
+    <string name="preference_take_photo_border_summary">Exibir uma borda na tela para indicar que uma foto está sendo tirada</string>
     <string name="preference_keep_display_on">Manter a tela ligada</string>
-    <string name="preference_keep_display_on_summary">Se habilitada, a tela não desligará enquanto a IU do Open Camera estiver aberta</string>
-    <string name="preference_max_brightness">Forçar brilho máximo</string>
-    <string name="preference_max_brightness_summary">Força a exibição da tela a ser em brilho máximo, em vez de no padrão do dispositivo</string>
-	
+    <string name="preference_keep_display_on_summary">Se habilitado, a tela não será desligada enquanto a UI principal do Open Camera estiver ativa</string>
+    <string name="preference_max_brightness">Forçar o brilho máximo</string>
+    <string name="preference_max_brightness_summary">Forçar a exibição da tela a ser no brilho máximo, em vez de no padrão do dispositivo</string>
+    
     <string name="preference_category_camera_quality">Configurações de Foto e Vídeo</string>
-    <string name="preference_screen_photo_settings">Configurações de Foto</string>
-    <string name="preference_screen_video_settings">Configurações de Vídeo</string>
-    <string name="preference_screen_location_settings">Configurações de Localização</string>
+    <string name="preference_screen_photo_settings">Configurações de foto…</string>
+    <string name="preference_screen_video_settings">Configurações de vídeo…</string>
+    <string name="preference_screen_location_settings">Configurações de localização…</string>
     <string name="preference_resolution">Resolução da câmera</string>
     <string name="preference_quality">Qualidade da imagem</string>
-    <string name="preference_quality_summary">Defina a qualidade da imagem das fotos salvas (90%% é recomendado)\n%s</string>
-    <string name="preference_location">Geotag</string>
-    <string name="preference_location_summary">Armazena a localização de GPS no arquivo de fotos/vídeos</string>
-    <string name="preference_gps_direction">Salvar direções da bússola</string>
-    <string name="preference_gps_direction_summary">Salva direções da bússola em fotos</string>
-    <string name="preference_require_location">Somente com Geotag</string>
-    <string name="preference_require_location_summary">Se o Geotag estiver habilitado, só capturará fotos/vídeos se o GPS estiver disponível</string>
-    <string name="preference_stamp">Marca d\'água</string>
-    <string name="preference_stamp_summary">Crie sua marca d\'água com data e hora, e também com informações do GPS se este estiver ativado\n%s</string>
-    <string name="preference_textstamp">Texto customizado</string>
-    <string name="preference_textstamp_summary">Use uma marca d\'água personalizada para fotos</string>
+    <string name="preference_quality_summary">Definir a qualidade de imagem das imagens fotográficas JPEG ou WebP salvas (o valor padrão é 90%%). Não tem efeito no formato de imagem PNG.\n%s</string> <!-- '%' is encoded as '%%' - a single % can crash devices, and this isn't picked up by Android Lint! -->
+    <string name="preference_raw">RAW</string>
+    <string name="preference_location">Armazenar dados de localização (Geotagging)</string>
+    <string name="preference_location_summary">Armazenar dados de localização de GPS nas fotos/nos vídeos</string>
+    <string name="preference_gps_direction">Armazenar a direção da bússola</string>
+    <string name="preference_gps_direction_summary">Armazenar a direção da bússola do GPS nas fotos, apenas para imagens não RAW (JPEG/etc.)</string>
+    <string name="preference_require_location">Requerer os dados de localização</string>
+    <string name="preference_require_location_summary">Se os dados de localização estiverem habilitados, só tirar fotos/gravar vídeos se os dados de localização estiverem disponíveis</string>
+    <string name="preference_stamp">Carimbar as fotos</string>
+    <string name="preference_stamp_summary">Carimbar fotos com data e hora; e também informações de GPS se os dados de localização/direção estiverem habilitados\n%s</string>
+    <string name="preference_stamp_dateformat">Formato do carimbo de data</string>
+    <string name="preference_stamp_timeformat">Formato do carimbo de hora</string>
+    <string name="preference_stamp_gpsformat">Formato do carimbo de GPS</string>
+    <string name="preference_textstamp">Texto personalizado</string>
+    <string name="preference_textstamp_summary">Carimbar fotos com um texto personalizado</string>
     <string name="preference_stamp_fontsize">Tamanho da fonte</string>
-    <string name="preference_stamp_fontsize_summary">Tamanho da fonte usada na marca d\'água sobre as fotos\n%s</string>
+    <string name="preference_stamp_fontsize_summary">Tamanho da fonte a ser usado ao carimbar texto nas fotos\n%s</string>
+    <string name="preference_stamp_font_color">Cor da fonte</string>
+    <string name="preference_stamp_font_color_summary">Cor da fonte a ser usada ao carimbar texto nas fotos\n%s</string>
+    <string name="preference_stamp_style">Estilo do texto</string>
+    <string name="preference_stamp_style_summary">Estilo a ser usado ao carimbar texto nas fotos\n%s</string>
+    <string name="preference_background_photo_saving">Usar encadeamento em segundo plano</string>
+    <string name="preference_background_photo_saving_summary">Se as fotos devem ser salvas em um encadeamento em segundo plano (para operação mais rápida)</string>
     <string name="video_quality">Resolução do vídeo</string>
-    <string name="preference_force_video_4k">Forçar resolução 4K UHD (experimental)</string>
-    <string name="preference_force_video_4k_summary">Habilita a resolução 3840x2160 para gravação de vídeos na câmera traseira - isso funcionará se seu dispositivo suportar e pode falhar se não suportar!</string>
-    <string name="preference_video_stabilization">Habilitar estabilização de vídeo</string>
-    <string name="preference_video_stabilization_summary">Estabilização de vídeo reduz a agitação devido a movimentação da câmera tanto na pré-visualização quanto em vídeos gravados.</string>
-    <string name="preference_video_bitrate">Taxa de bits de vídeo (aprox)</string>
-    <string name="preference_video_bitrate_summary">Defina aproximadamente a taxa de bits dos vídeos (maior quer dizer melhor qualidade, mas ocupa mais espaço; pode falhar a gravação se a taxa de bits não for suportada)\n%s</string>
-    <string name="preference_video_fps">Taxa de quadros de vídeo (aprox)</string>
-    <string name="preference_video_fps_summary">Defina a taxa de quadros (FPS) de vídeos (por ser aproximada, não é garantido que vai ser alcançada e pode causar falha na gravação de vídeo se a taxa de quadros não for suportada)\n%s</string>
-    <string name="preference_video_max_duration">Duração máxima de vídeo</string>
-    <string name="preference_video_max_duration_summary">A gravação parará depois da duração especificada.\n%s</string>
-    <string name="preference_video_restart">Recomeçar vídeo depois da duração máx</string>
-    <string name="preference_video_restart_summary">Se definido, o vídeo que foi parado depois de atingir a duração máx irá recomeçar de acordo com o número de vezes especificado.\n%s</string>
+    <string name="preference_force_video_4k">Forçar vídeo UHD 4K (somente funciona em alguns dispositivos)</string>
+    <string name="preference_force_video_4k_summary">Habilitar a resolução 3840x2160 para gravação de vídeo na câmera traseira — essa opção é um expediente que pode permitir que dispositivos 4K utilizem câmeras 4K que não disponibilizam essa opção para aplicativos de câmera de terceiros. Não há garantia de que isso funcione; por favor, teste antes de usar.</string>
+    <string name="preference_video_stabilization">Habilitar estabilização digital de vídeo</string>
+    <string name="preference_video_stabilization_summary">A estabilização de vídeo reduz a trepidação causada pelo movimento da câmera, tanto na pré-visualização quanto nos vídeos gravados. Isso pode ser desnecessário se seu dispositivo suportar estabilização ótica de imagem (OIS).</string>
+    <string name="preference_video_bitrate">Taxa de bits do vídeo (aprox.)</string>
+    <string name="preference_video_bitrate_summary">Definir a taxa de bits aproximada dos vídeos (maior significa melhor qualidade, mas ocupa mais espaço em disco; pode causar falha na gravação do vídeo se a taxa de bits não for suportada)\n%s</string>
+    <string name="preference_video_fps">Taxa de quadros do vídeo (aprox.)</string>
+    <string name="preference_video_fps_summary">Definir a taxa de quadros (FPS) dos vídeos (pode ser aproximada, não há garantia de que será alcançada e pode causar falhas na gravação do vídeo se a taxa de quadros não for suportada). Por favor, verifique os vídeos resultantes para encontrar a taxa de quadros real utilizada. Observe que essa configuração é ignorada para vídeos em câmera lenta.\n%s</string>
+    <string name="preference_video_max_duration">Duração máxima do vídeo</string>
+    <string name="preference_video_max_duration_summary">A gravação do vídeo será interrompida após a duração especificada\n%s</string>
+    <string name="preference_video_restart">Reiniciar o vídeo após a duração máxima</string>
+    <string name="preference_video_restart_summary">Se o vídeo for interrompido após atingir a duração máxima (se definida), esta opção fará com que o vídeo seja reiniciado até o número especificado de vezes\n%s</string>
+    <string name="preference_video_max_filesize">Tamanho máximo do arquivo de vídeo</string>
+    <string name="preference_video_max_filesize_summary">A gravação do vídeo será interrompida e/ou reiniciada (veja a opção abaixo) quando o tamanho máximo (aproximado) do arquivo for atingido. Observe que muitos dispositivos Android têm um tamanho máximo de arquivo para vídeos (normalmente em torno de 2 GB ou 4 GB), mas esta opção permite definir um valor específico. Observe que esta opção não pode ser usada para aumentar um máximo embutido do dispositivo.\n%s</string>
+    <string name="preference_video_restart_max_filesize">Reiniciar no tamanho máximo de arquivo</string>
+    <string name="preference_video_restart_max_filesize_summary">Se a gravação deve ser reiniciada automaticamente quando o tamanho máximo de arquivo for atingido (o tamanho máximo padrão do dispositivo ou o especificado pelo usuário)</string>
     <string name="preference_record_audio">Gravar áudio</string>
-    <string name="preference_record_audio_summary">Grava o áudio ao redor enquanto filma</string>
-    <string name="preference_record_audio_src">Fonte de áudio</string>
-    <string name="preference_record_audio_src_summary">Microfone usado para gravar áudio\n%s</string>
-    <string name="preference_video_flash">Lanterna durante filmagem</string>
-    <string name="preference_video_flash_summary">Se habilitada, o flash ficará ligado enquanto filma.</string>
+    <string name="preference_record_audio_summary">Gravar áudio ao gravar vídeo</string>
+    <string name="preference_record_audio_src">Fonte do áudio</string>
+    <string name="preference_record_audio_src_summary">Microfone a ser usado para gravar áudio. Observe que o comportamento exato das opções depende de como elas estão implementadas no seu dispositivo.\n%s</string>
+    <string name="preference_record_audio_channels">Canais de áudio</string>
+    <string name="preference_record_audio_channels_summary">Especificar mono ou estéreo para a gravação de áudio (estéreo só é suportado em alguns dispositivos)\n%s</string>
+    <string name="preference_video_flash">Flash durante a gravação de vídeo</string>
+    <string name="preference_video_flash_summary">Se habilitado, o flash acenderá ou apagará durante a gravação de vídeo (pode ser usado para indicar, à distância, que a câmera ainda está gravando)</string>
+    
     <string name="preference_category_online">Diversos</string>
     <string name="preference_online_help">Ajuda online</string>
-    <string name="preference_use_camera2">Usar Camera2 API</string>
-    <string name="preference_use_camera2_summary">Habilitar Camera2 API oferece funções extras, mas é experimental</string>
+    <string name="preference_online_help_summary">Abra o site do Open Camera no seu navegador</string>
     <string name="preference_about">Sobre</string>
-    <string name="preference_about_summary">Informações do app e depuração</string>
-    <string name="preference_reset">Restaurar configurações</string>
-    <string name="preference_reset_summary">Restaurar todas as configurações para padrão</string>
-    <string name="preference_reset_question">Você tem certeza que quer restaurar todas as configurações para padrão?</string>
+    <string name="preference_about_summary">Informações do aplicativo e de depuração</string>
+    <string name="preference_reset">Restaurar as configurações</string>
+    <string name="preference_reset_summary">Restaurar todas as configurações do Open Camera para o padrão</string>
+    <string name="preference_reset_question">Tem certeza de que deseja restaurar todas as configurações do Open Camera para o padrão?</string>
 
     <string name="about_available">Disponível</string>
-    <string name="about_not_available">Não disponível</string>
-    <string name="about_copy_to_clipboard">Copiar para área de transferência</string>
-	
+    <string name="about_not_available">Indisponível</string>
+    <string name="about_copy_to_clipboard">Copiar para a área de transferência</string>
+    
     <string name="take_photo">Tirar Foto</string>
     <string name="gallery">Galeria</string>
     <string name="exposure">Exposição</string>
-    <string name="exposure_lock">Trava de Exposição</string>
+    <string name="exposure_lock">Bloquear a exposição</string>
     <string name="focus_mode">Modo de Foco</string>
     <string name="flash_mode">Modo de Flash</string>
-    <string name="trash">Deletar Última Foto</string>
+    <string name="switch_to_front_camera">Mudar para a câmera frontal</string>
+    <string name="switch_to_back_camera">Mudar para a câmera traseira</string>
+    <string name="switch_to_video">Mudar para o modo de vídeo</string>
+    <string name="switch_to_photo">Mudar para o modo de foto</string>
+    <string name="trash">Excluir a Última Foto</string>
     <string name="share">Compartilhar Foto</string>
-	
-    <string name="parent_folder">Pasta Principal</string>
+    
+    <string name="parent_folder">Pasta Pai</string>
     <string name="new_folder">Nova Pasta</string>
-    <string name="cant_write_folder">Impossível salvar nessa pasta</string>
-    <string name="cant_access_folder">Impossível acessar essa pasta</string>
-    <string name="enter_new_folder">Digite um nome para a nova pasta</string>
+    <string name="cant_write_folder">Não é possível gravar nesta pasta</string>
+    <string name="cant_access_folder">Não é possível acessar esta pasta</string>
+    <string name="enter_new_folder">Digite o nome da nova pasta</string>
     <string name="failed_create_folder">Falha ao criar pasta</string>
     <string name="folder_exists">A pasta já existe</string>
 
-    <string name="duration_unlimited">Ilimitado</string>
+    <string name="saf_select_save_location">Selecione um local para salvar</string>
+    <string name="saf_cancelled">Estrutura de Acesso ao Armazenamento cancelada</string>
+    <string name="saf_permission_failed">Incapaz de salvar nesta pasta</string>
+
+    <!-- the permission names such as Microphone should match what Android calls them in the App permission settings -->
+    <string name="permission_record_audio_not_available">A permissão de microfone não está disponível</string>
+    <string name="permission_location_not_available">A permissão de localização não está disponível</string>
+
+    <string name="start_video">Iniciar a gravação de vídeo</string>
+    <string name="stop_video">Parar a gravação de vídeo</string>
+
+    <string name="max_filesize">Tamanho máximo de arquivo</string>
+    <string name="mb_abbreviation">MB</string> <!-- symbol short for megabytes -->
+    <string name="gb_abbreviation">GB</string> <!-- symbol short for gigabytes -->
+
+    <string name="audio_control_start">Iniciar a audição de áudio</string>
+    <string name="audio_control_stop">Parar a audição de áudio</string>
+    <string name="audio_listener_started">Produza um ruído alto</string>
+
+    <string name="auto_stabilise_info">O nivelamento automático girará as fotos automaticamente para que fiquem niveladas.\n\nObserve que isso significa que as imagens terão uma resolução ligeiramente menor (devido à rotação e ao recorte necessários).</string>
+    <string name="raw_info">Os arquivos DNG contêm todas as informações não compactadas e não processadas da sua câmera.\n\nObserve que alguns aplicativos de galeria não reconhecem arquivos DNG. As imagens DNG podem ser usadas com editores de imagem especializados.\n\nObserve que várias opções de processamento, como \"Carimbar fotos\" e \"Nivelamento automático\", só se aplicam às imagens que não são DNG (JPEG/etc.), e não às imagens DNG.</string>
+    <string name="hdr_info">O modo HDR é útil para fotos com uma grande variação no brilho. Ele funciona ao tirar várias fotos em diferentes exposições e combiná-las para criar a imagem final.\n\nObserve que o HDR não é adequado para cenas com movimento rápido e pode resultar em reprodução de cores menos precisa.\n\nTirar fotos no modo HDR será mais lento.</string>
+
+    <string name="dont_show_again">Não mostrar novamente</string>
+
+    <string name="photo_mode">Modo de Foto</string>
+    <string name="photo_mode_standard">Padrão</string> <!-- keep short, as this shows in the popup menu -->
+    <string name="photo_mode_standard_full">Padrão</string>
+    <string name="photo_mode_hdr">HDR</string> <!-- keep short, as this shows in the popup menu -->
+    <string name="photo_mode_expo_bracketing">{} de Expo</string> <!-- keep short, as this shows in the popup menu -->
+    <string name="photo_mode_expo_bracketing_full">Bracketing de Exposição</string>
+    <string name="photo_mode_fast_burst_full">Disparo Contínuo Rápido</string>
+    <string name="photo_mode_noise_reduction">NR</string> <!-- keep short, as this shows in the popup menu; probably shouldn't be translated? -->
+    <string name="photo_mode_noise_reduction_full">Redução de Ruído</string>
+    <string name="preference_category_stamp">Carimbo de Foto</string>
+    <string name="preference_hdr_save_expo">Salvar todas as imagens para o modo HDR</string>
+    <string name="preference_hdr_save_expo_summary">Se habilitado, ao usar o modo de foto HDR, as três imagens de exposição básica serão salvas, bem como a foto HDR final. Observe que isso tornará o salvamento mais lento, especialmente se opções como \"Carimbar fotos\" ou Nivelamento automático também forem usadas.</string>
+
+    <string name="no_permission">PERMISSÕES NÃO DISPONÍVEIS</string>
+    <string name="permission_rationale_title">Permissão necessária</string>
+    <string name="permission_rationale_camera">É necessária a permissão de câmera para habilitar a câmera</string>
+    <string name="permission_rationale_storage">É necessária a permissão de leitura/gravação no armazenamento para salvar arquivos resultantes, como fotos ou vídeos</string>
+    <string name="permission_rationale_record_audio">É necessária a permissão de microfone para gravar vídeos com áudio, bem como para usar as opções de \"Controle de áudio\"</string>
+    <string name="permission_rationale_location">É necessária a permissão de localização para a geotagging (armazenamento de dados de localização em fotos e vídeos, incluindo as opções de carimbo e legendas).</string>
+
+    <string name="preference_category_debugging">Opções de depuração</string>
+    <string name="preference_camera2_fake_flash">Usar método alternativo de flash</string>
+    <string name="preference_camera2_fake_flash_summary">Habilite isto se seu dispositivo tiver um comportamento de flash defeituoso com a API Camera2</string>
+
+    <string name="preference_expo_bracketing_n_images">Bracketing de Exposição</string>
+    <string name="preference_expo_bracketing_n_images_summary">Número de imagens para o modo de bracketing de exposição\n%s</string>
+    <string name="preference_expo_bracketing_stops">Paradas de Bracketing de Exposição</string>
+    <string name="preference_expo_bracketing_stops_summary">Quantas paradas para subtrair/adicionar para a imagem mais escura/mais clara\n%s</string>
+
+    <string name="preference_nr_save">Imagens originais da Redução de Ruído</string>
+    <string name="preference_nr_save_summary">Se devem ser salvas as imagens originais no modo de redução de ruído. Observe que isso pode tornar o salvamento das fotos muito mais lento.\n%s</string>
+
+    <string name="preference_nr_save_no">Não salvar as imagens originais</string>
+    <string name="preference_nr_save_single">Salvar uma única imagem original</string>
+    <string name="preference_nr_save_all">Salvar todas as imagens originais (lento)</string>
+
+    <string name="seconds_abbreviation">s</string> <!-- short for seconds -->
+
+    <string name="video_no_free_space">Espaço livre insuficiente para gravar vídeo</string>
+    <string name="video_power_critical">Vídeo parado\nNível de bateria criticamente baixo</string>
+    <string name="preference_video_low_power_check">Verificação de bateria crítica</string>
+    <string name="preference_video_low_power_check_summary">Parar a gravação de vídeo se o nível da bateria estiver criticamente baixo. Isso ajuda a reduzir o risco de vídeos serem corrompidos se seu dispositivo desligar repentinamente devido à falta de energia.</string>
+
+    <string name="dark">Escura</string> <!-- exposure compensation dark -->
+    <string name="bright">Clara</string> <!-- exposure compensation bright -->
+    <string name="exposure_shutter_speed">Velocidade do obturador</string>
+
+    <string name="camera_error">Erro grave da câmera</string>
+
+    <string name="preference_camera2_fast_burst">Habilitar disparo contínuo rápido de HDR/Expo</string>
+    <string name="preference_camera2_fast_burst_summary">Permite uma captura mais rápida das fotos em HDR/Expo. Desabilite esta opção se seu dispositivo tiver problemas ao tirar fotos nos modos HDR ou Expo.</string>
+
+    <string name="camera">Câmera</string>
+    <string name="record_video">Gravar vídeo</string>
+    <string name="selfie">Selfie</string>
+
+    <string name="preference_front_camera_mirror">Espelho da câmera frontal</string>
+    <string name="preference_front_camera_mirror_summary">Se devem ser espelhadas as fotos resultantes ao usar a câmera frontal\n%s</string>
+
+    <string name="preference_calibrate_level">Calibrar o ângulo de nível</string>
+    <string name="preference_calibrate_level_summary">Esta opção calibra o acelerômetro do seu dispositivo, para que as opções de nivelamento automático e nível/ângulo na tela funcionem corretamente</string>
+    <string name="preference_calibrate_level_dialog">Por favor, coloque seu dispositivo em uma superfície plana e horizontal, de modo que fique nivelado (na orientação retrato ou paisagem), e, então, selecione Calibrar.\n\nPressione Reiniciar para remover a calibração do seu dispositivo.\n\nPressione o botão Voltar para cancelar.</string>
+    <string name="preference_calibrate_level_calibrate">Calibrar</string>
+    <string name="preference_calibrate_level_reset">Reiniciar</string>
+    <string name="preference_calibrate_level_calibrated">Nível calibrado</string>
+    <string name="preference_calibrate_level_calibration_reset">Calibração de nível reiniciada</string>
+
+    <string name="photo_mode_dro">DRO</string> <!-- keep short, as this shows in the popup menu -->
+
+    <string name="preference_show_pitch_lines">Mostrar linhas de inclinação</string>
+    <string name="preference_show_pitch_lines_summary">Exibir linhas de inclinação horizontais</string>
+    <string name="preference_show_geo_direction_lines">Mostrar linhas de direção da bússola</string>
+    <string name="preference_show_geo_direction_lines_summary">Exibir linhas de direção da bússola</string>
+    <string name="preference_video_subtitle">Legendas de vídeo</string>
+    <string name="preference_video_subtitle_summary">Criar um arquivo de legendas (.SRT) que armazene a data e a hora; e também informações de GPS, caso os dados de localização/direção estejam habilitados. (No Android 11 ou superior, essa opção requer que Mais controles da câmera/Estrutura de Acesso ao Armazenamento estejam habilitados.)\n%s</string>
+
+    <string name="duration_unlimited">Ilimitada</string>
     <string name="duration_3s">3 segundos</string>
     <string name="duration_5s">5 segundos</string>
     <string name="duration_10s">10 segundos</string>
@@ -240,20 +380,172 @@
     <string name="duration_30m">30 minutos</string>
     <string name="duration_45m">45 minutos</string>
     <string name="duration_1h">1 hora</string>
+
+    <string name="preference_show_take_photo">Mostrar o ícone \"Tirar Foto\"</string>
+    <string name="preference_show_take_photo_summary">Mostrar o ícone para tirar fotos e gravar vídeos. Desmarque se preferir tirar fotos por outros métodos (por exemplo, se seu dispositivo tiver um botão físico do obturador, ou usando as teclas de volume).</string>
+
+    <string name="video_pause">Vídeo pausado</string>
+    <string name="video_resume">Vídeo retomado</string>
+    <string name="pause_video">Pausar a gravação de vídeo</string>
+    <string name="resume_video">Retomar a gravação de vídeo</string>
+
+    <string name="capturing">Capturando…</string>
+
+    <string name="audio_listener_failed">Falha ao inicializar a audição de áudio</string>
+    <string name="failed_to_process_hdr">Falha ao criar a imagem de HDR</string>
+
+    <string name="white_balance_auto">Automático</string>
+    <string name="white_balance_cloudy">Nublado</string>
+    <string name="white_balance_daylight">Luz do dia</string>
+    <string name="white_balance_fluorescent">Fluorescente</string>
+    <string name="white_balance_incandescent">Incandescente</string>
+    <string name="white_balance_shade">Sombra</string>
+    <string name="white_balance_twilight">Crepúsculo</string>
+    <string name="white_balance_warm">Quente</string>
+    <string name="white_balance_manual">Manual</string>
+
+    <string name="scene_mode_action">Ação</string>
+    <string name="scene_mode_barcode">Código de barras</string>
+    <string name="scene_mode_beach">Praia</string>
+    <string name="scene_mode_candlelight">Luz de velas</string>
+    <string name="scene_mode_auto">Automático</string>
+    <string name="scene_mode_fireworks">Fogos de artifício</string>
+    <string name="scene_mode_landscape">Paisagem</string>
+    <string name="scene_mode_night">Noite</string>
+    <string name="scene_mode_night_portrait">Retrato noturno</string>
+    <string name="scene_mode_party">Festa</string>
+    <string name="scene_mode_portrait">Retrato</string>
+    <string name="scene_mode_snow">Neve</string>
+    <string name="scene_mode_sports">Esportes</string>
+    <string name="scene_mode_steady_photo">Foto estável</string>
+    <string name="scene_mode_sunset">Pôr do sol</string>
+    <string name="scene_mode_theatre">Teatro</string>
+
+    <string name="color_effect_aqua">Azul-piscina</string>
+    <string name="color_effect_blackboard">Quadro negro</string>
+    <string name="color_effect_mono">Monocromático</string>
+    <string name="color_effect_negative">Negativo</string>
+    <string name="color_effect_none">Nenhum</string>
+    <string name="color_effect_posterize">Pôster</string>
+    <string name="color_effect_sepia">Sépia</string>
+    <string name="color_effect_solarize">Solar</string>
+    <string name="color_effect_whiteboard">Quadro branco</string>
+
+    <string name="whats_new">O Que Há de Novo:</string>
+
+    <!-- for accessibility, these strings for face detection will typically be spoken, e.g., through Google Talkback -->
+    <string name="face_detected">rosto</string>
+    <string name="faces_detected">rostos</string>
+    <string name="left_of_screen">à esquerda da tela</string>
+    <string name="right_of_screen">à direita da tela</string>
+    <string name="top_of_screen">na parte superior da tela</string>
+    <string name="bottom_of_screen">na parte inferior da tela</string>
+    <string name="centre_of_screen">no centro</string>
+
+    <string name="high_speed">Alta Velocidade</string> <!-- in the sense of high speed video frame rates -->
+
     <string name="preference_video_fps_default">Padrão</string>
+
+    <string name="preference_category_exif_tags">Tags Exif personalizadas</string>
+    <string name="preference_exif_artist">Artista</string>
+    <string name="preference_exif_artist_summary">Texto a ser armazenado nos metadados da imagem para a tag \"artista\", apenas para imagens não RAW (JPEG/etc.). (Deixe em branco para nenhum.)</string>
+    <string name="preference_exif_copyright">Direitos autorais</string>
+    <string name="preference_exif_copyright_summary">Texto a ser armazenado nos metadados da imagem para a tag \"direitos autorais\", para imagens não RAW (JPEG/etc.). (Deixe em branco para nenhum.)</string>
+
+    <string name="processing">Processamento…</string>
+
+    <string name="preference_raw_no">Não</string>
+    <string name="preference_raw_yes">Padrão e DNG (RAW)</string>
+    <string name="preference_raw_only">Somente DNG (RAW)</string>
+
+    <string name="preference_stamp_dateformat_default">Padrão</string>
+    <string name="preference_stamp_dateformat_yyyymmdd">aaaa-mm-dd (ISO 8601)</string>
+    <string name="preference_stamp_dateformat_ddmmyyyy">dd/mm/aaaa</string>
+    <string name="preference_stamp_dateformat_mmddyyyy">mm/dd/aaaa</string>
+    <string name="preference_stamp_dateformat_none">Nenhum</string>
+
+    <string name="preference_fast_burst_n_images">Número de fotos</string>
+    <string name="preference_fast_burst_n_images_entries_2">2</string>
+    <string name="preference_fast_burst_n_images_entries_3">3</string>
+    <string name="preference_fast_burst_n_images_entries_4">4</string>
+    <string name="preference_fast_burst_n_images_entries_5">5</string>
+    <string name="preference_fast_burst_n_images_entries_6">6</string>
+    <string name="preference_fast_burst_n_images_entries_8">8</string>
+    <string name="preference_fast_burst_n_images_entries_10">10</string>
+    <string name="preference_fast_burst_n_images_entries_12">12</string>
+    <string name="preference_fast_burst_n_images_entries_15">15</string>
+    <string name="preference_fast_burst_n_images_entries_20">20</string>
+
+    <string name="preference_focus_bracketing_n_images">Número de fotos</string>
+    <string name="preference_focus_bracketing_n_images_entries_2">2</string>
+    <string name="preference_focus_bracketing_n_images_entries_3">3</string>
+    <string name="preference_focus_bracketing_n_images_entries_4">4</string>
+    <string name="preference_focus_bracketing_n_images_entries_5">5</string>
+    <string name="preference_focus_bracketing_n_images_entries_6">6</string>
+    <string name="preference_focus_bracketing_n_images_entries_8">8</string>
+    <string name="preference_focus_bracketing_n_images_entries_10">10</string>
+    <string name="preference_focus_bracketing_n_images_entries_12">12</string>
+    <string name="preference_focus_bracketing_n_images_entries_15">15</string>
+    <string name="preference_focus_bracketing_n_images_entries_20">20</string>
+    <string name="preference_focus_bracketing_n_images_entries_25">25</string>
+    <string name="preference_focus_bracketing_n_images_entries_30">30</string>
+    <string name="preference_focus_bracketing_n_images_entries_40">40</string>
+    <string name="preference_focus_bracketing_n_images_entries_50">50</string>
+    <string name="preference_focus_bracketing_n_images_entries_100">100</string>
+    <string name="preference_focus_bracketing_n_images_entries_150">150</string>
+    <string name="preference_focus_bracketing_n_images_entries_200">200</string>
+
+    <string name="preference_video_capture_rate">Velocidade</string>
+    <string name="preference_video_capture_rate_normal">Normal</string>
+    <string name="slow_motion_enabled">Câmera lenta habilitada</string>
+    <string name="slow_motion_disabled">Câmera lenta desabilitada</string>
 
     <string name="flash_off">Flash Desligado</string>
     <string name="flash_auto">Flash Automático</string>
     <string name="flash_on">Flash Ligado</string>
     <string name="flash_torch">Lanterna</string>
-    <string name="flash_red_eye">Olho Vermelho</string>
+    <string name="flash_red_eye">Olhos Vermelhos</string>
+    <string name="flash_frontscreen_auto">Flash de Tela Automático</string>
+    <string name="flash_frontscreen_on">Flash de Tela Ligado</string>
+    <string name="flash_frontscreen_torch">Lanterna de Tela</string>
 
-    <string name="preference_record_audio_src_camcorder">Filmadora</string>
-    <string name="preference_record_audio_src_mic">Microfone Externo (se existir)</string>
-    <string name="preference_record_audio_src_default">Áudio padrão</string>
-    <string name="preference_record_audio_src_voice_communication">Otimizado para voz</string>
+    <string name="preference_antibanding">Anti-banding</string>
+    <string name="preference_antibanding_summary">Algoritmos para ajudar a resolver o problema da oscilação da luz.\n%s</string>
+    <string name="anti_banding_auto">Automático</string>
+    <string name="anti_banding_50hz">50Hz</string>
+    <string name="anti_banding_60hz">60Hz</string>
+    <string name="anti_banding_off">Desligado</string>
 
-    <string name="preference_video_bitrate_default">Default</string>
+    <string name="preference_ghost_image">Imagem fantasma</string>
+    <string name="preference_ghost_image_summary">Exibir uma imagem sobre a pré-visualização, para facilitar o alinhamento.\n%s</string>
+    <string name="preference_ghost_image_off">Desligada</string>
+    <string name="preference_ghost_image_last">Última foto tirada</string>
+    <string name="preference_ghost_image_selected">Imagem selecionada</string>
+
+    <string name="open_files_saf_exception_ghost">Nenhuma caixa de diálogo de arquivo encontrada neste dispositivo, a opção de imagem fantasma não é suportada</string>
+    <string name="saf_permission_failed_open_image">Incapaz de abrir esta imagem</string>
+
+    <string name="preference_camera2_photo_video_recording">Permitir tirar fotos durante a gravação de vídeo</string>
+    <string name="preference_camera2_photo_video_recording_summary">Permite tirar fotos enquanto grava vídeos. Desabilite isso se houver problemas com a gravação de vídeo com a API Camera2 habilitada no seu dispositivo.</string>
+
+    <string name="preference_video_log">Perfis de imagem de vídeo</string>
+    <string name="preference_video_log_summary">Definir o perfil de imagem padrão ou plano para o modo de vídeo\n%s</string>
+    <string name="preference_video_log_off">Padrão</string>
+    <string name="preference_video_log_fine">Log (Refinado)</string>
+    <string name="preference_video_log_low">Log (Baixo)</string>
+    <string name="preference_video_log_medium">Log (Médio)</string>
+    <string name="preference_video_log_strong">Log (Acentuado)</string>
+    <string name="preference_video_log_extra_strong">Log (Extra acentuado)</string>
+    <string name="video_log">Perfil log</string>
+
+    <string name="preference_record_audio_src_camcorder">Câmera filmadora</string>
+    <string name="preference_record_audio_src_mic">Microfone externo (se houver)</string>
+    <string name="preference_record_audio_src_default">Fonte de áudio padrão</string>
+    <string name="preference_record_audio_src_voice_communication">Otimizado para chamadas de voz</string>
+    <string name="preference_record_audio_src_voice_recognition">Otimizado para reconhecimento de voz</string>
+    <string name="preference_record_audio_src_unprocessed">Não processado</string>
+
+    <string name="preference_video_bitrate_default">Padrão</string>
     <string name="preference_video_bitrate_100000">100kbps</string>
     <string name="preference_video_bitrate_200000">200kbps</string>
     <string name="preference_video_bitrate_500000">500kbps</string>
@@ -277,6 +569,63 @@
     <string name="preference_video_bitrate_80000000">80Mbps</string>
     <string name="preference_video_bitrate_90000000">90Mbps</string>
     <string name="preference_video_bitrate_100000000">100Mbps</string>
+    <string name="preference_video_bitrate_150000000">150Mbps</string>
+    <string name="preference_video_bitrate_200000000">200Mbps</string>
+
+    <string name="no_burst">sem disparo contínuo</string> <!-- string for burst mode not being supported for a resolution -->
+
+    <string name="preference_show_video_max_amp">Mostrar medidor de nível de áudio</string>
+    <string name="preference_show_video_max_amp_summary">Se deve ser mostrado o nível de áudio na tela ao gravar vídeo</string>
+
+    <string name="photo_mode_focus_bracketing">{} de foco</string> <!-- keep short, as this shows in the popup menu -->
+    <string name="photo_mode_focus_bracketing_full">Bracketing de Foco</string>
+
+    <string name="focus_bracketing_source_distance">Distância da origem do bracketing de foco</string>
+    <string name="focus_bracketing_target_distance">Distância do alvo do bracketing de foco</string>
+
+    <string name="focus_bracketing_add_infinity">Adicionar distância infinita</string>
+
+    <string name="magnetic_accuracy_title">Direção da bússola</string>
+    <string name="magnetic_accuracy_info">A bússola do seu dispositivo precisa ser calibrada para melhorar sua precisão. isso pode ser feito movendo o dispositivo em um movimento em forma de 8.\n\nPrecisão atual:</string>
+
+    <string name="accuracy_unreliable">Não confiável</string>
+    <string name="accuracy_low">Baixa</string>
+    <string name="accuracy_medium">Média</string>
+    <string name="accuracy_high">Alta</string>
+    <string name="accuracy_unknown">Desconhecida</string>
+
+    <string name="preference_units_distance">Unidade de distância</string>
+    <string name="preference_units_distance_summary">Usada para a altitude do GPS para carimbo de foto e legendas de vídeo\n%s</string>
+    <string name="preference_units_distance_m">Metros</string>
+    <string name="preference_units_distance_ft">Pés</string>
+    <string name="feet_abbreviation">pés</string> <!-- symbol short for feet -->
+
+    <string name="preference_show_whats_new">Mostra a caixa de diálogo O Que Há de Novo</string>
+    <string name="preference_show_whats_new_summary">Se devem ser exibidas informações sobre novas funcionalidades e melhorias quando o aplicativo for atualizado</string>
+
+    <string name="preference_edge_mode">Algoritmo do modo de contornos</string>
+    <string name="preference_edge_mode_summary">Algoritmo que o driver da câmera deve usar para aplicar o realce de contornos. O realce de contornos melhora a nitidez e os detalhes da imagem capturada. (Essa configuração é ignorada no modo de foto com redução de ruído.)\n%s</string>
+
+    <string name="preference_screen_processing_settings">Configurações de processamento…</string>
+
+    <string name="preference_noise_reduction_mode">Algoritmo de redução de ruído</string>
+    <string name="preference_noise_reduction_mode_summary">Algoritmo que o driver da câmera deve utilizar para aplicar a redução de ruído. O algoritmo de redução de ruído tenta melhorar a qualidade da imagem removendo o ruído excessivo adicionado pelo processo de captura, especialmente em condições de pouca luz. (Observe que isso não está relacionado ao modo de foto Redução de Ruído e, de fato, essa configuração é ignorada no modo de foto NR.)\n%s</string>
+    <string name="noise_reduction_mode_default">Padrão</string>
+    <string name="noise_reduction_mode_off">Desligada</string>
+    <string name="noise_reduction_mode_minimal">Mínima</string>
+    <string name="noise_reduction_mode_fast">Rápida</string>
+    <string name="noise_reduction_mode_high_quality">Alta Qualidade</string>
+
+    <string name="preference_focus_assist">Assistência ao foco</string>
+    <string name="preference_focus_assist_summary">Se a imagem deve ser ampliada ao ajustar a distância de foco manual\n%s</string>
+    <string name="preference_focus_assist_off">Desligada</string>
+    <string name="preference_focus_assist_2x">2x</string>
+    <string name="preference_focus_assist_4x">4x</string>
+
+    <string name="exposure_compensation_zoom">Aumentar ou diminuir a compensação de exposição</string>
+
+    <string name="previous">Anterior</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) for "<" button on popup menu -->
+    <string name="next">Próximo</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) for ">" button on popup menu -->
 
     <string name="preference_burst_mode_off">Desligado</string>
     <string name="preference_burst_mode_2x">2x</string>
@@ -293,7 +642,8 @@
     <string name="preference_burst_mode_500x">500x</string>
     <string name="preference_burst_mode_unlimited">Ilimitado</string>
 
-    <string name="preference_burst_interval_no_delay">Nenhum</string>
+    <string name="preference_burst_interval_no_delay">Sem atraso</string>
+    <string name="preference_burst_interval_0_5s">0.5s</string>
     <string name="preference_burst_interval_1s">1s</string>
     <string name="preference_burst_interval_2s">2s</string>
     <string name="preference_burst_interval_3s">3s</string>
@@ -302,14 +652,26 @@
     <string name="preference_burst_interval_15s">15s</string>
     <string name="preference_burst_interval_20s">20s</string>
     <string name="preference_burst_interval_30s">30s</string>
-    <string name="preference_burst_interval_1m">1min</string>
-    <string name="preference_burst_interval_2m">2min</string>
-    <string name="preference_burst_interval_5m">5min</string>
-    <string name="preference_burst_interval_10m">10min</string>
-    <string name="preference_burst_interval_20m">20min</string>
-    <string name="preference_burst_interval_30m">30min</string>
+    <string name="preference_burst_interval_1m">1m</string>
+    <string name="preference_burst_interval_2m">2m</string>
+    <string name="preference_burst_interval_5m">5m</string>
+    <string name="preference_burst_interval_10m">10m</string>
+    <string name="preference_burst_interval_20m">20m</string>
+    <string name="preference_burst_interval_30m">30m</string>
     <string name="preference_burst_interval_1h">1h</string>
     <string name="preference_burst_interval_2h">2h</string>
+
+    <string name="preference_video_max_filesize_default">Padrão do dispositivo</string>
+    <string name="preference_video_max_filesize_100mb">100MB</string>
+    <string name="preference_video_max_filesize_200mb">200MB</string>
+    <string name="preference_video_max_filesize_300mb">300MB</string>
+    <string name="preference_video_max_filesize_500mb">500MB</string>
+    <string name="preference_video_max_filesize_1gb">1GB</string>
+    <string name="preference_video_max_filesize_2gb">2GB</string>
+    <string name="preference_video_max_filesize_5gb">5GB</string>
+    <string name="preference_video_max_filesize_9gb">9GB</string>
+
+    <string name="cancelled_focus_bracketing">Bracketing de foco cancelado</string>
 
     <string name="preference_crop_guide_none">Nenhuma</string>
     <string name="preference_crop_guide_1">1 (1:1)</string>
@@ -319,15 +681,354 @@
     <string name="preference_crop_guide_1_5">1.5 (3:2)</string>
     <string name="preference_crop_guide_1_78">1.78 (16:9)</string>
     <string name="preference_crop_guide_1_85">1.85 (37:20)</string>
+    <string name="preference_crop_guide_2">2 (2:1)</string>
     <string name="preference_crop_guide_2_33">2.33 (21:9)</string>
     <string name="preference_crop_guide_2_35">2.35 (47:20)</string>
     <string name="preference_crop_guide_2_4">2.4 (12:5)</string>
+    <string name="preference_crop_guide_2_71">2.71 (65:24)</string>
+    <string name="preference_crop_guide_3">3 (3:1)</string>
 
-    <string name="preference_ui_placement_left">Interface para canhoto</string>
-    <string name="preference_ui_placement_right">Interface para destro</string>
+    <string name="preference_audio_noise_control_sensitivity_3">+3 (alta sensibilidade)</string>
+    <string name="preference_audio_noise_control_sensitivity_2">+2</string>
+    <string name="preference_audio_noise_control_sensitivity_1">+1</string>
+    <string name="preference_audio_noise_control_sensitivity_0">0 (padrão)</string>
+    <string name="preference_audio_noise_control_sensitivity_m1">-1</string>
+    <string name="preference_audio_noise_control_sensitivity_m2">-2</string>
+    <string name="preference_audio_noise_control_sensitivity_m3">-3 (baixa sensibilidade)</string>
+
+    <string name="preference_hdr_contrast_enhancement">Realce do contraste de HDR</string>
+    <string name="preference_hdr_contrast_enhancement_summary">Quando usar um algoritmo de realce de contraste para HDR. Isso pode melhorar a aparência em casos em que há uma faixa dinâmica muito ampla na cena e também confere um \"aspecto de HDR\" aos resultados.\n%s</string>
+    <string name="preference_hdr_contrast_enhancement_off">Desligado</string>
+    <string name="preference_hdr_contrast_enhancement_smart">Inteligente</string>
+    <string name="preference_hdr_contrast_enhancement_always">Sempre</string>
+
+    <string name="preference_video_output_format">Formato de vídeo</string>
+    <string name="preference_video_output_format_summary">Formato e codecs de arquivos de vídeo e áudio\n%s</string>
+
+    <string name="preference_video_output_format_default">Padrão</string>
+    <string name="preference_video_output_format_mpeg4_h264">MPEG4 H264</string>
+    <string name="preference_video_output_format_mpeg4_hevc">MPEG4 HEVC</string>
+    <string name="preference_video_output_format_3gpp">3GPP</string>
+    <string name="preference_video_output_format_webm">WebM (áudio não suportado)</string>
+
+    <string name="preference_screen_settings_manager">Gerenciador de configurações</string>
+
+    <string name="preference_save_settings">Salvar as configurações</string>
+    <string name="preference_save_settings_summary">Salva todas as configurações do Open Camera em um arquivo</string>
+    <string name="preference_save_settings_filename">Nome das configurações salvas</string>
+
+    <string name="preference_restore_settings">Restaurar as configurações</string>
+    <string name="preference_restore_settings_summary">Restaura as configurações salvas anteriormente. Isso sobrescreverá todas as configurações atuais com as configurações salvas!</string>
+    <string name="preference_restore_settings_question">Esta opção permite que você selecione um dos arquivos de configurações que você salvou anteriormente. Esteja ciente de que selecionar um arquivo para carregar sobrescreverá todas as configurações atuais!</string>
+
+    <string name="saved_settings">Configurações salvas</string>
+    <string name="save_settings_failed">Falha ao salvar as configurações</string>
+    <string name="restore_settings_failed">Falha ao restaurar as configurações</string>
+    <string name="open_files_saf_exception_generic">Nenhuma caixa de diálogo de arquivo encontrada neste dispositivo, a opção não é suportada</string>
+
+    <string name="preference_image_format">Formato de imagem</string>
+    <string name="preference_image_format_jpeg">JPEG</string>
+    <string name="preference_image_format_jpeg_r">Ultra HDR JPEG</string>
+    <string name="preference_image_format_webp">WebP</string>
+    <string name="preference_image_format_png">PNG</string>
+
+    <!-- beware of these strings for preference_nr_mode* being too long, otherwise too wide for popup menu -->
+    <string name="preference_nr_mode">Modo NR</string>
+    <string name="preference_nr_mode_normal">Normal</string>
+    <string name="preference_nr_mode_low_light">Pouca luz</string>
+
+    <string name="preference_ui_placement_left">Interface de usuário para canhotos</string>
+    <string name="preference_ui_placement_right">Interface de usuário para destros</string>
+    <string name="preference_ui_placement_top">Ícones na parte superior (modo retrato)</string>
+
+    <string name="preference_show_face_detection">Mostrar ícone de detecção de rosto</string>
+    <string name="preference_show_face_detection_summary">Se deve ser mostrado um ícone na tela para habilitar ou desabilitar a detecção de rosto</string>
+    <string name="face_detection_enable">Habilitar a detecção de rosto</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) -->
+    <string name="face_detection_disable">Desabilitar a detecção de rosto</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) -->
+    <string name="face_detection_enabled">Detecção de rosto habilitada</string>
+    <string name="face_detection_disabled">Detecção de rosto desabilitada</string>
+
+    <string name="preference_show_auto_level">Mostrar ícone de nivelamento automático</string>
+    <string name="preference_show_auto_level_summary">Se deve ser mostrado um ícone na tela para habilitar ou desabilitar o nivelamento automático. Quando o nivelamento automático estiver habilitado, as fotos serão giradas para serem automaticamente niveladas com o horizonte.</string>
+    <string name="auto_level_enable">Habilitar o nivelamento automático</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) -->
+    <string name="auto_level_disable">Desabilitar o nivelamento automático</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) -->
+
+    <string name="preference_show_stamp">Mostrar ícone de carimbar foto</string>
+    <string name="preference_show_stamp_summary">Se deve ser mostrado um ícone na tela para habilitar ou desabilitar o carimbo de foto</string>
+    <string name="stamp_enable">Habilitar carimbo de foto</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) -->
+    <string name="stamp_disable">Desabilitar carimbo de foto</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) -->
+    <string name="stamp_enabled">Carimbo de foto habilitado</string>
+    <string name="stamp_disabled">Carimbo de foto desabilitado</string>
+
+    <string name="preference_show_textstamp">Mostrar ícone de texto personalizado de carimbo de foto</string>
+    <string name="preference_show_textstamp_summary">Se deve ser mostrado um ícone na tela para especificar o texto personalizado a ser carimbado na foto</string>
+
+    <string name="preference_show_white_balance_lock">Mostrar ícone de bloqueio do balanço de branco automático</string>
+    <string name="preference_show_white_balance_lock_summary">Se deve ser mostrado um ícone na tela para bloquear ou desbloquear o balanço de branco automático</string>
+    <string name="white_balance_lock">Bloquear o balanço de branco</string>
+    <string name="white_balance_unlock">Desbloquear o balanço de branco</string>
+    <string name="white_balance_locked">Balanço de branco bloqueado</string>
+    <string name="white_balance_unlocked">Balanço de branco desbloqueado</string>
+
+    <string name="preference_show_exposure_lock">Mostrar ícone de bloqueio da exposição automática</string>
+    <string name="preference_show_exposure_lock_summary">Se deve ser mostrado um ícone na tela para bloquear ou desbloquear a exposição</string>
+    <string name="exposure_unlock">Desbloquear a exposição</string>
+
+    <string name="preference_nr_mode_low_light_message">Modo de pouca luz: por favor, mantenha a câmera firme</string>
+
+    <string name="photo_mode_panorama">Pano</string> <!-- keep short, as this shows in the popup menu; probably shouldn't be translated? -->
+    <string name="photo_mode_panorama_full">Panorama</string>
+
+    <string name="preference_screen_remote_control">Controle remoto por Bluetooth LE…</string>
+    <string name="preference_enable_remote">Habilitar controle remoto por Bluetooth LE</string>
+    <string name="preference_enable_remote_summary">Habilitar dispositivos de controle remoto por Bluetooth LE (BLE)</string>
+    <string name="preference_remote_type">Tipo de dispositivo remoto</string>
+
+    <string name="ble_not_supported">BLE não suportado</string>
+    <string name="scan_ble">Varredura de Dispositivos BLE</string>
+    <string name="bluetooth_not_supported"> Bluetooth não suportado.</string>
+    <string name="unknown_device">Dispositivo desconhecido</string>
+    <string name="preference_remote_disconnect_screen_dim">Escurecer a tela se o dispositivo remoto se desconectar</string>
+    <string name="preference_remote_disconnect_screen_dim_summary">Dica: defina o brilho padrão no nível mínimo antes de iniciar o Open Camera.</string>
+    <string name="preference_water_type">Usar Água Salgada para cálculos de profundidade</string>
+    <string name="preference_water_type_summary">Para caixas subaquáticas, a precisão é melhorada se o tipo correto de água for selecionado.</string>
+    <string name="remote_connected">Conectado remotamente</string>
+
+    <string name="preference_show_store_location">Mostrar ícone de armazenar dados de localização</string>
+    <string name="preference_show_store_location_summary">Se deve ser mostrado um ícone na tela para habilitar ou desabilitar os dados de localização (geotagging)</string>
+    <string name="preference_location_enable">Armazenar dados de localização</string>
+    <string name="preference_location_disable">Interromper o armazenamento de dados de localização</string>
+
+    <string name="preference_histogram">Mostrar um histograma</string>
+    <string name="preference_histogram_summary">Se deve ser exibido o histograma das cores mostradas na tela\n%s</string>
+    <string name="preference_histogram_off">Desligado</string>
+    <string name="preference_histogram_rgb">Cores RGB</string>
+    <string name="preference_histogram_luminance">Luminância</string>
+    <string name="preference_histogram_value">Valor (Máximo)</string>
+    <string name="preference_histogram_intensity">Intensidade (Média)</string>
+    <string name="preference_histogram_lightness">Claridade (Média de mínimo-máximo)</string>
+
+    <string name="preference_zebra_stripes">Mostrar listras de zebra</string>
+    <string name="preference_zebra_stripes_summary">Se esta opção for habilitada, listras de zebra serão desenhadas na tela para mostrar onde a pré-visualização da câmera está superexposta.\n%s</string>
+    <string name="preference_zebra_stripes_off">Desligado</string>
+    <string name="preference_zebra_stripes_70pc">70%</string> <!-- shouldn't escape %, not needed when shown in ListPreference -->
+    <string name="preference_zebra_stripes_80pc">80%</string> <!-- shouldn't escape %, not needed when shown in ListPreference -->
+    <string name="preference_zebra_stripes_90pc">90%</string> <!-- shouldn't escape %, not needed when shown in ListPreference -->
+    <string name="preference_zebra_stripes_93pc">93%</string> <!-- shouldn't escape %, not needed when shown in ListPreference -->
+    <string name="preference_zebra_stripes_95pc">95%</string> <!-- shouldn't escape %, not needed when shown in ListPreference -->
+    <string name="preference_zebra_stripes_97pc">97%</string> <!-- shouldn't escape %, not needed when shown in ListPreference -->
+    <string name="preference_zebra_stripes_98pc">98%</string> <!-- shouldn't escape %, not needed when shown in ListPreference -->
+    <string name="preference_zebra_stripes_99pc">99%</string> <!-- shouldn't escape %, not needed when shown in ListPreference -->
+    <string name="preference_zebra_stripes_100pc">100%</string> <!-- shouldn't escape %, not needed when shown in ListPreference -->
+
+    <string name="preference_focus_peaking">Destaque de foco</string>
+    <string name="preference_focus_peaking_summary">Se esta opção for habilitada, serão exibidos destaques nas bordas em foco (contornos). Isso é útil principalmente para o foco manual e pode ser usado para ajudar a determinar quais regiões da imagem estão em foco.\n%s</string>
+    <string name="preference_focus_peaking_off">Desligado</string>
+    <string name="preference_focus_peaking_on">Ligado</string>
+    <string name="preference_focus_peaking_color">Cor do destaque de foco</string>
+    <string name="preference_focus_peaking_color_summary">Que cor usar para destacar as bordas em foco\n%s</string>
+
+    <string name="remaining">Restantes</string> <!-- images remaining for "processing" -->
+
+    <string name="preference_preview">Pré-visualização da câmera…</string>
+
+    <string name="cycle_flash">Ciclo de flash</string>
+    <string name="preference_show_cycle_flash">Mostrar ícone de flash</string>
+    <string name="preference_show_cycle_flash_summary">Se deve ser mostrado um ícone na tela para passar pelo ciclo das opções de flash, em vez de exibi-las no menu pop-up. Observe que a lanterna não estará disponível se este ícone for usado.</string>
+
+    <string name="preference_raw_expo_bracketing">Permitir RAW para bracketing de exposição</string>
+    <string name="preference_raw_expo_bracketing_summary">Se a opção RAW também deve ser aplicada ao modo de fotografia de bracketing de exposição (ou ao modo HDR quando a opção \"Salvar todas as imagens para o modo HDR\" estiver habilitada). Se essa opção for desabilitada, apenas imagens não RAW (JPEG/etc.) serão salvas nesses modos de fotografia.</string>
+
+    <string name="preference_raw_focus_bracketing">Permitir RAW para bracketing de foco</string>
+    <string name="preference_raw_focus_bracketing_summary">Se a opção RAW também deve ser aplicada ao modo de fotografia de bracketing de foco. Se essa opção for desabilitada, apenas imagens não RAW (JPEG/etc.) serão salvas nos modos de fotografia de bracketing de foco.</string>
+
+    <string name="cycle_raw">Ciclo de modos RAW</string>
+    <string name="preference_show_cycle_raw">Mostrar ícone de RAW</string>
+    <string name="preference_show_cycle_raw_summary">Se deve ser mostrado um ícone na tela para passar pelo ciclo dos modos RAW</string>
+
+    <string name="bluetooth_current_remote">Dispositivo remoto atual:</string>
+    <string name="bluetooth_scan">Varredura</string>
+
+    <string name="preference_stamp_style_shadowed">Texto sombreado</string>
+    <string name="preference_stamp_style_plain">Texto simples</string>
+    <string name="preference_stamp_style_background">Texto com fundo sombreado</string>
+
+    <string name="finish_panorama">Terminar panorama</string>
+    <string name="cancel_panorama">Cancelar panorama</string>
+    <string name="panorama_cancelled">Panorama cancelado</string>
+    <string name="failed_to_process_panorama">Falha ao criar a imagem de panorama</string>
+
+    <string name="preference_panorama_crop">Recorte automático de panorama</string>
+    <string name="preference_panorama_crop_summary">No modo panorama, se devem ser removidas as bordas onduladas\n%s</string>
+
+    <string name="panorama_info">Para criar uma imagem de panorama, segure seu dispositivo na orientação retrato e clique para tirar uma foto e iniciar o panorama. Então gire seu dispositivo para a esquerda ou para a direita para mover o círculo branco central sobre o ponto azul. Após cada nova imagem ser capturada, continue girando seu dispositivo para cobrir cada novo ponto azul que aparecer de cada vez.\n\nClique no ícone de marca de seleção para salvar o panorama ou no ícone de cruz para cancelar.\n\nObserve que as fotos de panorama podem levar algum tempo para serem processadas e salvas.</string>
+
+    <string name="preference_panorama_save">Imagens originais de panorama</string>
+    <string name="preference_panorama_save_summary">Se devem ser salvas as imagens originais no modo panorama. Observe que isso tornará o salvamento das fotos de panorama mais lento. Também permite a opção de salvar um arquivo XML, o que pode ser útil para relatar problemas com o panorama.\n%s</string>
+
+    <string name="preference_panorama_save_no">Não salvar as imagens originais</string>
+    <string name="preference_panorama_save_all">Salvar as imagens originais</string>
+    <string name="preference_panorama_save_all_plus_debug">Salvar as imagens originais e o XML de depuração</string>
+
+    <string name="camera_id">ID</string> <!-- ID as in camera ID -->
+
+    <string name="exposure_compensation_seekbar">Barra de busca para alterar a compensação de exposição</string>
+
+    <string name="preference_image_format_summary">Selecionar o formato de arquivo usado para salvar fotos. Isso afeta as fotos \"padrão\" (não RAW). O Ultra HDR não é compatível com os modos NR, HDR, Pano e X-. Observe que o formato PNG não é verdadeiramente sem perdas; em vez disso, ele é convertido a partir de um JPEG com 100%% de qualidade.\n%s</string>
+
+    <string name="preference_camera_api">API de câmera</string>
+    <string name="preference_camera_api_summary">Selecione a API Camera2 para ativar funcionalidades adicionais, como modos manuais de exposição, foco e balanço de branco, além do formato RAW (se suportado pelo dispositivo). A alteração da API causará uma reinicialização.\n%s</string>
+    <string name="preference_camera_api_old">API de câmera original</string>
+    <string name="preference_camera_api_camera2">API Camera2</string>
+
+    <string name="preference_audio_control_summary">Tirar foto/gravar vídeo quando um ruído for detectado.
+        Quando habilitado, use o botão de microfone na tela para iniciar/interromper a escuta.\n%s</string>
+
+    <string name="intro_text">Toque para focar e pressione o botão circular azul do obturador para tirar fotos.
+        \n\nPara salvar em cartões SD, veja Configurações/Mais controles de câmera/\"Estrutura de Accesso ao Armazenamento\".
+        \n\nPara obter mais ajuda, clique em \"Ajuda online\" em Configurações.
+    </string>
+
+    <string name="preference_select_remote">Selecionar dispositivo remoto</string>
+
+    <string name="preference_video_rec709">REC709</string>
+    <string name="preference_video_srgb">sRGB</string>
+    <string name="preference_video_gamma">Gamma</string>
+    <string name="preference_video_profile_gamma">Valor de gama de vídeo</string>
+    <string name="preference_video_profile_gamma_summary">Valor de gama a ser usado para vídeo se o perfil de imagem de vídeo estiver definido como Gama\n%s</string>
+    <string name="preference_video_profile_gamma_1_6">1.6</string>
+    <string name="preference_video_profile_gamma_1_8">1.8</string>
+    <string name="preference_video_profile_gamma_1_9">1.9</string>
+    <string name="preference_video_profile_gamma_2_0">2.0</string>
+    <string name="preference_video_profile_gamma_2_1">2.1</string>
+    <string name="preference_video_profile_gamma_2_2">2.2</string>
+    <string name="preference_video_profile_gamma_2_3">2.3</string>
+    <string name="preference_video_profile_gamma_2_4">2.4</string>
+    <string name="preference_video_profile_gamma_2_6">2.6</string>
+    <string name="preference_video_profile_gamma_2_8">2.8</string>
 
     <string name="preference_immersive_mode_off">Desligado</string>
-    <string name="preference_immersive_mode_navigation">Somente esconder as teclas virtuais de navegação</string>
-    <string name="preference_immersive_mode_gui">Esconder IGU</string>
-    <string name="preference_immersive_mode_everything">Esconder tudo</string>
+    <string name="preference_immersive_mode_navigation">Ocultar os botões de navegação virtuais na tela</string>
+    <string name="preference_immersive_mode_gui">Ocultar a GUI</string>
+    <string name="preference_immersive_mode_everything">Ocultar tudo</string>
+
+    <string name="preference_ghost_image_alpha">Opacidade da imagem fantasma</string>
+    <string name="preference_ghost_image_alpha_summary">Valor de alfa a usar para imagens fantasma. Um valor menor significa mais transparente, um valor maior significa mais opaco.\n%s</string>
+
+    <string name="preference_zebra_stripes_foreground_color">Cor de primeiro plano das listras de zebra</string>
+    <string name="preference_zebra_stripes_foreground_color_summary">Cor a ser usada para a faixa do primeiro plano ao mostrar listras de zebra.\n%s</string>
+    <string name="preference_zebra_stripes_background_color">Cor de fundo das listras de zebra</string>
+    <string name="preference_zebra_stripes_background_color_summary">Cor a ser usada para a faixa de fundo ao mostrar listras de zebra.\n%s</string>
+
+    <string name="preference_zebra_stripes_color_black">Preta</string>
+    <string name="preference_zebra_stripes_color_red">Vermelha</string>
+    <string name="preference_zebra_stripes_color_orange">Laranja</string>
+    <string name="preference_zebra_stripes_color_transparent">Transparente</string>
+    <string name="preference_zebra_stripes_color_white">Branca</string>
+
+    <string name="external_camera">Câmera externa</string>
+    <string name="ultrawide">Ultra-wide</string>
+
+    <string name="switch_to_external_camera">Trocar para a câmera externa</string>
+    <string name="switch_to_unknown_camera">Trocar de câmera</string>
+    <string name="switch_multi_camera">Trocar entre múltiplas câmeras</string>
+    <string name="preference_multi_cam_button">Ícone de múltiplas câmeras</string>
+    <string name="preference_multi_cam_button_summary">Se habilitado, usar botões separados para trocar entre as câmeras frontal/traseira e para trocar entre múltiplas câmeras frontais/traseiras. Se desabilitado, o ícone \"Trocar de câmera\" passará pelo ciclo de todas as câmeras.</string>
+
+    <string name="preference_show_camera_id">Mostrar ID da câmera</string>
+    <string name="preference_show_camera_id_summary">Exibir o número de ID da câmera atual na tela</string>
+
+    <string name="preference_allow_long_press">Permitir ações de toque prolongado</string>
+    <string name="preference_allow_long_press_summary">Se devem ser permitidas ações de toque prolongado (por exemplo, toque prolongado na galeria para alterar o local de salvamento).</string>
+
+    <string name="aperture">Abertura</string>
+
+    <string name="error_features_4k">4K UHD</string>
+    <string name="error_features_bitrate">Taxa de bits</string>
+    <string name="error_features_frame_rate">Taxa de quadros</string>
+    <string name="error_features_slow_motion">Câmera lenta</string>
+
+    <string name="preference_comment_ypr">Armazenar guinada, inclinação e rolagem</string>
+    <string name="preference_comment_ypr_summary">Armazenar a guinada, inclinação e rolagem do dispositivo no comentário do usuário do Exif da foto, apenas para imagens não RAW (JPEG/etc.)</string>
+
+    <string name="array_seekbar_preference_seekbar">Barra de busca para alterar o valor atual da preferência</string>
+
+    <string name="preference_audio_control_none">Nenhum</string>
+    <string name="preference_audio_control_noise">Ruído alto</string>
+
+    <string name="preference_camera2_dummy_capture_hack">Habilitar correção de HDR/Expo por captura simulada</string>
+    <string name="preference_camera2_dummy_capture_hack_summary">Tente habilitar isso se seu dispositivo tiver problemas ao tirar fotos nos modos HDR ou Expo (se as imagens do Expo saírem com a mesma exposição). Só é relevante se a opção HDR/Expo rápido abaixo também for habilitada.</string>
+
+    <string name="permission_rationale_bluetooth_scan_connect">Permissões de varredura/conexão de Bluetooth são necessárias para descobrir e conectar-se a dispositivos de controle remoto por Bluetooth LE.</string>
+    <string name="unknown_device_no_permission">Dispositivo desconhecido (permissão de conexão de Bluetooth indisponível)</string>
+
+    <string name="photo_mode_x_auto">X-Auto</string> <!-- keep short, as this shows in the popup menu -->
+    <string name="photo_mode_x_auto_full">Extensão: Automático</string>
+    <string name="photo_mode_x_hdr">X-HDR</string> <!-- keep short, as this shows in the popup menu -->
+    <string name="photo_mode_x_hdr_full">Extensão: HDR</string>
+    <string name="photo_mode_x_night">X-Noite</string> <!-- keep short, as this shows in the popup menu -->
+    <string name="photo_mode_x_night_full">Extensão: Noite</string>
+    <string name="photo_mode_x_bokeh">X-Bokeh</string> <!-- keep short, as this shows in the popup menu -->
+    <string name="photo_mode_x_bokeh_full">Extensão: Bokeh</string>
+    <string name="photo_mode_x_beauty">X-Beleza</string> <!-- keep short, as this shows in the popup menu -->
+    <string name="photo_mode_x_beauty_full">Extensão: Beleza / Retoque Facial</string>
+
+    <string name="preference_hdr_tonemapping">Mapeamento de tons de HDR</string>
+    <string name="preference_hdr_tonemapping_summary">Algoritmo a ser usado para mapeamento de tons no modo de foto HDR\n%s</string>
+    <string name="preference_hdr_tonemapping_clamp">Corte simples</string>
+    <string name="preference_hdr_tonemapping_exponential">Exponencial</string>
+    <string name="preference_hdr_tonemapping_default">Padrãoe</string>
+
+    <string name="preference_remove_device_exif">Remover os dados Exif do dispositivo</string>
+    <string name="preference_remove_device_exif_summary">Se devem ser removidos os metadados Exif do dispositivo das fotos não RAW (JPEG/etc). Isso não removerá as tags Exif aplicadas por outras configurações que inserem metadados Exif (por exemplo, localização/geotagging). Essas outras opções são independentes e terão prioridade sobre esta configuração. Os arquivos RAW/DNG e os vídeos não são afetados.\n%s</string>
+    <string name="preference_remove_device_exif_off">Não remover os dados Exif do dispositivo</string>
+    <string name="preference_remove_device_exif_on">Remover os dados Exif do dispositivo</string>
+    <string name="preference_remove_device_exif_keep_datetime">Remover, exceto data/hora</string>
+
+    <string name="choose_camera">Escolher a câmera:</string>
+
+    <string name="preference_show_focus_peaking">Mostrar ícone de destaque de foco</string>
+    <string name="preference_show_focus_peaking_summary">Se deve ser mostrado um ícone na tela para habilitar ou desabilitar o destaque de foco. Quando o destaque de foco está habilitado, destaques serão exibidos nas bordas (contornos) em foco. Veja Configurações/Pré-visualização da câmera/"Destaque de foco".</string>
+    <string name="focus_peaking_enable">Habilitar destaque de foco</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) -->
+    <string name="focus_peaking_disable">Desabilitar destaque de foco</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) -->
+
+    <string name="preference_photo_optimise_focus">Otimizar o foco para…</string>
+    <string name="preference_photo_optimise_focus_summary">Ao tirar fotos, se deve ser otimizado para latência ou qualidade. Só é relevante ao usar o modo de foco contínuo. A otimização para qualidade garante que a cena seja focalizada, mas pode resultar em um atraso na tiragem das fotos.\n%s</string>
+    <string name="preference_photo_optimise_focus_latency">Latência</string>
+    <string name="preference_photo_optimise_focus_quality">Qualidade</string>
+
+    <string name="preference_save_preshots">Salvar capturas de pré-visualização</string>
+    <string name="preference_save_preshots_summary">Quando habilitado, um curto vídeo será salvo junto com cada foto, contendo capturas do momento anterior à tiragem da foto. Não é suportado nos modos Expo, bracketing de foco ou panorama.\n%s</string>
+
+    <string name="telephoto">Teleobjetiva</string>
+    <string name="auto_lens">Lente Automática</string>
+    <string name="lens">Lente</string>
+    <string name="physical_cameras_info">Por padrão, uma câmera usa a seleção Lente Automática, o que significa que o nível de zoom controla qual lente é usada. No entanto, este menu também permite que você escolha explicitamente qual lente está sendo usada.</string>
+
+    <string name="focus_bracketing_auto_source_distance">Origem automática</string>
+
+    <string name="preference_allow_haptic_feedback">Permitir feedback por vibração</string>
+    <string name="preference_allow_haptic_feedback_summary">Se deve ser permitido o feedback tátil por vibração, por exemplo, ao ajustar alguns controles. Observe que isso também requer que as interações por toque sejam habilitadas nas configurações do seu dispositivo.</string>
+
+    <string name="cycle_lock_orientation">Ciclo de bloquear a orientação</string>
+    <string name="preference_show_cycle_lock_orientation">Mostrar ícone de bloquear a orientação</string>
+    <string name="preference_show_cycle_lock_orientation_summary">Se deve ser mostrado um ícone na tela para passar pelo ciclo de bloquear a orientação da foto/do vídeo em retrato ou paisagem.</string>
+
+    <string name="preference_show_preview_shots">Mostrar ícone de capturas de pré-visualização</string>
+    <string name="preference_show_preview_shots_summary">Se deve ser mostrado um ícone na tela para habilitar ou desabilitar as capturas de pré-visualização</string>
+    <string name="preview_shots_enable">Habilitar capturas de pré-visualização</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) -->
+    <string name="preview_shots_disable">Desabilitar capturas de pré-visualização</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) -->
+    <string name="preview_shots_enabled">Capturas de pré-visualização habilitadas</string>
+    <string name="preview_shots_disabled">Capturas de pré-visualização desabilitadas</string>
+
+    <string name="preference_gallery">Galeria</string>
+    <string name="preference_gallery_summary">O ícone de miniatura abre um aplicativo de galeria instalado no seu dispositivo. Se o seu aplicativo de galeria preferido não aparecer como uma opção, tente alterar esta opção.\n%s</string>
+    <string name="preference_gallery_include_legacy">Padrão</string>
+    <string name="preference_gallery_exclude_legacy">Excluir legado</string>
+    <string name="preference_gallery_all_editors">Incluir editores</string>
+
+    <string name="preference_remote_video_mode">Ação do controle remoto durante a gravação de vídeo</string>
+    <string name="preference_remote_video_mode_standard">Padrão (iniciar/interromper o vídeo)</string>
+    <string name="preference_remote_video_mode_pause">Pausar/retomar o vídeo</string>
+
 </resources>

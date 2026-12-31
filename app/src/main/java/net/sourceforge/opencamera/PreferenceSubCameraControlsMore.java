@@ -11,12 +11,35 @@ import android.preference.PreferenceManager;
 import android.util.Log;
 import android.widget.Toast;
 
+//import androidx.annotation.NonNull;
+//import androidx.fragment.app.DialogFragment;
+
+import net.sourceforge.opencamera.remotecontrol.DeviceScanner;
 import net.sourceforge.opencamera.ui.FolderChooserDialog;
 
 import java.io.File;
 
 public class PreferenceSubCameraControlsMore extends PreferenceSubScreen {
     private static final String TAG = "PfSubCameraControlsMore";
+
+    /*public static class SaveFolderDialogFragment extends DialogFragment {
+        @NonNull
+        @Override
+        public AlertDialog onCreateDialog(Bundle savedInstanceState) {
+            MainActivity main_activity = (MainActivity)this.getActivity();
+            AlertDialog.Builder alertDialog = main_activity.getSaveLocationHandler().createSaveFolderDialog();
+            final AlertDialog alert = alertDialog.create();
+            return alert;
+        }
+
+        //@Override
+        //public void onDismiss(@NonNull DialogInterface dialog) {
+        //    if( MyDebug.LOG )
+        //        Log.d(TAG, "save folder dialog dismissed");
+        //    AlertDialog alert = (AlertDialog) getDialog();
+        //    dialogs.remove(alert);
+        //}
+    }*/
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -41,6 +64,14 @@ public class PreferenceSubCameraControlsMore extends PreferenceSubScreen {
         if( !can_disable_shutter_sound ) {
             // Camera.enableShutterSound requires JELLY_BEAN_MR1 or greater
             Preference pref = findPreference("preference_shutter_sound");
+            //PreferenceGroup pg = (PreferenceGroup)this.findPreference("preference_screen_camera_controls_more");
+            PreferenceGroup pg = (PreferenceGroup)this.findPreference("preferences_root");
+            pg.removePreference(pref);
+        }
+
+        if( !DeviceScanner.useAndroid12BluetoothPermissions() ) {
+            // we require Android 12+ for bluetooth remove control
+            Preference pref = findPreference("preference_screen_remote_control");
             //PreferenceGroup pg = (PreferenceGroup)this.findPreference("preference_screen_camera_controls_more");
             PreferenceGroup pg = (PreferenceGroup)this.findPreference("preferences_root");
             pg.removePreference(pref);
@@ -77,7 +108,10 @@ public class PreferenceSubCameraControlsMore extends PreferenceSubScreen {
                     else if( MainActivity.useScopedStorage() ) {
                         // we can't use an EditTextPreference (or MyEditTextPreference) due to having to support non-scoped-storage, or when SAF is enabled...
                         // anyhow, this means we can share code when called from gallery long-press anyway
-                        AlertDialog.Builder alertDialog = main_activity.createSaveFolderDialog();
+                        /*DialogFragment dialog_fragment = new SaveFolderDialogFragment();
+                        dialog_fragment.show(main_activity.getSupportFragmentManager(),"SaveFolderDialogFragment");*/
+
+                        AlertDialog.Builder alertDialog = main_activity.getSaveLocationHandler().createSaveFolderDialog();
                         final AlertDialog alert = alertDialog.create();
                         // AlertDialog.Builder.setOnDismissListener() requires API level 17, so do it this way instead
                         alert.setOnDismissListener(new DialogInterface.OnDismissListener() {
@@ -90,6 +124,7 @@ public class PreferenceSubCameraControlsMore extends PreferenceSubScreen {
                         });
                         alert.show();
                         dialogs.add(alert);
+
                         return true;
                     }
                     else {
@@ -115,10 +150,19 @@ public class PreferenceSubCameraControlsMore extends PreferenceSubScreen {
                         if( sharedPreferences.getBoolean(PreferenceKeys.UsingSAFPreferenceKey, false) ) {
                             if( MyDebug.LOG )
                                 Log.d(TAG, "saf is now enabled");
-                            // seems better to alway re-show the dialog when the user selects, to make it clear where files will be saved (as the SAF location in general will be different to the non-SAF one)
+                            // seems better to always re-show the dialog when the user selects, to make it clear where files will be saved (as the SAF location in general will be different to the non-SAF one)
                             //String uri = sharedPreferences.getString(PreferenceKeys.getSaveLocationSAFPreferenceKey(), "");
                             //if( uri.length() == 0 )
                             {
+                                // Also switch preference back off, and turn it on only once the new folder is selected in
+                                // MainActivity.onActivityResult().
+                                // This is better than turning SAF back off if the user cancels, as it also
+                                // works if the activity is ended whilst showing the SAF dialog (but before
+                                // the user selected a folder).
+                                SharedPreferences.Editor editor = sharedPreferences.edit();
+                                editor.putBoolean(PreferenceKeys.UsingSAFPreferenceKey, false);
+                                editor.apply();
+
                                 MainActivity main_activity = (MainActivity)PreferenceSubCameraControlsMore.this.getActivity();
                                 Toast.makeText(main_activity, R.string.saf_select_save_location, Toast.LENGTH_SHORT).show();
                                 main_activity.openFolderChooserDialogSAF(true);
