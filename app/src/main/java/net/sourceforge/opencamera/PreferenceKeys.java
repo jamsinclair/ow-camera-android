@@ -263,6 +263,10 @@ public class PreferenceKeys {
 
     public static final String ShowExposureLockPreferenceKey = "preference_show_exposure_lock";
 
+    // Pebble Changes Start
+    public static final String ShowPebbleWatchPreferenceKey = "preference_show_pebble_watch";
+    // Pebble Changes End
+
     public static final String ShowZoomPreferenceKey = "preference_show_zoom";
 
     public static final String ShowISOPreferenceKey = "preference_show_iso";

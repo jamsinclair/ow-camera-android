@@ -108,6 +108,16 @@
         android:defaultValue="true"
         />
 
+    <!-- Pebble Changes Start -->
+    <CheckBoxPreference
+        android:key="preference_show_pebble_watch"
+        android:title="@string/preference_show_pebble_watch"
+        android:summary="@string/preference_show_pebble_watch_summary"
+        android:icon="@drawable/pebble_watch"
+        android:defaultValue="true"
+        />
+    <!-- Pebble Changes End -->
+
     <CheckBoxPreference
         android:key="preference_show_zoom_slider_controls"
         android:title="@string/preference_show_zoom_slider_controls"

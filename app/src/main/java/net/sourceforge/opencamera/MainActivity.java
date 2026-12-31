@@ -3901,6 +3901,13 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             changed = changed || (button.getVisibility() != View.GONE);
             button.setVisibility(View.GONE);
         }
+        // Pebble Changes Start
+        if( !mainUI.showPebbleWatchIcon() ) {
+            View button = findViewById(R.id.pebble_watch);
+            changed = changed || (button.getVisibility() != View.GONE);
+            button.setVisibility(View.GONE);
+        }
+        // Pebble Changes End
         if( !mainUI.showWhiteBalanceLockIcon() ) {
             View button = findViewById(R.id.white_balance_lock);
             changed = changed || (button.getVisibility() != View.GONE);
