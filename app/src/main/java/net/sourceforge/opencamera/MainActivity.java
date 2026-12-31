@@ -163,7 +163,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
     private AudioListener audio_listener; // may be null - created when needed
 
     // Pebble Changes Start
-    private static boolean isAppForeground = true;
+    private static boolean isAppForeground = false;
     private static boolean isCameraMode = true;  // default to camera mode
     private PebbleHelper pebble;
     private DebugPreviewController debugPreviewController;
