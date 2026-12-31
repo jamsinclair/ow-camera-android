@@ -17,7 +17,6 @@ class PebbleListenerService : BasePebbleListenerService() {
         private const val KEY_REQUEST_NEXT_FRAME = 4  // Format: [Byte 0: instance+flags, modelId, format, ditheringAlgorithm]
         private const val KEY_TOGGLE_CAMERA = 6
         private const val KEY_REQUEST_NEXT_CHUNK = 7  // Format: [Byte 0: instance+flags, chunkNumber, format]
-        private const val TIMESTAMP_STALENESS_THRESHOLD_SECONDS = 3L
 
         // Image format options
         const val FORMAT_BW_1BIT = 0
@@ -84,31 +83,18 @@ class PebbleListenerService : BasePebbleListenerService() {
         return null
     }
 
-    private fun isTimestampFresh(bytes: ByteArray): Boolean {
-        if (MyDebug.LOG) {
-            Log.d(TAG, "isTimestampFresh called with ${bytes.size} bytes")
-        }
+    private fun parseTimestamp(bytes: ByteArray): Long? {
         if (bytes.size < 5) {
-            if (MyDebug.LOG) {
-                Log.w(TAG, "Timestamp validation failed: insufficient bytes (need 5, got ${bytes.size})")
-            }
-            return false
+            return null
         }
-        val ts = ((bytes[1].toLong() and 0xFF) or
-                  ((bytes[2].toLong() and 0xFF) shl 8) or
-                  ((bytes[3].toLong() and 0xFF) shl 16) or
-                  ((bytes[4].toLong() and 0xFF) shl 24))
-        val now = System.currentTimeMillis() / 1000L
-        val timeDiff = Math.abs(now - ts)
-        val isFresh = timeDiff <= TIMESTAMP_STALENESS_THRESHOLD_SECONDS
-        if (MyDebug.LOG) {
-            Log.d(TAG, "Timestamp validation: msg_ts=$ts, now=$now, diff=${timeDiff}s, fresh=$isFresh, threshold=${TIMESTAMP_STALENESS_THRESHOLD_SECONDS}s")
-        }
-        return isFresh
+        return ((bytes[1].toLong() and 0xFF) or
+                ((bytes[2].toLong() and 0xFF) shl 8) or
+                ((bytes[3].toLong() and 0xFF) shl 16) or
+                ((bytes[4].toLong() and 0xFF) shl 24))
     }
 
     private fun currentTimestampBytes(): ByteArray {
-        val ts = System.currentTimeMillis() / 1000L
+        val ts = PebbleWatchClocks.currentWatchTimestamp()
         return byteArrayOf(
             0x00,
             (ts and 0xFF).toByte(),
@@ -130,13 +116,16 @@ class PebbleListenerService : BasePebbleListenerService() {
 
         // Validate timestamp for all incoming messages
         // All message types have timestamp in bytes 1-4
-        val messageBytes = extractMessageBytes(data)
-        if (messageBytes != null && !isTimestampFresh(messageBytes)) {
+        val watchTimestamp = extractMessageBytes(data)?.let { parseTimestamp(it) }
+        if (watchTimestamp == null) {
+            Log.d(TAG, "Invalid message received, ignoring")
+            return ReceiveResult.Ack  // ACK ignored messages to prevent retries
+        }
+
+        val isCapture = data.containsKey(KEY_CAPTURE.toUInt())
+        if (!PebbleWatchClocks.acceptMessage(applicationContext, watch.value, watchTimestamp, isCapture)) {
             Log.w(TAG, "Stale message received, ignoring")
             return ReceiveResult.Ack
-        } else if (messageBytes == null) {
-            Log.d(TAG, "Invalid message received, ignoring")
-            return ReceiveResult.Ack  // ACK immediately for stale messages to prevent retries
         }
 
         val captureItem = data[KEY_CAPTURE.toUInt()]
