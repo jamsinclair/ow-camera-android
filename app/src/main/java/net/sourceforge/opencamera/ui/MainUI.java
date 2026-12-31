@@ -1258,6 +1258,13 @@ public class MainUI {
         return sharedPreferences.getBoolean(PreferenceKeys.ShowCycleRawPreferenceKey, false);
     }
 
+    // Pebble Changes Start
+    public boolean showPebbleWatchIcon() {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
+        return sharedPreferences.getBoolean(PreferenceKeys.ShowPebbleWatchPreferenceKey, true);
+    }
+    // Pebble Changes End
+
     public boolean showStoreLocationIcon() {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
         return sharedPreferences.getBoolean(PreferenceKeys.ShowStoreLocationPreferenceKey, false);
@@ -1343,7 +1350,8 @@ public class MainUI {
                 View focusBracketingTargetSeekBar = main_activity.findViewById(R.id.focus_bracketing_target_seekbar);
                 // Pebble Changes Start
                 View pebbleWatchButton = (View) main_activity.findViewById(R.id.pebble_watch);
-                pebbleWatchButton.setVisibility(visibility);
+                if( showPebbleWatchIcon() )
+                    pebbleWatchButton.setVisibility(visibility);
                 // Pebble Changes End
 
                 if( main_activity.getPreview().getCameraControllerManager().getNumberOfCameras() > 1 )
@@ -1468,7 +1476,8 @@ public class MainUI {
 
                 // Pebble Changes Start
                 View pebbleWatchButton = (View) main_activity.findViewById(R.id.pebble_watch);
-                pebbleWatchButton.setVisibility(visibility);
+                if( showPebbleWatchIcon() )
+                    pebbleWatchButton.setVisibility(visibility);
                 // Pebble Changes End
 
                 settingsButton.setVisibility(visibility_video); // still allow settings when recording video - arguably we shouldn't, but looks wierd given that the other default icons aren't hidden when recording video
