@@ -773,6 +773,11 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         this.getOnBackPressedDispatcher().addCallback(this, pausePreviewOnBackPressedCallback);
         screenLockOnBackPressedCallback = new ScreenLockOnBackPressedCallback(false);
         this.getOnBackPressedDispatcher().addCallback(this, screenLockOnBackPressedCallback);
+        // Pebble Changes Start
+        // settings may already be open if the activity was recreated
+        settingsOnBackPressedCallback = new SettingsOnBackPressedCallback(settingsIsOpen());
+        this.getOnBackPressedDispatcher().addCallback(this, settingsOnBackPressedCallback);
+        // Pebble Changes End
 
         // create notification channel - only needed on Android 8+
         // update: notifications now removed due to needing permissions on Android 13+
@@ -3613,6 +3618,9 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         // use commitAllowingStateLoss() instead of commit(), does to "java.lang.IllegalStateException: Can not perform this action after onSaveInstanceState" crash seen on Google Play
         // see http://stackoverflow.com/questions/7575921/illegalstateexception-can-not-perform-this-action-after-onsaveinstancestate-wit
         getFragmentManager().beginTransaction().add(android.R.id.content, fragment, "PREFERENCE_FRAGMENT").addToBackStack(null).commitAllowingStateLoss();
+        // Pebble Changes Start
+        enableSettingsOnBackPressedCallback(true);
+        // Pebble Changes End
     }
 
     @Override
@@ -3963,6 +3971,9 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
     void settingsClosing() {
         if( MyDebug.LOG )
             Log.d(TAG, "close settings");
+        // Pebble Changes Start
+        enableSettingsOnBackPressedCallback(false);
+        // Pebble Changes End
         setWindowFlagsForCamera();
         showPreview(true);
 
@@ -4101,6 +4112,46 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             screenLockOnBackPressedCallback.setEnabled(enabled);
         }
     }
+
+    // Pebble Changes Start
+    private SettingsOnBackPressedCallback settingsOnBackPressedCallback;
+
+    /** Returns from settings to the camera (or from a settings sub-screen to the main settings).
+     *  Needed because when targeting Android 16+, the system no longer calls Activity.onBackPressed(),
+     *  which is what used to pop the settings fragments, so back would exit the app instead.
+     */
+    private class SettingsOnBackPressedCallback extends OnBackPressedCallback {
+        public SettingsOnBackPressedCallback(boolean enabled) {
+            super(enabled);
+        }
+
+        @Override
+        public void handleOnBackPressed() {
+            if( MyDebug.LOG )
+                Log.d(TAG, "SettingsOnBackPressedCallback.handleOnBackPressed");
+            if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && getFragmentManager().isStateSaved() ) {
+                // popping the back stack would throw IllegalStateException
+                return;
+            }
+            // closing the main settings screen will disable this callback, via settingsClosing()
+            if( !getFragmentManager().popBackStackImmediate() ) {
+                // shouldn't be here (if settings isn't open, this callback shouldn't be enabled), but just in case
+                if( MyDebug.LOG )
+                    Log.e(TAG, "SettingsOnBackPressedCallback was enabled but settings not open?!");
+                this.setEnabled(false);
+                MainActivity.this.onBackPressed();
+            }
+        }
+    }
+
+    private void enableSettingsOnBackPressedCallback(boolean enabled) {
+        if( MyDebug.LOG )
+            Log.d(TAG, "enableSettingsOnBackPressedCallback: " + enabled);
+        if( settingsOnBackPressedCallback != null ) {
+            settingsOnBackPressedCallback.setEnabled(enabled);
+        }
+    }
+    // Pebble Changes End
 
     // should no longer use onBackPressed() - instead use OnBackPressedCallback, for upcoming changes in Android 14+ (predictive back gestures)
     /*@Override
