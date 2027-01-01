@@ -1,6 +1,7 @@
 package com.github.jamsinclair.owcamera2.preview;
 
-import com.github.jamsinclair.owcamera2.JavaImageFunctions;
+import com.github.jamsinclair.owcamera2.JavaImageFunctionsHDR;
+import com.github.jamsinclair.owcamera2.JavaImageFunctionsPreview;
 import com.github.jamsinclair.owcamera2.JavaImageProcessing;
 import com.github.jamsinclair.owcamera2.cameracontroller.RawImage;
 //import com.github.jamsinclair.owcamera2.MainActivity;
@@ -255,7 +256,8 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
     private final IntentFilter battery_ifilter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
     private final Timer batteryCheckVideoTimer = new Timer();
     private TimerTask batteryCheckVideoTimerTask;
-    private long take_photo_time;
+    private long take_photo_time; // if taking photo on timer, planned time when we'll take the photo
+    private long last_take_photo_time = -1; // last time we called takePhoto()
     private int remaining_repeat_photos;
     private int remaining_restart_video;
 
@@ -271,7 +273,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
     private boolean has_level_angle;
     private double natural_level_angle; // "level" angle of device in degrees, before applying any calibration and without accounting for screen orientation
     private double level_angle; // "level" angle of device in degrees, including calibration
-    private double orig_level_angle; // "level" angle of device in degrees, including calibration, but without accounting for screen orientation
+    private double orig_level_angle; // "level" angle of device in degrees, including calibration, but without accounting for the device orientation
     private boolean has_pitch_angle;
     private double pitch_angle; // pitch angle of device in degrees
 
@@ -1229,8 +1231,11 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
                 }
                 if( MyDebug.LOG )
                     Log.d(TAG, "about to call video_recorder.stop()");
-                if( test_runtime_on_video_stop )
+                if( test_runtime_on_video_stop ) {
+                    if( MyDebug.LOG )
+                        Log.d(TAG, "test_runtime_on_video_stop");
                     throw new RuntimeException();
+                }
                 video_recorder.stop();
                 if( MyDebug.LOG )
                     Log.d(TAG, "done video_recorder.stop()");
@@ -1271,7 +1276,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
         applicationInterface.stoppedVideo(videoFileInfo.video_method, videoFileInfo.video_uri, videoFileInfo.video_filename);
         if( nextVideoFileInfo != null ) {
             // if nextVideoFileInfo is not-null, it means we received MEDIA_RECORDER_INFO_MAX_FILESIZE_APPROACHING but not
-            // MEDIA_RECORDER_INFO_NEXT_OUTPUT_FILE_STARTED, so it is the application responsibility to create the zero-size
+            // MEDIA_RECORDER_INFO_NEXT_OUTPUT_FILE_STARTED, so it is the application responsibility to delete the zero-size
             // video file that will have been created
             if( MyDebug.LOG )
                 Log.d(TAG, "delete unused next video file");
@@ -1349,7 +1354,10 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
             Log.d(TAG, "reconnectCamera()");
         if( camera_controller != null ) { // just to be safe
             try {
-                camera_controller.reconnect();
+                // if app_is_paused==true, for CameraController2 don't want to try starting the preview again - have had SecurityException from
+                // Google Play ("Attempt to use camera from a different process than original client"), but also seems good practice to not
+                // be doing this anyway after MainActivity.unPause, especially now that we can start camera preview from background thread
+                camera_controller.reconnect(!app_is_paused);
                 this.setPreviewPaused(false);
             }
             catch(CameraControllerException e) {
@@ -1622,6 +1630,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
             Log.d(TAG, "openCamera()");
             debug_time = System.currentTimeMillis();
         }
+        // n.b., no need to check for app_is_paused - we check for is_paused below, which covers that
         if( applicationInterface.isPreviewInBackground() ) {
             if( MyDebug.LOG )
                 Log.d(TAG, "don't open camera as preview in background");
@@ -1734,7 +1743,8 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
             return;
         }
 
-        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
+        //if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M )
+        {
             // we restrict the checks to Android 6 or later just in case, see note in LocationSupplier.setupLocationListener()
             if( MyDebug.LOG )
                 Log.d(TAG, "check for permissions");
@@ -1773,8 +1783,10 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
         int cameraId = applicationInterface.getCameraIdPref();
         String cameraIdSPhysical = applicationInterface.getCameraIdSPhysicalPref();
         if( cameraId < 0 || cameraId >= camera_controller_manager.getNumberOfCameras() ) {
-            if( MyDebug.LOG )
+            if( MyDebug.LOG ) {
                 Log.d(TAG, "invalid cameraId: " + cameraId);
+                Log.d(TAG, "number of cameras: " + camera_controller_manager.getNumberOfCameras());
+            }
             cameraId = 0;
             cameraIdSPhysical = null;
             applicationInterface.setCameraIdPref(cameraId, cameraIdSPhysical);
@@ -1788,8 +1800,8 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
         }
 
         //final boolean use_background_thread = false;
-        //final boolean use_background_thread = true;
-        final boolean use_background_thread = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M;
+        final boolean use_background_thread = true;
+        //final boolean use_background_thread = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M;
 		/* Opening camera on background thread is important so that we don't block the UI thread:
 		 *   - For old Camera API, this is recommended behaviour by Google for Camera.open().
 		     - For Camera2, the manager.openCamera() call is asynchronous, but CameraController2
@@ -1819,6 +1831,14 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
                 protected void onPostExecute(CameraController camera_controller) {
                     if( MyDebug.LOG )
                         Log.d(TAG, "onPostExecute, async task: " + this);
+                    if( Preview.this.is_paused ) {
+                        // in theory if Preview.onPause was called, then we call open_camera_task.cancel() meaning
+                        // we should enter onCancelled() instead of onPostExecute() - but put this check just in case
+                        if( MyDebug.LOG )
+                            Log.e(TAG, "entered onPostExecute but is_paused");
+                        onCancelled(camera_controller);
+                        return;
+                    }
                     // see note in openCameraCore() for why we set camera_controller here
                     Preview.this.camera_controller = camera_controller;
                     cameraOpened();
@@ -2435,6 +2455,30 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
         }
     }
 
+    /** For Camera2 only. Sets whether the zoom ratios should be sticky or not (see documentation of
+     *  CameraController2.setZoomSticky).
+     */
+    public void setZoomSticky(boolean sticky) {
+        if( !using_android_l ) {
+            // making zoom sticking or not only supported for Camera2 API
+            return;
+        }
+        if( camera_controller == null ) {
+            // just in case - have seen rare NullPointerException crashes from Google Play
+            return;
+        }
+        this.camera_controller_zoom_ratios = this.camera_controller.setZoomSticky(sticky);
+        this.camera_controller_max_zoom_factor = camera_controller_zoom_ratios != null ? camera_controller_zoom_ratios.size()-1 : 0;
+        if( this.has_zoom ) {
+            this.max_zoom_factor = camera_controller_max_zoom_factor;
+            this.zoom_ratios = camera_controller_zoom_ratios;
+        }
+        else {
+            this.max_zoom_factor = 0;
+            this.zoom_ratios = null;
+        }
+    }
+
     private void initCameraParameters() throws CameraControllerException {
         if( MyDebug.LOG )
             Log.d(TAG, "initCameraParameters()");
@@ -2714,9 +2758,15 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
                                     handler.postDelayed(new Runnable() {
                                         @Override
                                         public void run() {
-                                            if( MyDebug.LOG )
+                                            if( MyDebug.LOG ) {
                                                 Log.d(TAG, "announceForAccessibility: " + string_f);
-                                            Preview.this.getView().announceForAccessibility(string_f);
+                                            }
+                                            // announceForAccessibility deprecated in Android 16 - but testing on Galaxy S24+ with talkback, setStateDescription has
+                                            // no effect (but announceForAccessibility is fine)
+                                            /*if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA )
+                                                Preview.this.getView().setStateDescription(string_f);
+                                            else*/
+                                                Preview.this.getView().announceForAccessibility(string_f);
                                         }
                                     }, 500);
                                 }
@@ -3724,8 +3774,8 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
 
         // Done with video
 
-        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
-                && record_audio
+        if( /*Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                &&*/ record_audio
                 && ContextCompat.checkSelfPermission(getContext(), Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ) {
             // needed for Android 6, in case users deny storage permission, otherwise we'll crash
             // see https://developer.android.com/training/permissions/requesting.html
@@ -4208,6 +4258,10 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
         }
     }
 
+    public int getCurrentOrientation() {
+        return this.current_orientation;
+    }
+
     private int getDeviceDefaultOrientation() {
         WindowManager windowManager = (WindowManager)this.getContext().getSystemService(Context.WINDOW_SERVICE);
         Configuration config = getResources().getConfiguration();
@@ -4669,33 +4723,43 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
             if( camera_controller.setExposureTime(new_exposure_time) ) {
                 // now save
                 applicationInterface.setExposureTimePref(new_exposure_time);
-                showToast(null, getExposureTimeString(new_exposure_time), 0, true);
+                showToast(null, getExposureTimeString(new_exposure_time, true), 0, true);
             }
         }
+    }
+
+    public String getExposureCompensationShortString(int exposure) {
+        float exposure_ev = exposure * exposure_step;
+        // show a "+" even for exactly 0, so that we have a consistent text length (useful for the toast when adjusting the exposure compensation slider)
+        return (exposure >= 0 ? "+" : "") + decimal_format_2dp_force0.format(exposure_ev);
     }
 
     public String getExposureCompensationString(int exposure) {
         float exposure_ev = exposure * exposure_step;
         // show a "+" even for exactly 0, so that we have a consistent text length (useful for the toast when adjusting the exposure compensation slider)
-        return getResources().getString(R.string.exposure_compensation) + " " + (exposure >= 0 ? "+" : "") + decimal_format_2dp_force0.format(exposure_ev) + " EV";
+        return getResources().getString(R.string.exposure_compensation) + " " + getExposureCompensationShortString(exposure) + " EV";
+    }
+
+    public float getExposureStep() {
+        return this.exposure_step;
     }
 
     public String getISOString(int iso) {
         return getResources().getString(R.string.iso) + " " + iso;
     }
 
-    public String getExposureTimeString(long exposure_time) {
+    public String getExposureTimeString(long exposure_time, boolean want_seconds) {
         /*if( MyDebug.LOG )
             Log.d(TAG, "getExposureTimeString(): " + exposure_time);*/
         double exposure_time_s = exposure_time/1000000000.0;
         String string;
         if( exposure_time > 100000000 ) {
             // show exposure times of more than 0.1s directly
-            string = decimal_format_1dp.format(exposure_time_s) + getResources().getString(R.string.seconds_abbreviation);
+            string = decimal_format_1dp.format(exposure_time_s) + (want_seconds ? getResources().getString(R.string.seconds_abbreviation) : "");
         }
         else {
             double exposure_time_r = 1.0/exposure_time_s;
-            string = " 1/" + (int)(exposure_time_r + 0.5) + getResources().getString(R.string.seconds_abbreviation);
+            string = " 1/" + (int)(exposure_time_r + 0.5) + (want_seconds ? getResources().getString(R.string.seconds_abbreviation) : "");
         }
         /*if( MyDebug.LOG )
             Log.d(TAG, "getExposureTimeString() return: " + string);*/
@@ -5032,7 +5096,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
 				setFocusPref(false);
 			}*/
             if( is_video ) {
-                if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && applicationInterface.getRecordAudioPref() ) {
+                if( /*Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&*/ applicationInterface.getRecordAudioPref() ) {
                     // check for audio permission now, rather than when user starts video recording
                     // we restrict the checks to Android 6 or later just in case, see note in LocationSupplier.setupLocationListener()
                     // only request permission if record audio preference is enabled
@@ -5090,11 +5154,16 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
      *  video is corrupted.
      * @return If the focus mode is changed, this returns the previous focus mode; else it returns null.
      */
-    private String updateFocusForVideo() {
+    private void updateFocusForVideo() {
         if( MyDebug.LOG )
             Log.d(TAG, "updateFocusForVideo()");
-        String old_focus_mode = null;
-        if( this.supported_focus_values != null && camera_controller != null && is_video ) {
+        if( app_is_paused ) {
+            // don't do anything if app is going into background - needed to fix RuntimeException reported
+            // from Google Play from focusIsVideo->CameraController1.focusIsVideo->getParameters() (for old
+            // API); in general, it seems good practice to avoid reading or changing focus mode when app is
+            // pausing
+        }
+        else if( this.supported_focus_values != null && camera_controller != null && is_video ) {
             boolean focus_is_video = focusIsVideo();
             if( MyDebug.LOG ) {
                 Log.d(TAG, "focus_is_video: " + focus_is_video + " , is_video: " + is_video);
@@ -5102,11 +5171,9 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
             if( focus_is_video != is_video ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "need to change focus mode");
-                old_focus_mode = this.getCurrentFocusValue();
                 updateFocus("focus_mode_continuous_video", true, false, false); // don't save, as we're just changing focus mode temporarily for the Samsung S5 video hack
             }
         }
-        return old_focus_mode;
     }
 
     /** If we've switch to video mode, ensures that we're not in a flash mode other than torch.
@@ -5582,8 +5649,10 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
             }
         }
 
-        // make sure that preview running (also needed to hide trash/share icons)
-        this.startCameraPreview(true, null);
+        if( preview_started_state == PREVIEW_NOT_STARTED ) {
+            // make sure that preview running (also needed to hide trash/share icons)
+            this.startCameraPreview(true, null);
+        }
 
         if( photo_snapshot || continuous_fast_burst ) {
             // go straight to taking a photo, ignore timer or repeat options
@@ -6415,6 +6484,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
                 Log.d(TAG, "don't take photo, preview is still opening");
             return;
         }
+        this.last_take_photo_time = System.currentTimeMillis();
         applicationInterface.cameraInOperation(true, false);
         String current_ui_focus_value = getCurrentFocusValue();
         if( MyDebug.LOG )
@@ -6600,7 +6670,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
             cancelAutoFocus();
         }
         removePendingContinuousFocusReset(); // to avoid switching back to continuous focus mode while taking a photo - instead we'll always make sure we switch back after taking a photo
-        updateParametersFromLocation(); // do this now, not before, so we don't set location parameters during focus (sometimes get RuntimeException)
+        final Location location = updateParametersFromLocation(); // do this now, not before, so we don't set location parameters during focus (sometimes get RuntimeException)
 
         focus_success = FOCUS_DONE; // clear focus rectangle if not already done
         successfully_focused = false; // so next photo taken will require an autofocus
@@ -6718,7 +6788,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
                 if( MyDebug.LOG )
                     Log.d(TAG, "onPictureTaken");
                 initDate();
-                if( !applicationInterface.onPictureTaken(data, current_date) ) {
+                if( !applicationInterface.onPictureTaken(data, current_date, location) ) {
                     if( MyDebug.LOG )
                         Log.e(TAG, "applicationInterface.onPictureTaken failed");
                     success = false;
@@ -6744,7 +6814,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
                 initDate();
 
                 success = true;
-                if( !applicationInterface.onBurstPictureTaken(images, current_date) ) {
+                if( !applicationInterface.onBurstPictureTaken(images, current_date, location) ) {
                     if( MyDebug.LOG )
                         Log.e(TAG, "applicationInterface.onBurstPictureTaken failed");
                     success = false;
@@ -6867,7 +6937,15 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
                     Log.d(TAG, "takeRemainingRepeatPhotos: remaining_repeat_photos is now: " + remaining_repeat_photos);
 
                 long timer_delay = applicationInterface.getRepeatIntervalPref();
-                if( timer_delay == 0 ) {
+                if( last_take_photo_time >= 0 ) {
+                    // the repeat interval should be measured from when we last requested to take the photo (but before allowing for
+                    // any auto focus), not now (since taking the photo itself can take time)
+                    long elapsed_time = System.currentTimeMillis() - last_take_photo_time;
+                    if( elapsed_time > 0 ) {
+                        timer_delay -= elapsed_time;
+                    }
+                }
+                if( timer_delay <= 0 ) {
                     // we set skip_autofocus to go straight to taking a photo rather than refocusing, for speed
                     // need to manually set the phase
                     phase = PHASE_TAKING_PHOTO;
@@ -8009,8 +8087,12 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
         if( MyDebug.LOG )
             Log.d(TAG, "onPause");
         this.is_paused = true;
-        if( activity_is_pausing )
+        if( activity_is_pausing ) {
             this.app_is_paused = true; // note, if activity_is_paused==false, we don't change app_is_paused, in case app was paused indicated via a separate call to onPause
+            if( camera_controller != null ) {
+                camera_controller.appIsPaused();
+            }
+        }
         if( camera_open_state == CameraOpenState.CAMERAOPENSTATE_OPENING ) {
             if( MyDebug.LOG )
                 Log.d(TAG, "cancel open_camera_task");
@@ -8342,8 +8424,9 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
     }
 
     /** If geotagging is enabled, pass the location info to the camera controller (for photos).
+     * @return The location, if geotagging is enabled.
      */
-    private void updateParametersFromLocation() {
+    private Location updateParametersFromLocation() {
         if( MyDebug.LOG )
             Log.d(TAG, "updateParametersFromLocation");
         if( camera_controller != null ) {
@@ -8355,6 +8438,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
                     // don't log location, in case of privacy!
                 }
                 camera_controller.setLocationInfo(location);
+                return location;
             }
             else {
                 if( MyDebug.LOG )
@@ -8362,6 +8446,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
                 camera_controller.removeLocationInfo();
             }
         }
+        return null;
     }
 
     // Pebble Changes Start
@@ -8852,27 +8937,27 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
                         Log.d(TAG, "time before computeHistogram: " + (System.currentTimeMillis() - debug_time));
 
                     {
-                        JavaImageFunctions.ComputeHistogramApplyFunction.Type java_type;
+                        JavaImageFunctionsHDR.ComputeHistogramApplyFunction.Type java_type;
                         switch( preview.histogram_type ) {
                             case HISTOGRAM_TYPE_RGB:
-                                java_type = JavaImageFunctions.ComputeHistogramApplyFunction.Type.TYPE_RGB;
+                                java_type = JavaImageFunctionsHDR.ComputeHistogramApplyFunction.Type.TYPE_RGB;
                                 break;
                             case HISTOGRAM_TYPE_LUMINANCE:
-                                java_type = JavaImageFunctions.ComputeHistogramApplyFunction.Type.TYPE_LUMINANCE;
+                                java_type = JavaImageFunctionsHDR.ComputeHistogramApplyFunction.Type.TYPE_LUMINANCE;
                                 break;
                             case HISTOGRAM_TYPE_VALUE:
-                                java_type = JavaImageFunctions.ComputeHistogramApplyFunction.Type.TYPE_VALUE;
+                                java_type = JavaImageFunctionsHDR.ComputeHistogramApplyFunction.Type.TYPE_VALUE;
                                 break;
                             case HISTOGRAM_TYPE_INTENSITY:
-                                java_type = JavaImageFunctions.ComputeHistogramApplyFunction.Type.TYPE_INTENSITY;
+                                java_type = JavaImageFunctionsHDR.ComputeHistogramApplyFunction.Type.TYPE_INTENSITY;
                                 break;
                             case HISTOGRAM_TYPE_LIGHTNESS:
-                                java_type = JavaImageFunctions.ComputeHistogramApplyFunction.Type.TYPE_LIGHTNESS;
+                                java_type = JavaImageFunctionsHDR.ComputeHistogramApplyFunction.Type.TYPE_LIGHTNESS;
                                 break;
                             default:
                                 throw new RuntimeException("unknown histogram type: " + preview.histogram_type);
                         }
-                        JavaImageFunctions.ComputeHistogramApplyFunction function = new JavaImageFunctions.ComputeHistogramApplyFunction(java_type);
+                        JavaImageFunctionsHDR.ComputeHistogramApplyFunction function = new JavaImageFunctionsHDR.ComputeHistogramApplyFunction(java_type);
                         JavaImageProcessing.applyFunction(function, preview_bitmap, null, 0, 0, preview_bitmap.getWidth(), preview_bitmap.getHeight());
                         result.new_histogram = function.getHistogram();
                     }
@@ -8894,7 +8979,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
 
                     int zebra_stripes_width = zebra_stripes_bitmap_buffer.getWidth()/20;
 
-                    JavaImageFunctions.ZebraStripesApplyFunction function = new JavaImageFunctions.ZebraStripesApplyFunction(preview.zebra_stripes_threshold, preview.zebra_stripes_color_foreground, preview.zebra_stripes_color_background, zebra_stripes_width);
+                    JavaImageFunctionsPreview.ZebraStripesApplyFunction function = new JavaImageFunctionsPreview.ZebraStripesApplyFunction(preview.zebra_stripes_threshold, preview.zebra_stripes_color_foreground, preview.zebra_stripes_color_background, zebra_stripes_width);
                     JavaImageProcessing.applyFunction(function, preview_bitmap, zebra_stripes_bitmap_buffer, 0, 0, preview_bitmap.getWidth(), preview_bitmap.getHeight());
 
                     // The original orientation of the bitmap we get from textureView.getBitmap() needs to be rotated to
@@ -8946,10 +9031,10 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
                         debug_time_focus_peaking = System.currentTimeMillis();
                     }
 
-                    JavaImageFunctions.FocusPeakingApplyFunction function = new JavaImageFunctions.FocusPeakingApplyFunction(preview_bitmap);
+                    JavaImageFunctionsPreview.FocusPeakingApplyFunction function = new JavaImageFunctionsPreview.FocusPeakingApplyFunction(preview_bitmap);
                     JavaImageProcessing.applyFunction(function, preview_bitmap, focus_peaking_bitmap_buffer_temp, 0, 0, preview_bitmap.getWidth(), preview_bitmap.getHeight());
 
-                    JavaImageFunctions.FocusPeakingFilteredApplyFunction function_filtered = new JavaImageFunctions.FocusPeakingFilteredApplyFunction(focus_peaking_bitmap_buffer_temp);
+                    JavaImageFunctionsPreview.FocusPeakingFilteredApplyFunction function_filtered = new JavaImageFunctionsPreview.FocusPeakingFilteredApplyFunction(focus_peaking_bitmap_buffer_temp);
                     JavaImageProcessing.applyFunction(function_filtered, focus_peaking_bitmap_buffer_temp, focus_peaking_bitmap_buffer, 0, 0, preview_bitmap.getWidth(), preview_bitmap.getHeight());
 
                     // See comments above for zebra stripes

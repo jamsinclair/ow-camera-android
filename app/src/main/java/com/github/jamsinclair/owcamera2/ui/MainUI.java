@@ -5,7 +5,6 @@ import com.github.jamsinclair.owcamera2.cameracontroller.CameraController;
 import com.github.jamsinclair.owcamera2.MainActivity;
 import com.github.jamsinclair.owcamera2.MyDebug;
 import com.github.jamsinclair.owcamera2.PreferenceKeys;
-import com.github.jamsinclair.owcamera2.preview.ApplicationInterface;
 import com.github.jamsinclair.owcamera2.preview.Preview;
 import com.github.jamsinclair.owcamera2.R;
 
@@ -22,6 +21,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.preference.PreferenceManager;
 import android.util.Log;
+import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.OrientationEventListener;
 import android.view.Surface;
@@ -53,10 +53,16 @@ public class MainUI {
 
     private final MainActivity main_activity;
 
+    private final OnScreenIcons onScreenIcons;
+
     private volatile boolean popup_view_is_open; // must be volatile for test project reading the state
     private PopupView popup_view;
     private final static boolean cache_popup = true; // if false, we recreate the popup each time
     private boolean force_destroy_popup = false; // if true, then the popup isn't cached for only the next time the popup is closed
+
+    public int test_layoutTopIconsPanelSize_count; // for testing
+    public int test_layoutUI_call_count; // for testing
+    public int test_layoutTopIconsPanelSize_call_count; // for testing
 
     private int current_orientation;
     enum UIPlacement {
@@ -107,7 +113,13 @@ public class MainUI {
             Log.d(TAG, "MainUI");
         this.main_activity = main_activity;
 
+        this.onScreenIcons = new OnScreenIcons(main_activity);
+
         this.setSeekbarColors();
+    }
+
+    public OnScreenIcons getOnScreenIcons() {
+        return this.onScreenIcons;
     }
 
     private void setSeekbarColors() {
@@ -129,7 +141,7 @@ public class MainUI {
             seekBar.setProgressTintList(progress_color);
             seekBar.setThumbTintList(thumb_color);
 
-            seekBar = main_activity.findViewById(R.id.exposure_seekbar);
+            /*seekBar = main_activity.findViewById(R.id.exposure_seekbar);
             seekBar.setProgressTintList(progress_color);
             seekBar.setThumbTintList(thumb_color);
 
@@ -143,7 +155,7 @@ public class MainUI {
 
             seekBar = main_activity.findViewById(R.id.white_balance_seekbar);
             seekBar.setProgressTintList(progress_color);
-            seekBar.setThumbTintList(thumb_color);
+            seekBar.setThumbTintList(thumb_color);*/
         }
     }
 
@@ -209,6 +221,7 @@ public class MainUI {
     public int layoutUI_display_h = -1;
 
     private void layoutUI(boolean popup_container_only) {
+        test_layoutUI_call_count++;
         long debug_time = 0;
         if( MyDebug.LOG ) {
             Log.d(TAG, "layoutUI");
@@ -373,9 +386,9 @@ public class MainUI {
                 Log.d(TAG, "navigation_gap: " + navigation_gap);
             }
         }*/
-        int navigation_gap = main_activity.getNavigationGap();
-        int navigation_gap_landscape = main_activity.getNavigationGapLandscape();
-        int navigation_gap_reverse_landscape = main_activity.getNavigationGapReverseLandscape();
+        final int navigation_gap = main_activity.getNavigationGap();
+        final int navigation_gap_landscape = main_activity.getNavigationGapLandscape();
+        final int navigation_gap_reverse_landscape = main_activity.getNavigationGapReverseLandscape();
         // navigation gaps for UI elements that are aligned to align_parent_bottom (the landscape edge, or reversed landscape edge if left-handed):
         this.navigation_gap_landscape_align_parent_bottom = navigation_gap_landscape;
         this.navigation_gap_reverse_landscape_align_parent_bottom = navigation_gap_reverse_landscape;
@@ -457,24 +470,7 @@ public class MainUI {
             else {
                 buttons_permanent.add(main_activity.findViewById(R.id.gallery));
             }
-            buttons_permanent.add(main_activity.findViewById(R.id.settings));
-            buttons_permanent.add(main_activity.findViewById(R.id.pebble_watch));
-            buttons_permanent.add(main_activity.findViewById(R.id.popup));
-            buttons_permanent.add(main_activity.findViewById(R.id.exposure));
-            //buttons_permanent.add(main_activity.findViewById(R.id.switch_video));
-            //buttons_permanent.add(main_activity.findViewById(R.id.switch_camera));
-            buttons_permanent.add(main_activity.findViewById(R.id.exposure_lock));
-            buttons_permanent.add(main_activity.findViewById(R.id.white_balance_lock));
-            buttons_permanent.add(main_activity.findViewById(R.id.cycle_raw));
-            buttons_permanent.add(main_activity.findViewById(R.id.store_location));
-            buttons_permanent.add(main_activity.findViewById(R.id.text_stamp));
-            buttons_permanent.add(main_activity.findViewById(R.id.stamp));
-            buttons_permanent.add(main_activity.findViewById(R.id.focus_peaking));
-            buttons_permanent.add(main_activity.findViewById(R.id.auto_level));
-            buttons_permanent.add(main_activity.findViewById(R.id.cycle_flash));
-            buttons_permanent.add(main_activity.findViewById(R.id.face_detection));
-            buttons_permanent.add(main_activity.findViewById(R.id.audio_control));
-            buttons_permanent.add(main_activity.findViewById(R.id.kraken_icon));
+            addIconsPanel(buttons_permanent);
 
             List<View> buttons_all = new ArrayList<>(buttons_permanent);
             // icons which only sometimes show on the icon panel:
@@ -496,88 +492,12 @@ public class MainUI {
                 previous_view = this_view;
             }
 
-            int button_size = main_activity.getResources().getDimensionPixelSize(R.dimen.onscreen_button_size);
             if( ui_placement == UIPlacement.UIPLACEMENT_TOP ) {
                 // need to dynamically lay out the permanent icons
-
-                int count = 0;
-                View first_visible_view = null;
-                View last_visible_view = null;
-                for(View this_view : buttons_permanent) {
-                    if( this_view.getVisibility() == View.VISIBLE ) {
-                        if( first_visible_view == null )
-                            first_visible_view = this_view;
-                        last_visible_view = this_view;
-                        count++;
-                    }
-                }
-                //count = 10; // test
-                if( MyDebug.LOG ) {
-                    Log.d(TAG, "count: " + count);
-                    Log.d(TAG, "display_height: " + display_height);
-                }
-                if( count > 0 ) {
-					/*int button_size = display_height / count;
-					if( MyDebug.LOG )
-						Log.d(TAG, "button_size: " + button_size);
-					for(View this_view : buttons) {
-						if( this_view.getVisibility() == View.VISIBLE ) {
-							layoutParams = (RelativeLayout.LayoutParams)this_view.getLayoutParams();
-							layoutParams.width = button_size;
-							layoutParams.height = button_size;
-							this_view.setLayoutParams(layoutParams);
-						}
-					}*/
-                    int total_button_size = count*button_size;
-                    int margin = 0;
-                    if( total_button_size > display_height ) {
-                        if( MyDebug.LOG )
-                            Log.d(TAG, "need to reduce button size");
-                        button_size = display_height / count;
-                    }
-                    else {
-                        if( MyDebug.LOG )
-                            Log.d(TAG, "need to increase margin");
-                        if( count > 1 )
-                            margin = (display_height - total_button_size) / (count-1);
-                    }
-                    if( MyDebug.LOG ) {
-                        Log.d(TAG, "button_size: " + button_size);
-                        Log.d(TAG, "total_button_size: " + total_button_size);
-                        Log.d(TAG, "margin: " + margin);
-                    }
-                    for(View this_view : buttons_permanent) {
-                        if( this_view.getVisibility() == View.VISIBLE ) {
-                            if( MyDebug.LOG ) {
-                                Log.d(TAG, "set view layout for: " + this_view.getContentDescription());
-                                if( this_view==first_visible_view ) {
-                                    Log.d(TAG,"    first visible view");
-                                }
-                            }
-                            //this_view.setPadding(0, margin/2, 0, margin/2);
-                            layoutParams = (RelativeLayout.LayoutParams)this_view.getLayoutParams();
-                            // be careful if we change how the margins are laid out: it looks nicer when only the settings icon
-                            // is displayed (when taking a photo) if it is still shown left-most, rather than centred; also
-                            // needed for "pause preview" trash/icons to be shown properly (test by rotating the phone to update
-                            // the layout)
-                            int margin_first = this_view==first_visible_view ? navigation_gap_reverse_landscape : margin/2;
-                            int margin_last = this_view==last_visible_view ? navigation_gap_landscape : margin/2;
-                            // avoid risk of privacy dot appearing on top of icon - in practice this is only a risk when in
-                            // reverse landscape mode, but we apply in all orientations to avoid icons jumping about;
-                            // similarly, as noted above we use a hardcoded dp rather than
-                            // WindowInsets.getPrivacyIndicatorBounds(), as we want the icons to stay in the same location even as
-                            // the device is rotated
-                            final int privacy_gap_left = (int) (12 * scale + 0.5f); // convert dps to pixels
-                            setMarginsForSystemUI(layoutParams, privacy_gap_left, margin_first, 0, margin_last);
-                            layoutParams.width = button_size;
-                            layoutParams.height = button_size;
-                            this_view.setLayoutParams(layoutParams);
-                        }
-                    }
-                    top_icon = first_visible_view;
-                }
+                layoutTopIconsPanelSize(buttons_permanent);
             }
             else {
+                int button_size = main_activity.getResources().getDimensionPixelSize(R.dimen.onscreen_button_size);
                 // need to reset size/margins to their default
                 // except for gallery, which still needs its margins set for navigation gap! (and we
                 // shouldn't change it's size, which isn't necessarily button_size)
@@ -836,7 +756,7 @@ public class MainUI {
             }
             view.setLayoutParams(lp);*/
 
-            view = main_activity.findViewById(R.id.exposure_seekbar);
+            /*view = main_activity.findViewById(R.id.exposure_seekbar);
             RelativeLayout.LayoutParams lp = (RelativeLayout.LayoutParams)view.getLayoutParams();
             lp.width = width_pixels;
             lp.height = height_pixels;
@@ -855,6 +775,30 @@ public class MainUI {
             view.setLayoutParams(lp);
 
             view = main_activity.findViewById(R.id.white_balance_seekbar);
+            lp = (RelativeLayout.LayoutParams)view.getLayoutParams();
+            lp.width = width_pixels;
+            lp.height = height_pixels;
+            view.setLayoutParams(lp);*/
+
+            view = main_activity.findViewById(R.id.exposure_wheel);
+            RelativeLayout.LayoutParams lp = (RelativeLayout.LayoutParams)view.getLayoutParams();
+            lp.width = width_pixels;
+            lp.height = height_pixels;
+            view.setLayoutParams(lp);
+
+            view = main_activity.findViewById(R.id.iso_wheel);
+            lp = (RelativeLayout.LayoutParams)view.getLayoutParams();
+            lp.width = width_pixels;
+            lp.height = height_pixels;
+            view.setLayoutParams(lp);
+
+            view = main_activity.findViewById(R.id.exposure_time_wheel);
+            lp = (RelativeLayout.LayoutParams)view.getLayoutParams();
+            lp.width = width_pixels;
+            lp.height = height_pixels;
+            view.setLayoutParams(lp);
+
+            view = main_activity.findViewById(R.id.white_balance_wheel);
             lp = (RelativeLayout.LayoutParams)view.getLayoutParams();
             lp.width = width_pixels;
             lp.height = height_pixels;
@@ -928,6 +872,107 @@ public class MainUI {
 
         if( MyDebug.LOG ) {
             Log.d(TAG, "layoutUI: total time: " + (System.currentTimeMillis() - debug_time));
+        }
+    }
+
+    void addIconsPanel(List<View> buttons_permanent) {
+        buttons_permanent.add(main_activity.findViewById(R.id.settings));
+        // Pebble Changes Start
+        buttons_permanent.add(main_activity.findViewById(R.id.pebble_watch));
+        // Pebble Changes End
+        buttons_permanent.add(main_activity.findViewById(R.id.popup));
+        buttons_permanent.add(main_activity.findViewById(R.id.exposure));
+        onScreenIcons.addOnScreenIcons(buttons_permanent);
+        buttons_permanent.add(main_activity.findViewById(R.id.kraken_icon));
+    }
+
+    void layoutTopIconsPanelSize(List<View> buttons_permanent) {
+        test_layoutTopIconsPanelSize_call_count++;
+        if( ui_placement == UIPlacement.UIPLACEMENT_TOP ) {
+            final int display_height = Math.min(layoutUI_display_w, layoutUI_display_h);
+            final int navigation_gap_landscape = main_activity.getNavigationGapLandscape();
+            final int navigation_gap_reverse_landscape = main_activity.getNavigationGapReverseLandscape();
+
+            int button_size = main_activity.getResources().getDimensionPixelSize(R.dimen.onscreen_button_size);
+
+            int count = 0;
+            View first_visible_view = null;
+            View last_visible_view = null;
+            for(View this_view : buttons_permanent) {
+                if( this_view.getVisibility() == View.VISIBLE ) {
+                    if( first_visible_view == null )
+                        first_visible_view = this_view;
+                    last_visible_view = this_view;
+                    count++;
+                }
+            }
+            //count = 10; // test
+            this.test_layoutTopIconsPanelSize_count = count;
+            if( MyDebug.LOG ) {
+                Log.d(TAG, "count: " + count);
+                Log.d(TAG, "display_height: " + display_height);
+            }
+            if( count > 0 ) {
+					/*int button_size = display_height / count;
+					if( MyDebug.LOG )
+						Log.d(TAG, "button_size: " + button_size);
+					for(View this_view : buttons) {
+						if( this_view.getVisibility() == View.VISIBLE ) {
+							layoutParams = (RelativeLayout.LayoutParams)this_view.getLayoutParams();
+							layoutParams.width = button_size;
+							layoutParams.height = button_size;
+							this_view.setLayoutParams(layoutParams);
+						}
+					}*/
+                int total_button_size = count*button_size;
+                int margin = 0;
+                if( total_button_size > display_height ) {
+                    if( MyDebug.LOG )
+                        Log.d(TAG, "need to reduce button size");
+                    button_size = display_height / count;
+                }
+                else {
+                    if( MyDebug.LOG )
+                        Log.d(TAG, "need to increase margin");
+                    if( count > 1 )
+                        margin = (display_height - total_button_size) / (count-1);
+                }
+                if( MyDebug.LOG ) {
+                    Log.d(TAG, "button_size: " + button_size);
+                    Log.d(TAG, "total_button_size: " + total_button_size);
+                    Log.d(TAG, "margin: " + margin);
+                }
+                for(View this_view : buttons_permanent) {
+                    if( this_view.getVisibility() == View.VISIBLE ) {
+                        if( MyDebug.LOG ) {
+                            Log.d(TAG, "set view layout for: " + this_view.getContentDescription());
+                            if( this_view==first_visible_view ) {
+                                Log.d(TAG,"    first visible view");
+                            }
+                        }
+                        //this_view.setPadding(0, margin/2, 0, margin/2);
+                        RelativeLayout.LayoutParams layoutParams = (RelativeLayout.LayoutParams)this_view.getLayoutParams();
+                        // be careful if we change how the margins are laid out: it looks nicer when only the settings icon
+                        // is displayed (when taking a photo) if it is still shown left-most, rather than centred; also
+                        // needed for "pause preview" trash/icons to be shown properly (test by rotating the phone to update
+                        // the layout)
+                        int margin_first = this_view==first_visible_view ? navigation_gap_reverse_landscape : margin/2;
+                        int margin_last = this_view==last_visible_view ? navigation_gap_landscape : margin/2;
+                        // avoid risk of privacy dot appearing on top of icon - in practice this is only a risk when in
+                        // reverse landscape mode, but we apply in all orientations to avoid icons jumping about;
+                        // similarly, as noted above we use a hardcoded dp rather than
+                        // WindowInsets.getPrivacyIndicatorBounds(), as we want the icons to stay in the same location even as
+                        // the device is rotated
+                        final float scale = main_activity.getResources().getDisplayMetrics().density;
+                        final int privacy_gap_left = (int) (12 * scale + 0.5f); // convert dps to pixels
+                        setMarginsForSystemUI(layoutParams, privacy_gap_left, margin_first, 0, margin_last);
+                        layoutParams.width = button_size;
+                        layoutParams.height = button_size;
+                        this_view.setLayoutParams(layoutParams);
+                    }
+                }
+                top_icon = first_visible_view;
+            }
         }
     }
 
@@ -1227,86 +1272,6 @@ public class MainUI {
         }
     }
 
-    public boolean showExposureLockIcon() {
-        if( !main_activity.getPreview().supportsExposureLock() )
-            return false;
-        if( main_activity.getApplicationInterface().isCameraExtensionPref() ) {
-            // not supported for camera extensions
-            return false;
-        }
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
-        return sharedPreferences.getBoolean(PreferenceKeys.ShowExposureLockPreferenceKey, true);
-    }
-
-    public boolean showWhiteBalanceLockIcon() {
-        if( !main_activity.getPreview().supportsWhiteBalanceLock() )
-            return false;
-        if( main_activity.getApplicationInterface().isCameraExtensionPref() ) {
-            // not supported for camera extensions
-            return false;
-        }
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
-        return sharedPreferences.getBoolean(PreferenceKeys.ShowWhiteBalanceLockPreferenceKey, false);
-    }
-
-    public boolean showCycleRawIcon() {
-        if( !main_activity.getPreview().supportsRaw() )
-            return false;
-        if( !main_activity.getApplicationInterface().isRawAllowed(main_activity.getApplicationInterface().getPhotoMode()) )
-            return false;
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
-        return sharedPreferences.getBoolean(PreferenceKeys.ShowCycleRawPreferenceKey, false);
-    }
-
-    public boolean showStoreLocationIcon() {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
-        return sharedPreferences.getBoolean(PreferenceKeys.ShowStoreLocationPreferenceKey, false);
-    }
-
-    public boolean showTextStampIcon() {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
-        return sharedPreferences.getBoolean(PreferenceKeys.ShowTextStampPreferenceKey, false);
-    }
-
-    public boolean showStampIcon() {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
-        return sharedPreferences.getBoolean(PreferenceKeys.ShowStampPreferenceKey, false);
-    }
-
-    public boolean showFocusPeakingIcon() {
-        if( !main_activity.supportsPreviewBitmaps() )
-            return false;
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
-        return sharedPreferences.getBoolean(PreferenceKeys.ShowFocusPeakingPreferenceKey, false);
-    }
-
-    public boolean showAutoLevelIcon() {
-        if( !main_activity.supportsAutoStabilise() )
-            return false;
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
-        return sharedPreferences.getBoolean(PreferenceKeys.ShowAutoLevelPreferenceKey, false);
-    }
-
-    public boolean showCycleFlashIcon() {
-        if( !main_activity.getPreview().supportsFlash() )
-            return false;
-        if( main_activity.getPreview().isVideo() )
-            return false; // no point showing flash icon in video mode, as we only allow flash auto and flash torch, and we don't support torch on the on-screen cycle flash icon
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
-        return sharedPreferences.getBoolean(PreferenceKeys.ShowCycleFlashPreferenceKey, false);
-    }
-
-    public boolean showFaceDetectionIcon() {
-        if( !main_activity.getPreview().supportsFaceDetection() )
-            return false;
-        if( main_activity.getApplicationInterface().isCameraExtensionPref() ) {
-            // not supported for camera extensions
-            return false;
-        }
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
-        return sharedPreferences.getBoolean(PreferenceKeys.ShowFaceDetectionPreferenceKey, false);
-    }
-
     public void setImmersiveMode(final boolean immersive_mode) {
         if( MyDebug.LOG )
             Log.d(TAG, "setImmersiveMode: " + immersive_mode);
@@ -1324,28 +1289,12 @@ public class MainUI {
                 View switchMultiCameraButton = main_activity.findViewById(R.id.switch_multi_camera);
                 View switchVideoButton = main_activity.findViewById(R.id.switch_video);
                 View exposureButton = main_activity.findViewById(R.id.exposure);
-                View exposureLockButton = main_activity.findViewById(R.id.exposure_lock);
-                View whiteBalanceLockButton = main_activity.findViewById(R.id.white_balance_lock);
-                View cycleRawButton = main_activity.findViewById(R.id.cycle_raw);
-                View storeLocationButton = main_activity.findViewById(R.id.store_location);
-                View textStampButton = main_activity.findViewById(R.id.text_stamp);
-                View stampButton = main_activity.findViewById(R.id.stamp);
-                View focusPeakingButton = main_activity.findViewById(R.id.focus_peaking);
-                View autoLevelButton = main_activity.findViewById(R.id.auto_level);
-                View cycleFlashButton = main_activity.findViewById(R.id.cycle_flash);
-                View faceDetectionButton = main_activity.findViewById(R.id.face_detection);
-                View audioControlButton = main_activity.findViewById(R.id.audio_control);
                 View popupButton = main_activity.findViewById(R.id.popup);
                 View galleryButton = main_activity.findViewById(R.id.gallery);
                 View settingsButton = main_activity.findViewById(R.id.settings);
                 View zoomSeekBar = main_activity.findViewById(R.id.zoom_seekbar);
                 View focusSeekBar = main_activity.findViewById(R.id.focus_seekbar);
                 View focusBracketingTargetSeekBar = main_activity.findViewById(R.id.focus_bracketing_target_seekbar);
-                // Pebble Changes Start
-                View pebbleWatchButton = (View) main_activity.findViewById(R.id.pebble_watch);
-                pebbleWatchButton.setVisibility(visibility);
-                // Pebble Changes End
-
                 if( main_activity.getPreview().getCameraControllerManager().getNumberOfCameras() > 1 )
                     switchCameraButton.setVisibility(visibility);
                 if( main_activity.showSwitchMultiCamIcon() )
@@ -1353,28 +1302,7 @@ public class MainUI {
                 switchVideoButton.setVisibility(visibility);
                 if( main_activity.supportsExposureButton() )
                     exposureButton.setVisibility(visibility);
-                if( showExposureLockIcon() )
-                    exposureLockButton.setVisibility(visibility);
-                if( showWhiteBalanceLockIcon() )
-                    whiteBalanceLockButton.setVisibility(visibility);
-                if( showCycleRawIcon() )
-                    cycleRawButton.setVisibility(visibility);
-                if( showStoreLocationIcon() )
-                    storeLocationButton.setVisibility(visibility);
-                if( showTextStampIcon() )
-                    textStampButton.setVisibility(visibility);
-                if( showStampIcon() )
-                    stampButton.setVisibility(visibility);
-                if( showFocusPeakingIcon() )
-                    focusPeakingButton.setVisibility(visibility);
-                if( showAutoLevelIcon() )
-                    autoLevelButton.setVisibility(visibility);
-                if( showCycleFlashIcon() )
-                    cycleFlashButton.setVisibility(visibility);
-                if( showFaceDetectionIcon() )
-                    faceDetectionButton.setVisibility(visibility);
-                if( main_activity.hasAudioControl() )
-                    audioControlButton.setVisibility(visibility);
+                onScreenIcons.setVisibility(visibility, visibility);
                 popupButton.setVisibility(visibility);
                 galleryButton.setVisibility(visibility);
                 settingsButton.setVisibility(visibility);
@@ -1453,23 +1381,7 @@ public class MainUI {
                 View switchMultiCameraButton = main_activity.findViewById(R.id.switch_multi_camera);
                 View switchVideoButton = main_activity.findViewById(R.id.switch_video);
                 View exposureButton = main_activity.findViewById(R.id.exposure);
-                View exposureLockButton = main_activity.findViewById(R.id.exposure_lock);
-                View whiteBalanceLockButton = main_activity.findViewById(R.id.white_balance_lock);
-                View cycleRawButton = main_activity.findViewById(R.id.cycle_raw);
-                View storeLocationButton = main_activity.findViewById(R.id.store_location);
-                View textStampButton = main_activity.findViewById(R.id.text_stamp);
-                View stampButton = main_activity.findViewById(R.id.stamp);
-                View focusPeakingButton = main_activity.findViewById(R.id.focus_peaking);
-                View autoLevelButton = main_activity.findViewById(R.id.auto_level);
-                View cycleFlashButton = main_activity.findViewById(R.id.cycle_flash);
-                View faceDetectionButton = main_activity.findViewById(R.id.face_detection);
-                View audioControlButton = main_activity.findViewById(R.id.audio_control);
                 View popupButton = main_activity.findViewById(R.id.popup);
-
-                // Pebble Changes Start
-                View pebbleWatchButton = (View) main_activity.findViewById(R.id.pebble_watch);
-                pebbleWatchButton.setVisibility(visibility);
-                // Pebble Changes End
 
                 settingsButton.setVisibility(visibility_video); // still allow settings when recording video - arguably we shouldn't, but looks wierd given that the other default icons aren't hidden when recording video
                 if( main_activity.getPreview().getCameraControllerManager().getNumberOfCameras() > 1 )
@@ -1479,28 +1391,7 @@ public class MainUI {
                 switchVideoButton.setVisibility(visibility);
                 if( main_activity.supportsExposureButton() )
                     exposureButton.setVisibility(visibility_video); // still allow exposure when recording video
-                if( showExposureLockIcon() )
-                    exposureLockButton.setVisibility(visibility_video); // still allow exposure lock when recording video
-                if( showWhiteBalanceLockIcon() )
-                    whiteBalanceLockButton.setVisibility(visibility_video); // still allow white balance lock when recording video
-                if( showCycleRawIcon() )
-                    cycleRawButton.setVisibility(visibility);
-                if( showStoreLocationIcon() )
-                    storeLocationButton.setVisibility(visibility);
-                if( showTextStampIcon() )
-                    textStampButton.setVisibility(visibility);
-                if( showStampIcon() )
-                    stampButton.setVisibility(visibility);
-                if( showFocusPeakingIcon() )
-                    focusPeakingButton.setVisibility(visibility);
-                if( showAutoLevelIcon() )
-                    autoLevelButton.setVisibility(visibility);
-                if( showCycleFlashIcon() )
-                    cycleFlashButton.setVisibility(visibility);
-                if( showFaceDetectionIcon() )
-                    faceDetectionButton.setVisibility(visibility);
-                if( main_activity.hasAudioControl() )
-                    audioControlButton.setVisibility(visibility);
+                onScreenIcons.setVisibility(visibility, visibility_video);
                 if( !(show_gui_photo && show_gui_video) ) {
                     closePopup(); // we still allow the popup when recording video, but need to update the UI (so it only shows flash options), so easiest to just close
                 }
@@ -1517,136 +1408,18 @@ public class MainUI {
                 }
                 popupButton.setVisibility(main_activity.getPreview().supportsFlash() ? visibility_video : visibility); // still allow popup in order to change flash mode when recording video
 
-                if( show_gui_photo && show_gui_video ) {
-                    layoutUI(); // needed for "top" UIPlacement, to auto-arrange the buttons
+                //if( show_gui_photo && show_gui_video ) {
+                if( show_gui_photo ) {
+                    // needed for "top" UIPlacement, to auto-arrange the buttons
+                    // when video recording starts, we'll have show_gui_photo==true, show_gui_video==false, but we still want to call layoutUI() for icons that no longer show when video recording starts
+                    // when taking a photo, we'll have show_gui_photo==false, and there is no need to call layoutUI as these icons are all hidden
+                    //layoutUI();
+                    List<View> buttons_permanent = new ArrayList<>();
+                    addIconsPanel(buttons_permanent);
+                    layoutTopIconsPanelSize(buttons_permanent);
                 }
             }
         });
-    }
-
-    public void updateExposureLockIcon() {
-        ImageButton view = main_activity.findViewById(R.id.exposure_lock);
-        boolean enabled = main_activity.getPreview().isExposureLocked();
-        view.setImageResource(enabled ? R.drawable.exposure_locked : R.drawable.exposure_unlocked);
-        view.setContentDescription( main_activity.getResources().getString(enabled ? R.string.exposure_unlock : R.string.exposure_lock) );
-    }
-
-    public void updateWhiteBalanceLockIcon() {
-        ImageButton view = main_activity.findViewById(R.id.white_balance_lock);
-        boolean enabled = main_activity.getPreview().isWhiteBalanceLocked();
-        view.setImageResource(enabled ? R.drawable.white_balance_locked : R.drawable.white_balance_unlocked);
-        view.setContentDescription( main_activity.getResources().getString(enabled ? R.string.white_balance_unlock : R.string.white_balance_lock) );
-    }
-
-    public void updateCycleRawIcon() {
-        ApplicationInterface.RawPref raw_pref = main_activity.getApplicationInterface().getRawPref();
-        ImageButton view = main_activity.findViewById(R.id.cycle_raw);
-        if( raw_pref == ApplicationInterface.RawPref.RAWPREF_JPEG_DNG ) {
-            if( main_activity.getApplicationInterface().isRawOnly() ) {
-                // actually RAW only
-                view.setImageResource(R.drawable.raw_only_icon);
-            }
-            else {
-                view.setImageResource(R.drawable.raw_icon);
-            }
-        }
-        else {
-            view.setImageResource(R.drawable.raw_off_icon);
-        }
-    }
-
-    public void updateStoreLocationIcon() {
-        ImageButton view = main_activity.findViewById(R.id.store_location);
-        boolean enabled = main_activity.getApplicationInterface().getGeotaggingPref();
-        view.setImageResource(enabled ? R.drawable.ic_gps_fixed_red_48dp : R.drawable.ic_gps_fixed_white_48dp);
-        view.setContentDescription( main_activity.getResources().getString(enabled ? R.string.preference_location_disable : R.string.preference_location_enable) );
-    }
-
-    public void updateTextStampIcon() {
-        ImageButton view = main_activity.findViewById(R.id.text_stamp);
-        boolean enabled = !main_activity.getApplicationInterface().getTextStampPref().isEmpty();
-        view.setImageResource(enabled ? R.drawable.baseline_text_fields_red_48 : R.drawable.baseline_text_fields_white_48);
-    }
-
-    public void updateStampIcon() {
-        ImageButton view = main_activity.findViewById(R.id.stamp);
-        boolean enabled = main_activity.getApplicationInterface().getStampPref().equals("preference_stamp_yes");
-        view.setImageResource(enabled ? R.drawable.ic_text_format_red_48dp : R.drawable.ic_text_format_white_48dp);
-        view.setContentDescription( main_activity.getResources().getString(enabled ? R.string.stamp_disable : R.string.stamp_enable) );
-    }
-
-    public void updateFocusPeakingIcon() {
-        ImageButton view = main_activity.findViewById(R.id.focus_peaking);
-        boolean enabled = main_activity.getApplicationInterface().getFocusPeakingPref();
-        view.setImageResource(enabled ? R.drawable.key_visualizer_red : R.drawable.key_visualizer);
-        view.setContentDescription( main_activity.getResources().getString(enabled ? R.string.focus_peaking_disable : R.string.focus_peaking_enable) );
-    }
-
-    public void updateAutoLevelIcon() {
-        ImageButton view = main_activity.findViewById(R.id.auto_level);
-        boolean enabled = main_activity.getApplicationInterface().getAutoStabilisePref();
-        view.setImageResource(enabled ? R.drawable.auto_stabilise_icon_red : R.drawable.auto_stabilise_icon);
-        view.setContentDescription( main_activity.getResources().getString(enabled ? R.string.auto_level_disable : R.string.auto_level_enable) );
-    }
-
-    public void updateCycleFlashIcon() {
-        // n.b., read from preview rather than saved application preference - so the icon updates correctly when in flash
-        // auto mode, but user switches to manual ISO where flash auto isn't supported
-        String flash_value = main_activity.getPreview().getCurrentFlashValue();
-        if( flash_value != null ) {
-            ImageButton view = main_activity.findViewById(R.id.cycle_flash);
-            switch( flash_value ) {
-                case "flash_off":
-                    view.setImageResource(R.drawable.flash_off);
-                    break;
-                case "flash_auto":
-                case "flash_frontscreen_auto":
-                    view.setImageResource(R.drawable.flash_auto);
-                    break;
-                case "flash_on":
-                case "flash_frontscreen_on":
-                    view.setImageResource(R.drawable.flash_on);
-                    break;
-                case "flash_torch":
-                case "flash_frontscreen_torch":
-                    view.setImageResource(R.drawable.baseline_highlight_white_48);
-                    break;
-                case "flash_red_eye":
-                    view.setImageResource(R.drawable.baseline_remove_red_eye_white_48);
-                    break;
-                default:
-                    // just in case??
-                    Log.e(TAG, "unknown flash value " + flash_value);
-                    view.setImageResource(R.drawable.flash_off);
-                    break;
-            }
-        }
-        else {
-            ImageButton view = main_activity.findViewById(R.id.cycle_flash);
-            view.setImageResource(R.drawable.flash_off);
-        }
-    }
-
-    public void updateFaceDetectionIcon() {
-        ImageButton view = main_activity.findViewById(R.id.face_detection);
-        boolean enabled = main_activity.getApplicationInterface().getFaceDetectionPref();
-        view.setImageResource(enabled ? R.drawable.ic_face_red_48dp : R.drawable.ic_face_white_48dp);
-        view.setContentDescription( main_activity.getResources().getString(enabled ? R.string.face_detection_disable : R.string.face_detection_enable) );
-    }
-
-    public void updateOnScreenIcons() {
-        if( MyDebug.LOG )
-            Log.d(TAG, "updateOnScreenIcons");
-        this.updateExposureLockIcon();
-        this.updateWhiteBalanceLockIcon();
-        this.updateCycleRawIcon();
-        this.updateStoreLocationIcon();
-        this.updateTextStampIcon();
-        this.updateStampIcon();
-        this.updateFocusPeakingIcon();
-        this.updateAutoLevelIcon();
-        this.updateCycleFlashIcon();
-        this.updateFaceDetectionIcon();
     }
 
     public void audioControlStarted() {
@@ -1715,15 +1488,21 @@ public class MainUI {
             Log.d(TAG, "resetExposureUIHighlights");
         ViewGroup iso_buttons_container = main_activity.findViewById(R.id.iso_buttons); // Shown when Camera API2 enabled
         View exposure_seek_bar = main_activity.findViewById(R.id.exposure_container);
-        View shutter_seekbar = main_activity.findViewById(R.id.exposure_time_seekbar);
+        /*View shutter_seekbar = main_activity.findViewById(R.id.exposure_time_seekbar);
         View iso_seekbar = main_activity.findViewById(R.id.iso_seekbar);
-        View wb_seekbar = main_activity.findViewById(R.id.white_balance_seekbar);
+        View wb_seekbar = main_activity.findViewById(R.id.white_balance_seekbar);*/
+        HorizontalWheelView shutter_wheel = main_activity.findViewById(R.id.exposure_time_wheel);
+        HorizontalWheelView iso_wheel = main_activity.findViewById(R.id.iso_wheel);
+        HorizontalWheelView wb_wheel = main_activity.findViewById(R.id.white_balance_wheel);
         // Set all lines to black
         iso_buttons_container.setBackgroundColor(Color.TRANSPARENT);
         exposure_seek_bar.setBackgroundColor(Color.TRANSPARENT);
-        shutter_seekbar.setBackgroundColor(Color.TRANSPARENT);
+        shutter_wheel.setBackgroundColor(Color.TRANSPARENT);
+        iso_wheel.setBackgroundColor(Color.TRANSPARENT);
+        wb_wheel.setBackgroundColor(Color.TRANSPARENT);
+        /*shutter_seekbar.setBackgroundColor(Color.TRANSPARENT);
         iso_seekbar.setBackgroundColor(Color.TRANSPARENT);
-        wb_seekbar.setBackgroundColor(Color.TRANSPARENT);
+        wb_seekbar.setBackgroundColor(Color.TRANSPARENT);*/
     }
 
     /**
@@ -1739,9 +1518,12 @@ public class MainUI {
         }
         ViewGroup iso_buttons_container = main_activity.findViewById(R.id.iso_buttons); // Shown when Camera API2 enabled
         View exposure_seek_bar = main_activity.findViewById(R.id.exposure_container);
-        View shutter_seekbar = main_activity.findViewById(R.id.exposure_time_seekbar);
+        /*View shutter_seekbar = main_activity.findViewById(R.id.exposure_time_seekbar);
         View iso_seekbar = main_activity.findViewById(R.id.iso_seekbar);
-        View wb_seekbar = main_activity.findViewById(R.id.white_balance_seekbar);
+        View wb_seekbar = main_activity.findViewById(R.id.white_balance_seekbar);*/
+        HorizontalWheelView shutter_wheel = main_activity.findViewById(R.id.exposure_time_wheel);
+        HorizontalWheelView iso_wheel = main_activity.findViewById(R.id.iso_wheel);
+        HorizontalWheelView wb_wheel = main_activity.findViewById(R.id.white_balance_wheel);
         // Our order for lines is:
         // - ISO buttons
         // - ISO slider
@@ -1755,23 +1537,35 @@ public class MainUI {
         if (selectNext) {
             if (mExposureLine == 0 && !iso_buttons_container.isShown())
                 mExposureLine++;
-            if (mExposureLine == 1 && !iso_seekbar.isShown())
+            /*if (mExposureLine == 1 && !iso_seekbar.isShown())
                 mExposureLine++;
             if (mExposureLine == 2 && !shutter_seekbar.isShown())
+                mExposureLine++;*/
+            if (mExposureLine == 1 && !iso_wheel.isShown())
+                mExposureLine++;
+            if (mExposureLine == 2 && !shutter_wheel.isShown())
                 mExposureLine++;
             if ((mExposureLine == 3) && !exposure_seek_bar.isShown())
                 mExposureLine++;
-            if ((mExposureLine == 4) && !wb_seekbar.isShown())
+            /*if ((mExposureLine == 4) && !wb_seekbar.isShown())
+                mExposureLine++;*/
+            if ((mExposureLine == 4) && !wb_wheel.isShown())
                 mExposureLine++;
         } else {
             // Select previous
-            if (mExposureLine == 4 && !wb_seekbar.isShown())
+            /*if (mExposureLine == 4 && !wb_seekbar.isShown())
+                mExposureLine--;*/
+            if (mExposureLine == 4 && !wb_wheel.isShown())
                 mExposureLine--;
             if (mExposureLine == 3 && !exposure_seek_bar.isShown())
                 mExposureLine--;
-            if (mExposureLine == 2 && !shutter_seekbar.isShown())
+            /*if (mExposureLine == 2 && !shutter_seekbar.isShown())
                 mExposureLine--;
             if (mExposureLine == 1 && !iso_seekbar.isShown())
+                mExposureLine--;*/
+            if (mExposureLine == 2 && !shutter_wheel.isShown())
+                mExposureLine--;
+            if (mExposureLine == 1 && !iso_wheel.isShown())
                 mExposureLine--;
             if (mExposureLine == 0 && !iso_buttons_container.isShown())
                 mExposureLine--;
@@ -1786,18 +1580,34 @@ public class MainUI {
         if (mExposureLine == 0) {
             iso_buttons_container.setBackgroundColor(highlightColor);
             //iso_buttons_container.setAlpha(0.5f);
-        } else if (mExposureLine == 1) {
+        }
+        /*else if (mExposureLine == 1) {
             iso_seekbar.setBackgroundColor(highlightColor);
             //iso_seekbar.setAlpha(0.5f);
-        } else if (mExposureLine == 2) {
+        }
+        else if (mExposureLine == 2) {
             shutter_seekbar.setBackgroundColor(highlightColor);
             //shutter_seekbar.setAlpha(0.5f);
-        } else if (mExposureLine == 3) { //
+        }
+        else if (mExposureLine == 3) { //
             exposure_seek_bar.setBackgroundColor(highlightColor);
             //exposure_seek_bar.setAlpha(0.5f);
-        } else if (mExposureLine == 4) {
+        }
+        else if (mExposureLine == 4) {
             wb_seekbar.setBackgroundColor(highlightColor);
             //wb_seekbar.setAlpha(0.5f);
+        }*/
+        else if (mExposureLine == 1) {
+            iso_wheel.setBackgroundColor(highlightColor);
+        }
+        else if (mExposureLine == 2) {
+            shutter_wheel.setBackgroundColor(highlightColor);
+        }
+        else if (mExposureLine == 3) { //
+            exposure_seek_bar.setBackgroundColor(highlightColor);
+        }
+        else if (mExposureLine == 4) {
+            wb_wheel.setBackgroundColor(highlightColor);
         }
     }
 
@@ -1826,10 +1636,12 @@ public class MainUI {
                 nextIsoItem(false);
                 break;
             case 1:
-                changeSeekbar(R.id.iso_seekbar, 10);
+                //changeSeekbar(R.id.iso_seekbar, 10);
+                changeWheel(R.id.iso_wheel, 10);
                 break;
             case 2:
-                changeSeekbar(R.id.exposure_time_seekbar, 5);
+                //changeSeekbar(R.id.exposure_time_seekbar, 5);
+                changeWheel(R.id.exposure_time_wheel, 5);
                 break;
             case 3:
                 //changeSeekbar(R.id.exposure_seekbar, 1);
@@ -1837,7 +1649,8 @@ public class MainUI {
                 main_activity.changeExposure(1);
                 break;
             case 4:
-                changeSeekbar(R.id.white_balance_seekbar, 3);
+                //changeSeekbar(R.id.white_balance_seekbar, 3);
+                changeSeekbar(R.id.white_balance_wheel, 3);
                 break;
         }
     }
@@ -1850,10 +1663,12 @@ public class MainUI {
                 nextIsoItem(true);
                 break;
             case 1:
-                changeSeekbar(R.id.iso_seekbar, -10);
+                //changeSeekbar(R.id.iso_seekbar, -10);
+                changeWheel(R.id.iso_wheel, -10);
                 break;
             case 2:
-                changeSeekbar(R.id.exposure_time_seekbar, -5);
+                //changeSeekbar(R.id.exposure_time_seekbar, -5);
+                changeWheel(R.id.exposure_time_wheel, -5);
                 break;
             case 3:
                 //changeSeekbar(R.id.exposure_seekbar, -1);
@@ -1861,7 +1676,8 @@ public class MainUI {
                 main_activity.changeExposure(-1);
                 break;
             case 4:
-                changeSeekbar(R.id.white_balance_seekbar, -3);
+                //changeSeekbar(R.id.white_balance_seekbar, -3);
+                changeSeekbar(R.id.white_balance_wheel, -3);
                 break;
         }
     }
@@ -1949,16 +1765,20 @@ public class MainUI {
         }
         else if( mExposureLine == 1 ) {
             // ISO seek bar - change color
-            View seek_bar = main_activity.findViewById(R.id.iso_seekbar);
+            /*View seek_bar = main_activity.findViewById(R.id.iso_seekbar);
             //seek_bar.setAlpha(0.1f);
-            seek_bar.setBackgroundColor(highlightColorExposureUIElement);
+            seek_bar.setBackgroundColor(highlightColorExposureUIElement);*/
+            View wheel = main_activity.findViewById(R.id.iso_wheel);
+            wheel.setBackgroundColor(highlightColorExposureUIElement);
             mSelectingExposureUIElement = true;
         }
         else if( mExposureLine == 2 ) {
             // ISO seek bar - change color
-            View seek_bar = main_activity.findViewById(R.id.exposure_time_seekbar);
+            /*View seek_bar = main_activity.findViewById(R.id.exposure_time_seekbar);
             //seek_bar.setAlpha(0.1f);
-            seek_bar.setBackgroundColor(highlightColorExposureUIElement);
+            seek_bar.setBackgroundColor(highlightColorExposureUIElement);*/
+            View wheel = main_activity.findViewById(R.id.exposure_time_wheel);
+            wheel.setBackgroundColor(highlightColorExposureUIElement);
             mSelectingExposureUIElement = true;
         }
         else if ( mExposureLine == 3 ) {
@@ -1970,9 +1790,11 @@ public class MainUI {
         }
         else if( mExposureLine == 4 ) {
             // Manual white balance
-            View container = main_activity.findViewById(R.id.white_balance_seekbar);
+            /*View container = main_activity.findViewById(R.id.white_balance_seekbar);
             //container.setAlpha(0.1f);
-            container.setBackgroundColor(highlightColorExposureUIElement);
+            container.setBackgroundColor(highlightColorExposureUIElement);*/
+            View wheel = main_activity.findViewById(R.id.white_balance_wheel);
+            wheel.setBackgroundColor(highlightColorExposureUIElement);
             mSelectingExposureUIElement = true;
         }
     }
@@ -2069,6 +1891,9 @@ public class MainUI {
     public void setupExposureUI() {
         if( MyDebug.LOG )
             Log.d(TAG, "setupExposureUI");
+
+        main_activity.enableExposureOnBackPressedCallback(true); // so that back button will close the exposure UI instead of exiting the application
+
         test_ui_buttons.clear();
         final SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
         final Preview preview = main_activity.getPreview();
@@ -2198,8 +2023,9 @@ public class MainUI {
                             //preview.setISO(iso);
                             //updateSelectedISOButton();
                             // rather than set ISO directly, we move the seekbar, and the ISO will be changed via the seekbar listener
-                            SeekBar iso_seek_bar = main_activity.findViewById(R.id.iso_seekbar);
-                            main_activity.getManualSeekbars().setISOProgressBarToClosest(iso_seek_bar, iso);
+                            //SeekBar iso_seek_bar = main_activity.findViewById(R.id.iso_seekbar);
+                            HorizontalWheelView iso_wheel = main_activity.findViewById(R.id.iso_wheel);
+                            main_activity.getManualSeekbars().setISOProgressBarToClosest(null, iso_wheel, iso);
                         }
                     }
                 }
@@ -2227,12 +2053,15 @@ public class MainUI {
             // with Camera2 API, when using manual ISO we instead show sliders for ISO range and exposure time
             if( main_activity.getPreview().supportsISORange() ) {
                 manual_exposure_seek_bar.setVisibility(View.VISIBLE);
-                SeekBar exposure_time_seek_bar = main_activity.findViewById(R.id.exposure_time_seekbar);
+                //SeekBar exposure_time_seek_bar = main_activity.findViewById(R.id.exposure_time_seekbar);
+                HorizontalWheelView exposure_time_wheel = main_activity.findViewById(R.id.exposure_time_wheel);
                 if( main_activity.getPreview().supportsExposureTime() ) {
-                    exposure_time_seek_bar.setVisibility(View.VISIBLE);
+                    //exposure_time_seek_bar.setVisibility(View.VISIBLE);
+                    exposure_time_wheel.setVisibility(View.VISIBLE);
                 }
                 else {
-                    exposure_time_seek_bar.setVisibility(View.GONE);
+                    //exposure_time_seek_bar.setVisibility(View.GONE);
+                    exposure_time_wheel.setVisibility(View.GONE);
                 }
             }
             else {
@@ -2359,9 +2188,31 @@ public class MainUI {
         }
     }
 
+    public void changeWheel(int wheelId, int change) {
+        if( MyDebug.LOG )
+            Log.d(TAG, "changeSeekbar: " + change);
+        HorizontalWheelView wheel = main_activity.findViewById(wheelId);
+        int value = wheel.getProgress();
+        int new_value = value + change;
+        if( new_value < 0 )
+            new_value = 0;
+        else if( new_value > wheel.getMax() )
+            new_value = wheel.getMax();
+        if( MyDebug.LOG ) {
+            Log.d(TAG, "value: " + value);
+            Log.d(TAG, "new_value: " + new_value);
+            Log.d(TAG, "max: " + wheel.getMax());
+        }
+        if( new_value != value ) {
+            wheel.setProgress(new_value);
+        }
+    }
+
     /** Closes the exposure UI.
      */
     public void closeExposureUI() {
+        main_activity.enableExposureOnBackPressedCallback(false);
+
         ImageButton image_button = main_activity.findViewById(R.id.exposure);
         image_button.setImageResource(R.drawable.ic_exposure_white_48dp);
 
@@ -2385,7 +2236,7 @@ public class MainUI {
         String flash_value = main_activity.getPreview().getCurrentFlashValue();
         if( MyDebug.LOG )
             Log.d(TAG, "flash_value: " + flash_value);
-        if( main_activity.getMainUI().showCycleFlashIcon() ) {
+        if( main_activity.getMainUI().getOnScreenIcons().showCycleFlashIcon() ) {
             popup.setImageResource(R.drawable.popup);
         }
         else if( flash_value != null && flash_value.equals("flash_off") ) {
@@ -2650,8 +2501,7 @@ public class MainUI {
 
         {
             // prevent popup being transparent
-            popup_container.setBackgroundColor(Color.BLACK);
-            popup_container.setAlpha(0.9f);
+            popup_container.setBackgroundColor(Color.argb(230, 0, 0, 0));
         }
 
         if( popup_view == null ) {
@@ -3342,6 +3192,26 @@ public class MainUI {
 
     View getTopIcon() {
         return this.top_icon;
+    }
+
+    /** Performs haptic feedback, if allowed by settings.
+     */
+    public static long performHapticFeedback(View view, long last_haptic_time) {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(view.getContext());
+        if( sharedPreferences.getBoolean(PreferenceKeys.AllowHapticFeedbackPreferenceKey, true) ) {
+            long time_ms = System.currentTimeMillis();
+            if( time_ms > last_haptic_time + 16 ) {
+                last_haptic_time = time_ms;
+                // SEGMENT_TICK or SEGMENT_TICK doesn't work on Galaxy S24+ at least, even though on Android 14!
+                /*if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ) {
+                    seekBar.performHapticFeedback(HapticFeedbackConstants.SEGMENT_FREQUENT_TICK);
+                }
+                else*/ {
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                }
+            }
+        }
+        return last_haptic_time;
     }
 
     // for testing

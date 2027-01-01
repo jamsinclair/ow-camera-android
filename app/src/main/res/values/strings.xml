@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Camera Effects</string>
     <string name="preference_auto_stabilise">Auto-level</string>
-    <string name="preference_auto_stabilise_summary">Images will be rotated so they are automatically level (photos only) (slower to take photos, and may fail on devices with too low memory)</string>
     <string name="preference_color_effect">Apply a color effect</string>
     <string name="preference_color_effect_summary">Applies the selected color effect to the photo</string>
     <string name="preference_scene_mode">Apply a scene mode</string>
@@ -177,9 +176,9 @@
     <string name="preference_quality_summary">Set the image quality of saved JPEG or WebP photo images (default value is 90%%). Has no effect for PNG image format.\n%s</string> <!-- '%' is encoded as '%%' - a single % can crash devices, and this isn't picked up by Android Lint! -->
     <string name="preference_raw">RAW</string>
     <string name="preference_location">Store location data (Geotagging)</string>
-    <string name="preference_location_summary">Store GPS location data in the photos/videos (for photos, location data can only be stored in JPEG and DNG formats)</string>
+    <string name="preference_location_summary">Store GPS location data in the photos/videos</string>
     <string name="preference_gps_direction">Store compass direction</string>
-    <string name="preference_gps_direction_summary">Store GPS compass direction in the photos (JPEG formats only)</string>
+    <string name="preference_gps_direction_summary">Store GPS compass direction in the photos, for non-RAW (JPEG/etc) images only</string>
     <string name="preference_require_location">Require location data</string>
     <string name="preference_require_location_summary">If location data is enabled, only take photo/video if location data is available</string>
     <string name="preference_stamp">Stamp photos</string>
@@ -226,8 +225,6 @@
     <string name="preference_category_online">Misc</string>
     <string name="preference_online_help">Online help</string>
     <string name="preference_online_help_summary">Launch the OW Camera 2 for Pebble website in your browser</string>
-    <string name="preference_use_camera2">Use Camera2 API</string>
-    <string name="preference_use_camera2_summary">Enables extra features such as manual modes for exposure, focus, white balance, along with RAW (if supported by the device), but may not work properly on all devices (will cause a restart)</string>
     <string name="preference_about">About</string>
     <string name="preference_about_summary">App and debug information</string>
     <string name="preference_reset">Reset settings</string>
@@ -276,11 +273,10 @@
 
     <string name="audio_control_start">Start audio listening</string>
     <string name="audio_control_stop">Stop audio listening</string>
-    <string name="speech_recognizer_started">Say \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
     <string name="audio_listener_started">Make a loud noise</string>
 
     <string name="auto_stabilise_info">Auto-level will automatically rotate photos so that they appear level.\n\nNote that this means images will come out a slightly lower resolution (due to the rotation and cropping that\'s required).</string>
-    <string name="raw_info">DNG files contain the full uncompressed and unprocessed information from your camera.\n\nNote that some gallery apps don\'t recognise DNG files. DNG images can be used with specialised image editors.\n\nNote that various processing options such as "Stamp photos" and "Auto-level" will only apply to the non-DNG (JPEG/etc) images, and not the DNG images.</string>
+    <string name="raw_info">DNG files contain the full uncompressed and unprocessed information from your camera.\n\nNote that some gallery apps don\'t recognise DNG files. DNG images can be used with specialised image editors.\n\nNote that various processing options such as \"Stamp photos\" and \"Auto-level\" will only apply to the non-DNG (JPEG/etc) images, and not the DNG images.</string>
     <string name="hdr_info">HDR mode is useful for shots with a large variation in brightness. It works by taking multiple shots at different exposures, and combining them to create the final image.\n\nNote that HDR is not suitable for scenes with fast movement, and may result in less accurate color reproduction.\n\nTaking photos in HDR mode will be slower.</string>
 
     <string name="dont_show_again">Don\'t show again</string>
@@ -304,11 +300,9 @@
     <string name="permission_rationale_camera">Camera permission is required to enable the camera</string>
     <string name="permission_rationale_storage">Storage read/write permission is required to save resultant files such as photos or videos</string>
     <string name="permission_rationale_record_audio">Microphone permission is required to record video with audio, as well as use the \"Audio control\" options</string>
-    <string name="permission_rationale_location">Location permission is required for geotagging (storing location data in
-        photos and videos, including stamp and subtitles options). Location permission is also required (at least for Android 11 and earlier) for connecting to Bluetooth LE remote control devices.</string>
+    <string name="permission_rationale_location">Location permission is required for geotagging (storing location data in photos and videos, including stamp and subtitles options).</string>
 
-    <string name="preference_category_photo_debugging">Debugging options</string>
-    <string name="preference_category_video_debugging">Debugging options</string>
+    <string name="preference_category_debugging">Debugging options</string>
     <string name="preference_camera2_fake_flash">Use alternative flash method</string>
     <string name="preference_camera2_fake_flash_summary">Enable this if your device has buggy flash behaviour with Camera2 API</string>
 
@@ -454,11 +448,11 @@
 
     <string name="preference_video_fps_default">Default</string>
 
-    <string name="preference_category_exif_tags">Custom EXIF tags</string>
+    <string name="preference_category_exif_tags">Custom Exif tags</string>
     <string name="preference_exif_artist">Artist</string>
-    <string name="preference_exif_artist_summary">Text to store in the image metadata for the "artist" tag  (JPEG formats only). (Leave blank for none.)</string>
+    <string name="preference_exif_artist_summary">Text to store in the image metadata for the \"artist\" tag, for non-RAW (JPEG/etc) images only. (Leave blank for none.)</string>
     <string name="preference_exif_copyright">Copyright</string>
-    <string name="preference_exif_copyright_summary">Text to store in the image metadata for the "copyright" tag  (JPEG formats only). (Leave blank for none.)</string>
+    <string name="preference_exif_copyright_summary">Text to store in the image metadata for the \"copyright\" tag, for non-RAW (JPEG/etc) images. (Leave blank for none.)</string>
 
     <string name="processing">Processing…</string>
 
@@ -705,7 +699,7 @@
     <string name="preference_audio_noise_control_sensitivity_m3">-3 (low sensitivity)</string>
 
     <string name="preference_hdr_contrast_enhancement">HDR contrast enhancement</string>
-    <string name="preference_hdr_contrast_enhancement_summary">When to use a contrast enhancement algorithm for HDR. This can improve the appearance in cases where there is a very high dynamic range in the scene, and also gives a "HDR look" to the results.\n%s</string>
+    <string name="preference_hdr_contrast_enhancement_summary">When to use a contrast enhancement algorithm for HDR. This can improve the appearance in cases where there is a very high dynamic range in the scene, and also gives a \"HDR look\" to the results.\n%s</string>
     <string name="preference_hdr_contrast_enhancement_off">Off</string>
     <string name="preference_hdr_contrast_enhancement_smart">Smart</string>
     <string name="preference_hdr_contrast_enhancement_always">Always</string>
@@ -804,12 +798,6 @@
 
     <string name="preference_remote_type_kraken" translatable="false">Kraken</string>
 
-    <string name="preference_stamp_geo_address">Use addresses</string>
-    <!-- preference_stamp_geo_address_summary defined below -->
-    <string name="preference_stamp_geo_address_both">Display address if possible, in addition to GPS coords</string>
-    <string name="preference_stamp_geo_address_prefer">Prefer address to GPS coords</string>
-    <string name="preference_stamp_geo_address_no">Don\'t display address</string>
-
     <string name="preference_show_store_location">Show store location data icon</string>
     <string name="preference_show_store_location_summary">Whether to show an on-screen icon for enabling or disabling location data (geotagging)</string>
     <string name="preference_location_enable">Store location data</string>
@@ -853,10 +841,10 @@
     <string name="preference_show_cycle_flash_summary">Whether to show an on-screen icon for cycling through the flash options, instead of displaying flash options on the popup menu. Note that torch is not available if using this icon.</string>
 
     <string name="preference_raw_expo_bracketing">Allow RAW for expo bracketing</string>
-    <string name="preference_raw_expo_bracketing_summary">Whether the RAW option should also apply for expo bracketing photo mode (or for HDR mode when \"Save all images for HDR mode\" is enabled). If this option is disabled, only non-DNG (JPEG/etc) images will be saved in those photo modes.</string>
+    <string name="preference_raw_expo_bracketing_summary">Whether the RAW option should also apply for expo bracketing photo mode (or for HDR mode when \"Save all images for HDR mode\" is enabled). If this option is disabled, only non-RAW (JPEG/etc) images will be saved in those photo modes.</string>
 
     <string name="preference_raw_focus_bracketing">Allow RAW for focus bracketing</string>
-    <string name="preference_raw_focus_bracketing_summary">Whether the RAW option should also apply for focus bracketing photo mode. If this option is disabled, only non-DNG (JPEG/etc) images will be saved in focus bracketing photo modes.</string>
+    <string name="preference_raw_focus_bracketing_summary">Whether the RAW option should also apply for focus bracketing photo mode. If this option is disabled, only non-RAW (JPEG/etc) images will be saved in focus bracketing photo modes.</string>
 
     <string name="cycle_raw">Cycle RAW modes</string>
     <string name="preference_show_cycle_raw">Show RAW icon</string>
@@ -868,8 +856,6 @@
     <string name="preference_stamp_style_shadowed">Shadowed text</string>
     <string name="preference_stamp_style_plain">Plain text</string>
     <string name="preference_stamp_style_background">Text with shaded background</string>
-
-    <string name="image_saving_notification">Saving images…</string>
 
     <string name="finish_panorama">Finish panorama</string>
     <string name="cancel_panorama">Cancel panorama</string>
@@ -892,7 +878,7 @@
 
     <string name="exposure_compensation_seekbar">Seekbar to change exposure compensation</string>
 
-    <string name="preference_image_format_summary">Select the file format used for saving photos. This affects \"standard\" (not RAW) photos. Only JPEG formats support saving Exif metadata. Ultra HDR not supported for NR, HDR, Pano, X- modes. Note that PNG format is not truly lossless, instead it is converted from a JPEG at 100%% quality.\n%s</string>
+    <string name="preference_image_format_summary">Select the file format used for saving photos. This affects \"standard\" (not RAW) photos. Ultra HDR not supported for NR, HDR, Pano, X- modes. Note that PNG format is not truly lossless, instead it is converted from a JPEG at 100%% quality.\n%s</string> <!-- '%' is encoded as '%%' - a single % can crash devices, and this isn't picked up by Android Lint! -->
 
     <string name="preference_camera_api">Camera API</string>
     <string name="preference_camera_api_summary">Select Camera2 API to enable extra features such as manual modes for exposure, focus, white balance, along with RAW (if supported by the device). Changing the API will cause a restart.\n%s</string>
@@ -971,13 +957,12 @@
     <string name="error_features_slow_motion">Slow motion</string>
 
     <string name="preference_comment_ypr">Store yaw, pitch and roll</string>
-    <string name="preference_comment_ypr_summary">Store the yaw, pitch and roll of the device in the photo\'s Exif user comment (JPEG formats only)</string>
+    <string name="preference_comment_ypr_summary">Store the yaw, pitch and roll of the device in the photo\'s Exif user comment, for non-RAW (JPEG/etc) images only</string>
 
     <string name="array_seekbar_preference_seekbar">Seekbar to change current preference value</string>
 
     <string name="preference_audio_control_none">None</string>
     <string name="preference_audio_control_noise">Loud noise</string>
-    <string name="preference_audio_control_voice">Voice command: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
     <string name="preference_camera2_dummy_capture_hack">Enable dummy capture HDR/expo fix</string>
     <string name="preference_camera2_dummy_capture_hack_summary">Try enabling this if your device has problems when taking photos with HDR or Expo photo modes (if expo images come out with same exposures). Only relevant if fast HDR/expo option below is also enabled.</string>
@@ -1003,10 +988,10 @@
     <string name="preference_hdr_tonemapping_default">Default</string>
     <string name="preference_hdr_tonemapping_aces" translatable="false">ACES</string>
 
-    <string name="preference_remove_device_exif">Remove device EXIF data</string>
-    <string name="preference_remove_device_exif_summary">Whether to remove device EXIF metadata from JPEG photos. This will not remove exif tags applied by other settings that apply EXIF metadata (e.g. location/geotagging). Those other options are independent and will override this setting. RAW/DNG and videos are not affected.\n%s</string>
-    <string name="preference_remove_device_exif_off">Don\'t remove device EXIF data</string>
-    <string name="preference_remove_device_exif_on">Remove device EXIF data</string>
+    <string name="preference_remove_device_exif">Remove device Exif data</string>
+    <string name="preference_remove_device_exif_summary">Whether to remove device Exif metadata from non-RAW (JPEG/etc) photos. This will not remove Exif tags applied by other settings that apply Exif metadata (e.g. location/geotagging). Those other options are independent and will override this setting. RAW/DNG and videos are not affected.\n%s</string>
+    <string name="preference_remove_device_exif_off">Don\'t remove device Exif data</string>
+    <string name="preference_remove_device_exif_on">Remove device Exif data</string>
     <string name="preference_remove_device_exif_keep_datetime">Remove except date/time</string>
 
     <string name="choose_camera">Choose camera:</string>
@@ -1034,11 +1019,33 @@
     <string name="preference_allow_haptic_feedback">Allow vibration feedback</string>
     <string name="preference_allow_haptic_feedback_summary">Whether to allow haptic vibration feedback, for example when adjusting some controls. Note this also requires touch interactions to be enabled in your device\'s settings.</string>
 
+    <string name="cycle_lock_orientation">Cycle lock orientation</string>
+    <string name="preference_show_cycle_lock_orientation">Show lock orientation icon</string>
+    <string name="preference_show_cycle_lock_orientation_summary">Whether to show an on-screen icon for cycling through locking the photo/video orientation to portrait or landscape.</string>
+
+    <string name="preference_show_preview_shots">Show preview shots icon</string>
+    <string name="preference_show_preview_shots_summary">Whether to show an on-screen icon for enabling or disabling preview shots</string>
+    <string name="preview_shots_enable">Enable preview shots</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) -->
+    <string name="preview_shots_disable">Disable preview shots</string> <!-- for "ContentDescription" (used for accessibility, e.g., Google Talkback) -->
+    <string name="preview_shots_enabled">Preview shots enabled</string>
+    <string name="preview_shots_disabled">Preview shots disabled</string>
+
+    <string name="preference_gallery">Gallery</string>
+    <string name="preference_gallery_summary">The thumbnail icon opens a gallery app installed on your device. If your preferred gallery app does not show as an option, try changing this option.\n%s</string>
+    <string name="preference_gallery_include_legacy">Default</string>
+    <string name="preference_gallery_exclude_legacy">Exclude legacy</string>
+    <string name="preference_gallery_all_editors">Include editors</string>
+
+    <string name="preference_remote_video_mode">Remote control action during video recording</string>
+    <string name="preference_remote_video_mode_standard">Standard (start/stop video)</string>
+    <string name="preference_remote_video_mode_pause">Pause/resume video</string>
+
     <!-- The following strings should not be translated (and shouldn't be included in language-specific strings.xml), in case they need updating -->
 
     <string name="preference_privacy_policy" translatable="false">Privacy policy</string>
     <string name="preference_privacy_policy_summary" translatable="false">Tap to display privacy policy</string>
     <string name="preference_privacy_policy_online" translatable="false">Online privacy policy</string>
+    <!-- Pebble Changes Start -->
     <string name="preference_privacy_policy_text" translatable="false"> <!-- if changing this, remember to consider if the online privacy policy needs updating -->
         <!-- now interpreted as HTML so that we can have the mailto link, for the contact that's needed for Google Play policies! -->
         <!-- be careful of rewording/removing bits, as some things here may be required for Google Play policies -->
@@ -1049,9 +1056,10 @@
         &lt;br/&gt;Location permission is requested in order to deliver the optional geotagging features (for photos and videos,
         including stamp and subtitles options).
         When relevant option(s) are enabled, your device location will be stored in photo/video/subtitle files.
-        &lt;br/&gt;Bluetooth permissions are used to allow the optional feature to discover and connect to Bluetooth LE remote control devices;
-        the Bluetooth remote control feature also requires location permission (on Android 11 or earlier) or
-        Nearby Devices permission (on Android 12 or later).
+        &lt;br/&gt;Bluetooth and Nearby Devices permissions are used to allow the optional feature to discover and connect to Bluetooth LE remote control devices.
+        &lt;br/&gt;When you use the Pebble watch app, OW Camera 2 for Pebble sends camera preview images to your watch
+        through the Pebble app on your phone, so you can see the preview and control the camera remotely.
+        These images are not sent to me. The Pebble app has its own privacy policy.
         &lt;br/&gt;Resultant data such as photos or videos can be shared with
         other apps if you use the share option in OW Camera 2 for Pebble, or when OW Camera 2 for Pebble is called by
         another app on your device, or when you use the Storage Access Framework option to save
@@ -1064,10 +1072,13 @@
         &lt;br/&gt;If you have inquiries about my privacy policy, please contact me by email at
         &lt;a href=\"mailto:jamsinclairnz+owcameraandroid@gmail.com?subject=OW%20Camera%202%20for%20Pebble%20privacy%20policy\"&gt;jamsinclairnz+owcameraandroid@gmail.com&lt;/a&gt;.
     </string>
+    <!-- Pebble Changes End -->
 
     <string name="preference_screen_licences" translatable="false">Open Source licences</string>
+    <!-- Pebble Changes Start -->
     <string name="preference_licence_open_camera" translatable="false">OW Camera 2 for Pebble</string>
-    <string name="preference_licence_open_camera_text" translatable="false">OW Camera 2 for Pebble is © 2026 jamsinclair, released under the GPL v3 or later. Tap here for full licence text and terms of service.</string>
+    <string name="preference_licence_open_camera_text" translatable="false">OW Camera 2 for Pebble is based on OpenCamera, © 2013–2026 Mark Harman. Modifications © 2026 jamsinclair. Released under the GPL v3 or later. Tap here for full licence text and terms of service.</string>
+    <!-- Pebble Changes End -->
     <string name="preference_licence_androidx" translatable="false">AndroidX libraries</string>
     <string name="preference_licence_androidx_text" translatable="false">OW Camera 2 for Pebble uses the AndroidX/Jetpack libraries
         under the Apache license version 2.0. Tap here for full licence text.</string>
@@ -1083,20 +1094,28 @@
     <string name="preference_licence_online_text" translatable="false">Please tap here for full online licensing information (opens in your browser).</string>
 
     <!-- There's no point translating the What's New text (and shouldn't be included in language-specific strings.xml) - it'll be updated constantly, and change each version -->
+    <!-- Pebble Changes Start -->
     <string name="whats_new_text" translatable="false">
         <small>[This dialog is shown when OW Camera 2 for Pebble is updated. You can disable it under
             Settings/On screen GUI/Show What\'s New dialog.]</small>
-        \n\n<b>v1.0.0:</b>\n
+        \n\n<b>v2.1.0:</b>\n
         <ul>
-            <li>Initial release of OW Camera 2 for Pebble on Google Play Store, based on OpenCamera 1.5.5.</li>
-            <li>Adds support for Pebble smartwatches remote shutter control.</li>
+            <li>Preview and shutter now work when your watch and phone clocks don\'t match.\n</li>
+            <li>Now based on OpenCamera 1.57.1.\n</li>
         </ul>
     </string>
+    <!-- Pebble Changes End -->
 
     <!-- Pebble Strings -->
+    <string name="preference_show_pebble_watch">Show Pebble Watch icon</string>
+    <string name="preference_show_pebble_watch_summary">Whether to show an on-screen icon for opening the Pebble Watch app. The watch can still control the camera when this is hidden</string>
     <string name="pebble_watch">Pebble Watch Connected</string>
     <string name="pebble_app_open">Opening Pebble Watch App</string>
     <string name="pebble_app_open_failed">Failed to open app on Pebble Watch</string>
     <string name="pebble_connected">Pebble Watch Connected</string>
     <string name="pebble_disconnected">Pebble Watch Disconnected</string>
+    <string name="preference_filename_date_format">Date format for filename</string>
+    <string name="preference_filename_date_format_date_time">Date and time (20261231_153000)</string>
+    <string name="preference_filename_date_format_date_only">Date and daily number (2026-12-31_001)</string>
+    <string name="preference_filename_date_format_unix_time">Unix time in seconds (1798731000)</string>
 </resources>

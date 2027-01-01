@@ -73,7 +73,6 @@
 
     <string name="preference_category_camera_effects">카메라 효과</string>
     <string name="preference_auto_stabilise">자동 안정화</string>
-    <string name="preference_auto_stabilise_summary">이미지가 회전되어 자동적으로 수평을 맞추게 됩니다 (사진 전용) (촬영이 느려질 수 있으며 메모리가 적은 기기에서는 실패할 수 있습니다)</string>
     <string name="preference_color_effect">색상 효과 적용</string>
     <string name="preference_color_effect_summary">선택한 색상 효과를 사진에 적용합니다</string>
     <string name="preference_scene_mode">장면 모드 적용</string>
@@ -187,8 +186,6 @@
 
     <string name="preference_category_online">기타</string>
     <string name="preference_online_help">온라인 도움말</string>
-    <string name="preference_use_camera2">Camera2 API 사용</string>
-    <string name="preference_use_camera2_summary">안드로이드 5 버전의 Camera2 API - 부가 기능들을 지원하지만 아직 실험적입니다 (재시작됨)</string>
     <string name="preference_about">오픈 카메라에 대해서</string>
     <string name="preference_about_summary">앱 및 디버그 정보</string>
     <string name="preference_reset">설정 초기화</string>

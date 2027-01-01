@@ -5,13 +5,14 @@ import junit.framework.TestSuite;
 
 public class MultiCameraTests {
     // Tests to run specifically on devices where MainActivity.isMultiCamEnabled() returns true.
+    // UPDATE: now deprecated, replaced with MultiCameraInstrumentedTests.
     public static Test suite() {
         TestSuite suite = new TestSuite(MainTests.class.getName());
 
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testIconsAgainstCameras"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoFrontCameraAll"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoFrontCamera"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoFrontCameraMulti"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testIconsAgainstCameras"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoFrontCameraAll"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoFrontCamera"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoFrontCameraMulti"));
 
         return suite;
     }

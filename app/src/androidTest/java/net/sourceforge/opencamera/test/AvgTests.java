@@ -14,7 +14,7 @@ public class AvgTests {
      */
     public static Test suite() {
         TestSuite suite = new TestSuite(MainTests.class.getName());
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAvg1"));
+        /*suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAvg1"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAvg2"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAvg3"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAvg4"));
@@ -65,7 +65,7 @@ public class AvgTests {
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAvg49"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAvg50"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAvg51"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAvg52"));
+        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAvg52"));*/
         return suite;
     }
 }

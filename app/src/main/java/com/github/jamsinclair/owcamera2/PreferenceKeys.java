@@ -181,6 +181,8 @@ public class PreferenceKeys {
 
     public static final String RemoteType = "preference_remote_type";
 
+    public static final String RemoteVideoMode = "preference_remote_video_mode";
+
     public static final String WaterType = "preference_water_type";
 
     //public static final String BackgroundPhotoSavingPreferenceKey = "preference_background_photo_saving";
@@ -239,11 +241,19 @@ public class PreferenceKeys {
 
     public static final String SaveIncludeMillisecondsPreferenceKey = "preference_save_include_milliseconds";
 
+    // Pebble Changes Start
+    public static final String FilenameDateFormatPreferenceKey = "preference_filename_date_format";
+    // Pebble Changes End
+
     public static final String ShowZoomSliderControlsPreferenceKey = "preference_show_zoom_slider_controls";
 
     public static final String ShowTakePhotoPreferenceKey = "preference_show_take_photo";
 
     public static final String ShowFaceDetectionPreferenceKey = "preference_show_face_detection";
+
+    public static final String ShowCycleLockOrientationPreferenceKey = "preference_show_cycle_lock_orientation";
+
+    public static final String ShowPreviewShotsPreferenceKey = "preference_show_preview_shots";
 
     public static final String ShowCycleFlashPreferenceKey = "preference_show_cycle_flash";
 
@@ -262,6 +272,10 @@ public class PreferenceKeys {
     public static final String ShowWhiteBalanceLockPreferenceKey = "preference_show_white_balance_lock";
 
     public static final String ShowExposureLockPreferenceKey = "preference_show_exposure_lock";
+
+    // Pebble Changes Start
+    public static final String ShowPebbleWatchPreferenceKey = "preference_show_pebble_watch";
+    // Pebble Changes End
 
     public static final String ShowZoomPreferenceKey = "preference_show_zoom";
 
@@ -383,4 +397,6 @@ public class PreferenceKeys {
 
     public static final String ImmersiveModePreferenceKey = "preference_immersive_mode";
     public static final String AddYPRToComments="preference_comment_ypr";
+
+    public static final String GalleryPreferenceKey = "preference_gallery";
 }

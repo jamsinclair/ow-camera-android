@@ -82,6 +82,7 @@
         android:key="preference_lock_orientation"
         android:title="@string/preference_lock_orientation"
         android:summary="@string/preference_lock_orientation_summary"
+        android:icon="@drawable/mobile_unlock_48px"
         android:entries="@array/preference_lock_orientation_entries"
         android:entryValues="@array/preference_lock_orientation_values"
         android:defaultValue="none"
@@ -127,6 +128,17 @@
         android:inputType="text"
         android:defaultValue="VID_"
         />
+
+    <!-- Pebble Changes Start -->
+    <ListPreference
+        android:key="preference_filename_date_format"
+        android:title="@string/preference_filename_date_format"
+        android:summary="%s"
+        android:entries="@array/preference_filename_date_format_entries"
+        android:entryValues="@array/preference_filename_date_format_values"
+        android:defaultValue="date_time"
+        />
+    <!-- Pebble Changes End -->
 
     <ListPreference
         android:key="preference_save_zulu_time"
@@ -177,5 +189,22 @@
         android:title="@string/preference_calibrate_level"
         android:summary="@string/preference_calibrate_level_summary"
         />
+
+    <PreferenceCategory
+        android:key="preference_category_camera_controls_more_debugging"
+        android:title="@string/preference_category_debugging"
+        >
+
+        <ListPreference
+            android:key="preference_gallery"
+            android:title="@string/preference_gallery"
+            android:summary="@string/preference_gallery_summary"
+            android:icon="@drawable/baseline_photo_library_white_48"
+            android:entries="@array/preference_gallery_entries"
+            android:entryValues="@array/preference_gallery_values"
+            android:defaultValue="preference_gallery_include_legacy"
+            />
+
+    </PreferenceCategory>
 
 </PreferenceScreen>

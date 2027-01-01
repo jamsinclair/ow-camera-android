@@ -108,9 +108,10 @@ so that it becomes less bright). Double tapping will reset the focus and exposur
 gesture, or a double-tap-drag gesture. You can also control via the volume keys on your phone or tablet - by default, pressing them will take a
 photo, but you can change this to zoom in/out from the <a href="#settings">Settings</a>.</p>
 
-<p>You can press the gallery icon to view your photos
+<p>You can press the gallery icon to view your photos or videos
 (by default saved in the OpenCamera folder) - it will show the most recent image or video. The gallery button's
-icon will also show a thumbnail for the most recent image/video.</p>
+icon will also show a thumbnail for the most recent image/video. If your preferred gallery app does
+    not show as an option, try changing the option More camera controls/Gallery from the <a href="#settings">Settings</a>.</p>
 
 <p>The screen display is kept on when Open Camera is running as the foreground app (if
 you want to switch off the display, do so on your device manually).</p>
@@ -173,7 +174,6 @@ a panel with various controls:</p><ul>
         <b>Exposure compensation (slider)</b> - A higher value increases the exposure, so that pictures come out brighter in low light; a
         lower value makes pictures darker. One unit of EV changes the brightness of the captured image by a factor of two. +1 EV
         doubles the image brightness, while -1 EV halves the image brightness. Set to 0 for the default exposure.
-        See <a href="https://en.wikipedia.org/wiki/Exposure_compensation">Exposure compensation</a>.
         (Only available if the camera supports control of the exposure.)
     </li>
     <li>
@@ -233,18 +233,15 @@ will be available which instead work by making the screen light up (note, front 
     popup menu.</li>
     <li><b>Expo {}</b> - Enables Auto Exposure Bracketing (AEB) mode. Takes multiple images at different exposure
     levels. See Settings/"Photo settings" for options to control the number of images and stops. These images can
-    be processed in other applications to create HDR images. For Android, you can try my own
-    <a href="https://play.google.com/store/apps/details?id=uk.org.opencamera.vibrancehdr">Vibrance HDR</a>.</li>
-    <li><b>Focus {}</b> - Enables <a href="https://en.wikipedia.org/wiki/Bracketing#Focus_bracketing">Focus Bracketing</a>
-    mode. (Only available on some devices, and if Camera2 API is
+    be processed in other applications to create HDR images.</li>
+    <li><b>Focus {}</b> - Enables Focus Bracketing mode. (Only available on some devices, and if Camera2 API is
     used.) This mode takes a series of photos each with a different focus distance. Two sliders appear, allowing you
     to change the "source" and "target" focus distance. In this mode, you can change the number of photos to take from
     the popup menu, and the option "Add infinite distance" if enabled will mean an extra photo is taken, at infinite focus distance.
     Also on the popup menu, enabling "Auto source" will mean that the "source" focus distance will be set automatically via
     continuous focus (or touching to focus will also select the source focus distance in this mode). Manually adjusting the
     source focus distance slider will exit "Auto source" mode.
-    Focus bracketing is typically used with
-    <a href="https://en.wikipedia.org/wiki/Focus_stacking">Focus stacking</a> software to merge the images into a single
+    Focus bracketing is typically used with Focus stacking software to merge the images into a single
     photo. Note that whilst taking a set of focus bracketed photos, you can cancel the set by pressing the "take photo"
     button again. Also see the options "Focus assist" and "Focus peaking" under Settings/Camera preview/
     which may be useful when adjusting the focus distances.</li>
@@ -295,7 +292,8 @@ has a hardware menu button, pressing that should also open the settings.)</p>
 
 <p><b>Gallery</b> - Click to launch the Gallery app, to view the most recent
 photo/video (by default saved in the OpenCamera folder). If you get the message "No Gallery app available", then you should install
-a Gallery app.
+a Gallery app. If your preferred gallery app does not show as an option, try changing the option
+    More camera controls/Gallery from the <a href="#settings">Settings</a>.
 You can also "long press" on the Gallery icon - this will let you switch between the recent save locations, or take you straight to a
 dialog to choose a save location if additional locations have yet been defined. See
 <a href="#save_location">Save location</a> under Settings/More camera controls for more details.</p>
@@ -465,8 +463,7 @@ available if the camera supports different white balance settings.)</p>-->
 
 <!--<p><b>Set the exposure compensation</b> - A higher value increases the exposure,
 so that pictures come out brighter in low light; a lower value makes pictures
-darker. Set to 0 for the default exposure. See
-<a href="http://en.wikipedia.org/wiki/Exposure_compensation">Exposure compensation</a>.
+darker. Set to 0 for the default exposure.
 (Only available if the camera supports control of the exposure.)</p>-->
 
 <!--<p><b>Set the ISO</b> - A higher ISO setting means the camera is more sensitive to light, though may also result in more
@@ -494,9 +491,8 @@ cancel the timer.</p>
 <!--<p><b>Burst mode</b> - Take a repeated set of photos when the take photo button is pressed. Press the take photo
 button again to cancel.</p>-->
 
-<p><b>Repeat mode interval</b> - Specify the delay (if any) between photos in repeat mode. Note that if a delay
-is selected, note that this does not include the time taken to auto-focus and take each photo. Similarly, "No
-delay" still means there will be some time between each photo. If you want to take a burst of photos, use the
+<p><b>Repeat mode interval</b> - Specify the delay (if any) between photos in repeat mode. Note that "No
+delay" still means there may be some time between each photo. If you want to take a burst of photos, use the
 Fast Burst photo mode, or long press the "take photo" button in Standard or Fast Burst photo modes.
 (Burst mode only supported on some devices; requires Camera2 API to be enabled).</p>
 
@@ -549,7 +545,9 @@ If you find it's taking photos too often unintentionally, or isn't responding to
 <p><b>Bluetooth LE remote control</b> - Open Camera supports connecting to some specific "smart housing" cases via the
     options in these settings. See "Remote device type" for supported types. At the time of writing, only one make/model
     is supported. Once connected via Bluetooth, it should be possible to control Open Camera from the device.
-    The on-screen display of Open Camera will also display information from the housing (temperature and depth).</p>
+    The on-screen display of Open Camera will also display information from the housing (temperature and depth).
+    (Requires Android 12+.)
+</p>
 
 <p><b>Lock photo/video orientation</b> - Normally the orientation of the photo/video will be rotated by some multiple of
 90 degree such that the orientation looks right - e.g. if your device is held in portrait, the resultant image/video will
@@ -574,8 +572,8 @@ be in portrait. This option allows fixing the camera to either be in portrait or
 <p>Once you have specified a new save location, you can long press on the Gallery icon to quickly switch between recent save
     locations. If you want to save to an SD card, see "How can I save to my external SD card?" under the <a href="#faq">FAQ</a>.</p>
 
-<p><b>Storage Access Framework</b> - If selected, Open Camera will instead use the Android
-<a href="https://developer.android.com/guide/topics/providers/document-provider.html">Storage Access Framework</a>. This
+<p><b>Storage Access Framework</b> - If selected, Open Camera will instead use the
+Storage Access Framework API for saving files. This
 has some advantages, such as using the standard Android file picker, and being the only way to save to SD cards on Android 5+.
 In some cases it may allow you to save to cloud or local storage providers provided by other apps or services.
 Furthermore on Android 10+, it is the only way to save outside of the DCIM/ folder.</p>
@@ -594,8 +592,16 @@ device, so you'll have to look this up yourself (it's usually something inside /
 
 <p><b>Save video prefix</b> - This option allows you to customise save filenames for videos.</p>
 
+<p><b>Date format for filename</b> - Choose how the date is written in save filenames:</p>
+<ul>
+<li>Date and time, e.g. "IMG_20261231_153000.jpg" (the default).</li>
+<li>Date and daily number, e.g. "IMG_2026-12-31_001.jpg". The number restarts each day, and is shared between photos and
+    videos. "Use milliseconds in filename" has no effect.</li>
+<li>Unix time in seconds, e.g. "IMG_1798731000.jpg". "Time format for filename" has no effect.</li>
+</ul>
+
 <p><b>Time format for filename</b> - By default, Open Camera uses the local timezone for the save filenames, but you
-can also select UTC <a href="https://en.wikipedia.org/wiki/Coordinated_Universal_Time">(Coordinated Universal Time / Zulu Time)</a>.
+can also select UTC Coordinated Universal Time / Zulu Time).
 For the latter option, a "Z" will be appended to the filename (e.g., "IMG_20160524_155116Z.jpg"). The Z (Zulu) suffix
 is a standard convention for identifying UTC timestamps.</p>
 
@@ -623,6 +629,13 @@ rely on your device's ability to detect which orientation it's being held (the a
 be calibated correctly. If so, you can use this option to calibrate the acceleromer (or reset the calibration back to the
 default behaviour).</p>
 
+<p><b>Gallery</b> - If clicking the thumbnail icon does not show your preferred gallery app, try changing this option:</p>
+<ul>
+    <li>Default - recommended option.</li>
+    <li>Exclude legacy - this disables a legacy method of calling gallery apps (which newer gallery apps may not support).</li>
+    <li>Include editors - this calls any app capable of receiving an image or video, which will also typically include editors and video players.</li>
+</ul>
+
 <p><b>Camera preview...</b> - Select to access the following controls:</p>
 
 <p><b>Preview size</b> - By default, Open Camera matches the aspect ratio of the preview (the image that is
@@ -633,10 +646,7 @@ default behaviour).</p>
     fill the available space. However if the resolution of the photo is a different aspect ratio to that of your device,
     this will result in the preview being cropped. In video mode, the preview is always in WYSIWYG mode.</p>
 <ul>
-    <li>Note that Android 4.4.3 <a href="https://code.google.com/p/android/issues/detail?id=70830">introduced a bug</a>
-        which means that the aspect ratio will be wrong if you select "Maximise preview size" (i.e., the preview will look
-        squished). To avoid this problem, stick with "Match photo size".</li>
-    <li>Also note that even in "Match photo size" mode, on some devices and resolutions, it may not be possible to match
+    <li>Note that even in "Match photo size" mode, on some devices and resolutions, it may not be possible to match
         the preview to the resultant photo/video exactly; in such cases, Open Camera will try to match as closely as
         possible.</li>
 </ul>
@@ -699,8 +709,7 @@ image should be drawn with.</p>
     <li>Lightness - The brightness is computed as an average of the minimum and maximum of the RGB components.</li>
 </ul>
 
-<p><b>Show zebra stripes</b> - Allows displaying on-screen zebra stripes (also known as
-    <a href="https://en.wikipedia.org/wiki/Zebra_patterning">zebra patterning</a>) to show whether the
+<p><b>Show zebra stripes</b> - Allows displaying on-screen zebra stripes (also known as zebra patterning) to show whether the
     image is over-exposed (only available if Camera2 API is used). Note when using photo modes NR and HDR,
     a region that is shown as over-exposed on-screen may not necessarily be over-exposed in the resultant image,
     since these modes are able to better handle a high dynamic range. Also note that enabling zebra stripes
@@ -720,12 +729,11 @@ choose the colours of the stripes.</p>
 <p><b>Show a grid</b> - Whether to display one of a choice of grids on the camera preview. Grids are useful in photography to help
     compose your image. Options are:</p>
 <ul>
-    <li>3x3 - helps with applying the <a href="https://en.wikipedia.org/wiki/Rule_of_thirds">rule of thirds</a>.</li>
+    <li>3x3 - helps with applying the "rule of thirds".</li>
     <li>Phi 3x3 - 3x3 grid with ratios 1:0.618:1.</li>
     <li>4x2</li>
     <li>Crosshair</li>
-    <li>Golden - displays a <a href="https://en.wikipedia.org/wiki/Golden_spiral">Golden spiral</a> (or technically,
-        a Fibonacci spiral). You can use this to improve your photography.</li>
+    <li>Golden - displays a Golden spiral (or technically, a Fibonacci spiral).</li>
     <li>Golden Triangles</li>
     <li>Diagonals</li>
 </ul>
@@ -761,7 +769,7 @@ to only have the preview showing.</li>
 </ul>
 
 <p><b>Show face detection icon</b> - Whether to display an on-screen icon for enabling or disabling face detection. See
-    <a href="#auto_stabilise">Auto-level feature</a> above for more details.</p>
+    <a href="#face_detection">Settings/"Face detection"</a> above for more details.</p>
 
 <p><b>Show flash icon</b> - Whether to display an on-screen icon for cycling through flash modes. If this is enabled, then
 flash modes won't show on the popup menu. Also note that it is not possible to enable the torch with this method.</p>
@@ -770,7 +778,7 @@ flash modes won't show on the popup menu. Also note that it is not possible to e
     <a href="#focus_peaking">Settings/Camera preview/"Focus peaking"</a> above for more details.</p>
 
 <p><b>Show auto-level icon</b> - Whether to display an on-screen icon for enabling or disabling auto-level. See
-    <a href="#face_detection">Settings/"Face detection"</a> above for more details.</p>
+    <a href="#auto_stabilise">Auto-level feature</a> above for more details.</p>
 
 <p><b>Show stamp photo icon</b> - Whether to display an on-screen icon for enabling or disabling photo stamp. See
     <a href="#stamp_photos">Settings/Photo settings/"Stamp photos"</a> for more details.</p>
@@ -790,6 +798,15 @@ flash modes won't show on the popup menu. Also note that it is not possible to e
     balance.</p>
 
 <p><b>Show auto exposure lock icon</b> - Whether to display an on-screen icon for locking or unlocking auto exposure.</p>
+
+<p><b>Show Pebble Watch icon</b> - Whether to display an on-screen icon for opening the app on your Pebble Watch. The
+    watch can still control the camera when this is hidden.</p>
+
+<p><b>Show lock orientation icon</b> - Whether to display an on-screen icon for cycling through locking the photo/video
+    orientation to portrait or landscape (see Settings/More camera controls/"Lock photo/video orientation").</p>
+
+<p><b>Show preview shots icon</b> - Whether to display an on-screen icon for enabling or disabling preview shots
+    (see Settings/Photo settings/"Save preview shots").</p>
 
 <p><b>Show zoom slider controls</b> - Whether to display to a slider to control zoom.</p>
 
@@ -852,8 +869,7 @@ compression. Also note this option has no effect if "Image format" is set to PNG
 
 <p><b>Image format</b> - The image file format for saving photos:</p>
 <ul>
-    <li>JPEG - This is the fastest option. Also note that only JPEG and Ultra HDR JPEG support saving various photo
-    metadata (Exif), including camera details, location, and artist/copyright tags.</li>
+    <li>JPEG - This is the fastest option.</li>
     <li>Ultra HDR JPEG - This is a format that saves additional high dynamic range data, for viewing on
     HDR displays, but is backwards compatible with JPEG (so resultant images can still be viewed by older
     JPEG viewers, and on standard non-HDR displays). (Requires Android 14+ and Camera2 API, and even then,
@@ -872,10 +888,11 @@ compression. Also note this option has no effect if "Image format" is set to PNG
 
 <p><a name="raw"><b>RAW</b></a> - Only available if Camera2 API is used. If set to "Standard and DNG (RAW)", then photos
 will also be saved in RAW (DNG) format. If set to "DNG (RAW) only" (requires Android 7), then photos
-will only be saved in DNG format. DNG stands for
-<a href="https://en.wikipedia.org/wiki/Digital_Negative">"digital negative"</a>, and contains the full
+will only be saved in DNG format. DNG stands for "digital negative", and contains the full
 uncompressed and unprocessed information from your camera. Please note the following points:</p>
 <ul>
+    <li>On some devices, enabling RAW may restrict other features (e.g., on some devices, the ability to zoom between
+    different camera lenses may not be available when using RAW).</li>
     <li>Some gallery applications don't recognise DNG files - if this is the case, you won't even see them listed.
     Either install a gallery application that does, or use specialised RAW viewer or editing tools.
     Or transfer to a PC to use DNG editing applications there. Note that newer versions of Android
@@ -888,7 +905,7 @@ uncompressed and unprocessed information from your camera. Please note the follo
     of the camera device. This also means that these options have no relevance for photos in "DNG (RAW) only" mode, therefore such
     options will not show on the popup menu.</li>
     <li>Options to store extra Exif tags ("Store compass direction", "Artist", "Copyright") are only supported for
-    JPEG formats.</li>
+    non-RAW formats.</li>
     <li>Some devices only support saving RAW images in the Standard or DRO photo modes. Higher end devices will also support saving RAW
     images also in Expo Bracketing and Focus Bracketing modes, as well as HDR where "Save all images for HDR mode" is enabled.
     The X- modes do not support saving RAW images.
@@ -912,9 +929,7 @@ uncompressed and unprocessed information from your camera. Please note the follo
 
 <p><b>Save all images for HDR mode</b> - When using <a href="#hdr">HDR</a> mode, if this option is enabled,
 then the three base exposure images will be saved as well as the final HDR photo. This is useful if you want
-to use external HDR applications (such as my own
-<a href="https://play.google.com/store/apps/details?id=uk.org.opencamera.vibrancehdr">Vibrance HDR</a> for Android,
-or various HDR applications for PC) to
+to use external HDR applications to
 create the final HDR image (although if you don't want Open Camera's HDR mode at all, you can instead use the
 Exposure Bracketing Photo Mode). Note this will make saving slower, especially if options like "Stamp photos" or
 <a href="#auto_stabilise">Auto-level</a> are also used.</p>
@@ -950,16 +965,16 @@ a third party File Explorer application to see and delete XML files.</p>
 photos will still be as the camera (or other people) view the scene. This option can be used to mirror the
 resultant photo, so the resultant photo matches the mirrored image you see on the screen.</p>
 
-<p><b>Remove device EXIF data</b> - Whether to remove device EXIF metadata from JPEG photos. Note that
-    this will not remove exif tags applied by other Open Camera settings that apply EXIF metadata (e.g.
+<p><b>Remove device Exif data</b> - Whether to remove device Exif metadata from non-RAW photos. Note that
+    this will not remove Exif tags applied by other Open Camera settings that apply Exif metadata (e.g.
     location/geotagging, artist, copyright etc). Those other options are independent and will override this
     setting. Also note that RAW/DNG and videos are not affected.</p>
 
 <p><b>Artist</b> - If text is entered in this setting, then the text will be stored in the image's Exif metadata as the
-    "Artist" tag. Only supported for JPEG formats. Not supported for RAW photos (DNG format).</p>
+    "Artist" tag. Not supported for RAW photos (DNG format).</p>
 
 <p><b>Copyright</b> - If text is entered in this setting, then the text will be stored in the image's Exif metadata as the
-    "Copyright" tag. Only supported for JPEG formats. Not supported for RAW photos (DNG format).</p>
+    "Copyright" tag. Not supported for RAW photos (DNG format).</p>
 
 <p><a name="stamp_photos"><b>Stamp photos</b></a> - Option to add a date and timestamp to the resultant photos. If "Store
 location data" is enabled (see "Location settings" below), then the current location latitude
@@ -1031,9 +1046,7 @@ your device supports optical image stabilization (OIS).</p>
 
 <p><b>Video format</b> - Allows choice of various video file formats and codecs. Please test before using, as some may
 not work properly on all devices! Also note:</p><ul>
-    <li>WebM does not support recording audio (at the time of writing, it seems encoding in Vorbis audio format is
-    <a href="https://developer.android.com/guide/topics/media/media-formats#audio-formats">not supported</a> on
-    Android).</li>
+    <li>WebM does not support recording audio.</li>
     <li>WebM does not support storing location data ("Store location data" option).</li>
     <li>If using 3GPP, then restarting video when hitting maximum filesize will not be seamless (even on Android 8).</li>
 </ul>
@@ -1094,7 +1107,7 @@ behaviour of these buttons).</p>
 
 <p><b>Video subtitles</b> - This option is analogous to the "Stamp photos" option, but rather than embedding text into
 the video itself, it stores the text in a separate subtitles
-(<a href="https://www.matroska.org/technical/subtitles.html#srt-subtitles">".SRT"</a>) file. Most decent video players should support
+(.SRT) file ( https://www.matroska.org/technical/subtitles.html#srt-subtitles ). Certain video players should support
 SRT files, and use them to display the information as subtitles. The subtitles will record the date and time. If "Store location data" is enabled (see
 "Location settings" below), then the current location latitude and longitude coordinates will also be recorded (if the location is
 known). Similarly for "Store compass direction". Note that you can control the formatting style for date, time and location using
@@ -1155,11 +1168,11 @@ location. Location data will also be stored in videos (though only for devices t
 3GPP formats).</p>
 
 <p><b>Store compass direction</b> - If selected, then photos will be tagged with the compass direction.
-Only supported for JPEG formats. Not supported for RAW photos (DNG format) or videos.</p>
+Not supported for RAW photos (DNG format) or videos.</p>
 
 <p><b>Store yaw, pitch and roll</b> - If selected, then photos will be tagged with the device's yaw, pitch and roll.
     Note that Exif data does not have direct support for this, instead it will be written as a string in the Exif data's
-    User Comment for the image. Only supported for JPEG formats. Not supported for RAW photos (DNG format) or videos.</p>
+    User Comment for the image. Not supported for RAW photos (DNG format) or videos.</p>
 
 <p><b>Require location data</b> - If "Store location data" is enabled, then also enabling this option means that
 photos and videos can only be taken if location data is present (this can be useful if you need pictures/videos to
@@ -1264,16 +1277,16 @@ by default will take a photo, but you can change this from the <a href="#setting
 
 <p><a name="faq"><b>Frequently Asked Questions</b></a></p>
 
-<p><b>How can I save to my external SD card?</b> - This depends on your Android version:</p>
+<p><b>How can I save to my external SD card?</b>:</p>
 <ul>
-<li><b>Android 5.0 onwards</b> - enable Settings/More camera controls/"Storage Access Framework", and this should allow you
+<li>Enable Settings/More camera controls/"Storage Access Framework", and this should allow you
 to save to external SD cards. If when choosing a folder, you only see "Recent", you may need to click on the
 three dots at the top right to open the menu, to enable showing the drives (e.g., "Show internal storage").</li>
-<li><b>Android 6.0 onwards</b> - From Android 6, some devices support "Adoptable Storage" allowing you to
+<li>Note that some devices support "Adoptable Storage" allowing you to
 select to use
-an SD card as internal storage. Note that not all devices support this, even if running Android 6 or later. If your device
+an SD card as internal storage. Note that not all devices support this. If your device
 doesn't support this, or you want to instead use an SD card as "portable storage", you'll have to use
-the Storage Access Framework method as with Android 5.</li>
+the Storage Access Framework method as described above.</li>
 </ul>
 
 <p><b>Can you implement disabling shutter sound for my phone?</b> -
@@ -1321,6 +1334,7 @@ and untick Auto-level.</p>
     than 1x switches to the ultra-wide camera, zooming in automatically switches to the telephoto when
     required. On other devices, the cameras can be manually switched by using the
     <img src="baseline_add_a_photo_white_48.png" alt="Switch multi-camera icon" width="16" height="16">switch multi-camera icon.
+    Note that some devices that allow switching between cameras when zooming only allow this when <a href="#raw">RAW</a> is not enabled.
     Note that some devices don't allow third party applications to use their extra cameras, either
     via zoom or by explicitly switching to the camera. In such cases Open Camera cannot access them.</p>
 
@@ -1328,12 +1342,8 @@ and untick Auto-level.</p>
     On some devices, it may be possible to access the camera by ignoring what the device claims, and trying to
     access the camera IDs anyway. This is a hack - on other devices, this will lead to buggy behaviour where
     cameras are exposed that hang or otherwise don't work. The problem here is that the device does not
-    support exposing the cameras to third party camera applications via the Android camera API.</p>
-
-<p><b>But can't you use the hacky method to access the extra cameras anyway?</b> - Put it this way:
-    you paid hundreds of pounds for a device from a large company with lots of resources, but you
-    want the free application to do the extra work to workaround the device's limitation, even when it's a hacky
-    method? Sometimes I do implement workarounds for device limitations - but it is risky to do so here.</p>
+    support exposing the cameras to third party camera applications via the Android camera API.
+    Sometimes I do implement workarounds for device limitations - but it is risky to do so here.</p>
 
 <p><b>Why doesn't Open Camera support the maximum video resolution on my device?</b> - If you
 are using Camera2 API, make sure that you're not in slow motion mode (see "Speed" under
@@ -1384,9 +1394,7 @@ the app (or go to your device's App Settings and select "Clear data" for Open Ca
 reset it to its initial conditions. Obviously ideally this shouldn't happen, but can be a way of
 working around any unresolved bugs that appear. If something stops working in an upgrade to a new
 version of Open Camera, and the problem isn't resolved by a reinstall/Clear data, please let me
-know, but in the meantime you can install the older versions from
-<!-- use &#8203; to limit widths on continuous text to 30 characters, to avoid messing up view on mobile devices -->
-<a href="https://sourceforge.net/projects/opencamera/files/">https://sourceforge.net/&#8203;projects/opencamera/files/</a> .</p>
+know.</p>
 
 <p><b>Why doesn't the preview display match the resultant photo/video? One of them is cropped.</b> - Firstly, make
 sure that Settings/Camera preview/Preview size is set to "Match photo size (WYSIWYG)". However if that doesn't fix
@@ -1436,11 +1444,6 @@ better for users to have this choice, rather than Open Camera having its own cus
 for photos/videos to one that is not typical (e.g., not inside DCIM/ ). Some gallery applications will not show a photo in
 such cases.</p>
 
-<p><b>Why does Open Camera have ads?</b> - Open Camera does not have ads in the application (there may be ads on the online
-webpage you're reading now, but not in the app). There are however some clones on Google Play with ads inserted.
-Please ensure that you've downloaded from one of the places listed above
-on this page.</p>
-
 <p><b>Does Open Camera support features like manual controls for exposure/ISO/focus, and RAW?</b> -
 Set Settings/"Camera API" to "Camera2 API" for such features (if the option isn't there, it's not supported on your device).
 This is turned off by default as some <a href="devices.html">devices</a> have poor behaviour.</p>
@@ -1452,10 +1455,9 @@ enabling Camera2 on such devices.</p>
 <p><b>Does Open Camera support HDR+, or use the Pixel's Visual Core?</b> If you have a Google Pixel with Pixel Visual Core, then Open Camera
 should be using HDR+ when the following settings are set: Photo Mode Standard, flash off (or auto if the flash doesn't fire),
 white balance auto, color effect none, no exposure compensation, no manual ISO/exposure, no RAW. HDR+ should be
-supported in both old and Camera2 API. See
-<a href="https://sourceforge.net/p/opencamera/discussion/general/thread/61950751/">this thread</a> for more discussion.
+supported in both old and Camera2 API.
 Note that some Google Pixels (e.g., 3a) do not have a Pixel Visual Core chip, and may not support HDR+ in third party
-camera applications (see <a href="https://sourceforge.net/p/opencamera/tickets/592/">this thread</a>).</p>
+camera applications.</p>
 
 <p><b>Why isn't Panorama supported on my device?</b> - To support panorama in Open Camera, this requires
 a gyroscope and compass, and at least 256MB of "large heap" memory (note, this isn't the same as the device's RAM).
@@ -1502,13 +1504,10 @@ that you swipe to enable; others have as much on screen as possible - I try to a
 so on from the main view.</p>
 
 <p><a name="usesource"><b>Can I use the Open Camera source code in my app?</b></a> - The Open Camera source is available under the GPL (see
-<a href="index.html#licence">Licence</a>), and can be used for free, including commercially, if you follow the terms of that
+<a href="index.html#licence">Licence</a>), and can be used, including commercially, if you follow the terms of that
 licence (this means making the source of your app available under a GPL-compatible licence).</p>
 
 <p><a name="contact"><b>Contacting me (bugs etc)</b></a></p>
-
-<p>If you experience a crash, and Google offers to "Report", please do so (if you've installed via F-Droid,
-please see <a href="https://f-droid.org/wiki/page/Getting_logcat_messages_after_crash">here</a>).</p>
 
 <p>If you have a question or what seems to be a bug, please first read <a href="#faq">FAQ</a>. Also if something
 no longer seems to work properly, try a reboot of your device, or if that fails to fix, try resetting Open Camera
@@ -1518,14 +1517,13 @@ settings to the defaults (under Settings/Settings manager/"Reset settings").</p>
     problem or not. (It's not enough to try your device's "stock" camera - in some cases, devices may have bugs for
     third party camera applications that don't affect the stock camera.)</p>
 
-<p>If you find a bug, please
-<a href="https://sourceforge.net/p/opencamera/tickets/">report it here</a> (please check for existing tickets first).
+<p>If you find a bug, please either report it as a ticket on Open Camera's SourceForge tickets page
+(please check for existing tickets first), or email me (see below).
 It is helpful to supply the "About" information - please go to Settings/About, then click "Copy to clipboard", then you
 can paste the information into your web browser, email or whatever.</p>
 
-<p>For more general questions or things like feature suggestions, please use the
-<a href="https://sourceforge.net/p/opencamera/discussion/">forums</a>.
-For some enquiries you may prefer to use email.
+<p>For more general questions or things like feature suggestions, please use Open Camera's forums
+on SourceForge, or you may prefer to use email.
 Please contact me at <a href="mailto:mark.harman.apps@gmail.com?subject=Open%20Camera">mark.harman.apps@gmail.com</a>.
     <!-- if I change my email, remember also to update the contact for privacy policy
         in privacy_oc.html , as well as email address contact for in-app privacy policy -->
@@ -1539,7 +1537,6 @@ miss it, there's only limited number of characters for me to reply).</p>
 <hr>
 <p><a href="privacy_oc.html">Open Camera Privacy Policy.</a></p>
 <p>This website uses icons from third party sources, see <a href="index.html#licence">licences.</a></p>
-<p><a href="https://sourceforge.net/projects/opencamera/">Open Camera on Sourceforge.</a></p>
 <hr>
 
 </body>

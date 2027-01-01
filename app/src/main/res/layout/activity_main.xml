@@ -431,6 +431,36 @@
         android:visibility="gone"
         />
 
+    <ImageButton
+        android:id="@+id/cycle_lock_orientation"
+        android:layout_width="@dimen/onscreen_button_size"
+        android:layout_height="@dimen/onscreen_button_size"
+        android:padding="10dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="@string/cycle_lock_orientation"
+        app:srcCompat="@drawable/mobile_unlock_48px"
+        android:background="@color/icons_background"
+        android:backgroundTint="@color/icons_background_tint"
+        android:backgroundTintMode="src_in"
+        android:onClick="clickedCycleLockOrientation"
+        android:visibility="gone"
+        />
+
+    <ImageButton
+        android:id="@+id/preview_shots"
+        android:layout_width="@dimen/onscreen_button_size"
+        android:layout_height="@dimen/onscreen_button_size"
+        android:padding="10dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="@string/preview_shots_enable"
+        app:srcCompat="@drawable/motion_photos_on_48px"
+        android:background="@color/icons_background"
+        android:backgroundTint="@color/icons_background_tint"
+        android:backgroundTintMode="src_in"
+        android:onClick="clickedPreviewShots"
+        android:visibility="gone"
+        />
+
     <ImageView
         android:id="@+id/kraken_icon"
         android:layout_width="@dimen/onscreen_button_size"
@@ -521,16 +551,13 @@
                 app:srcCompat="@drawable/ic_exposure_white_48dp"
                 />
 
-            <!-- alpha set as workaround for Android 7 bug where seekbar doesn't show when rotated -->
-            <SeekBar
-                android:id="@+id/exposure_seekbar"
-                android:contentDescription="@string/exposure_compensation_seekbar"
+            <com.github.jamsinclair.owcamera2.ui.HorizontalWheelView
+                android:id="@+id/exposure_wheel"
+                android:contentDescription="@string/exposure_compensation"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="50dp"
                 android:layout_toRightOf="@+id/exposure_seekbar_text"
                 android:layout_alignTop="@+id/exposure_seekbar_text"
-                android:layout_alignBottom="@+id/exposure_seekbar_text"
-                android:alpha="0.9"
                 />
         </RelativeLayout>
 
@@ -550,16 +577,13 @@
                 app:srcCompat="@drawable/iso_icon"
                 />
 
-            <!-- alpha set as workaround for Android 7 bug where seekbar doesn't show when rotated -->
-            <SeekBar
-                android:id="@+id/iso_seekbar"
+            <com.github.jamsinclair.owcamera2.ui.HorizontalWheelView
+                android:id="@+id/iso_wheel"
                 android:contentDescription="@string/iso"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="50dp"
                 android:layout_toRightOf="@+id/iso_seekbar_text"
                 android:layout_alignTop="@+id/iso_seekbar_text"
-                android:layout_alignBottom="@+id/iso_seekbar_text"
-                android:alpha="0.9"
                 />
 
             <ImageView
@@ -567,20 +591,17 @@
                 android:contentDescription="@string/exposure_shutter_speed"
                 android:layout_width="30dp"
                 android:layout_height="30dp"
-                android:layout_below="@+id/iso_seekbar"
+                android:layout_below="@+id/iso_wheel"
                 app:srcCompat="@drawable/baseline_shutter_speed_white_48"
                 />
 
-            <!-- alpha set as workaround for Android 7 bug where seekbar doesn't show when rotated -->
-            <SeekBar
-                android:id="@+id/exposure_time_seekbar"
+            <com.github.jamsinclair.owcamera2.ui.HorizontalWheelView
+                android:id="@+id/exposure_time_wheel"
                 android:contentDescription="@string/exposure_shutter_speed"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="50dp"
                 android:layout_toRightOf="@+id/exposure_time_seekbar_text"
                 android:layout_alignTop="@+id/exposure_time_seekbar_text"
-                android:layout_alignBottom="@+id/exposure_time_seekbar_text"
-                android:alpha="0.9"
                 />
 
         </RelativeLayout>
@@ -601,16 +622,13 @@
                 app:srcCompat="@drawable/ic_colorize_white_48dp"
                 />
 
-            <!-- alpha set as workaround for Android 7 bug where seekbar doesn't show when rotated -->
-            <SeekBar
-                android:id="@+id/white_balance_seekbar"
+            <com.github.jamsinclair.owcamera2.ui.HorizontalWheelView
+                android:id="@+id/white_balance_wheel"
                 android:contentDescription="@string/white_balance"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="50dp"
                 android:layout_toRightOf="@+id/white_balance_seekbar_text"
                 android:layout_alignTop="@+id/white_balance_seekbar_text"
-                android:layout_alignBottom="@+id/white_balance_seekbar_text"
-                android:alpha="0.9"
                 />
 
         </RelativeLayout>
@@ -628,6 +646,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fadeScrollbars="false"
+        android:scrollbarThumbVertical="@color/scrollview"
         />
     
     <ScrollView

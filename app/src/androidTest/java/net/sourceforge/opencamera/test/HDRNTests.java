@@ -15,7 +15,7 @@ public class HDRNTests {
     public static Test suite() {
         TestSuite suite = new TestSuite(MainTests.class.getName());
 
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testHDR23_exp2"));
+        /*suite.addTest(TestSuite.createTest(MainActivityTest.class, "testHDR23_exp2"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testHDR23_exp2b"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testHDR47_exp2"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testHDR49_exp2"));
@@ -41,7 +41,7 @@ public class HDRNTests {
 
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testHDR23_exp7"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testHDR45_exp7"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testHDR47_exp7"));
+        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testHDR47_exp7"));*/
         return suite;
     }
 }

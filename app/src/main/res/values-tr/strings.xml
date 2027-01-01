@@ -73,7 +73,6 @@
     
     <string name="preference_category_camera_effects">Kamera Efektleri</string>
     <string name="preference_auto_stabilise">Otomatik-stabilize</string>
-    <string name="preference_auto_stabilise_summary">Resimler otomatik seviyesindeyken (yalnızca fotoğraflarda) otomatik olarak döndürülecektir (fotoğraf çekme yavaşlar ve bazı telefonlarda çok düşük bellek hatası oluşabilir)</string>
     <string name="preference_color_effect">Renk efekti uygula</string>
     <string name="preference_color_effect_summary">Seçilen renk efektini fotoğrafa uygular</string>
     <string name="preference_scene_mode">Sahne modu uygula</string>
@@ -207,8 +206,6 @@
     
     <string name="preference_category_online">Karışık</string>
     <string name="preference_online_help">Online yardım</string>
-    <string name="preference_use_camera2">Camera2 API sini kullan</string>
-    <string name="preference_use_camera2_summary">Etkinleştirir Camera2 API - ekstra özellikler sunar fakat şuan deneyseldir(yeniden başlatacaktır)</string>
     <string name="preference_about">Hakkında</string>
     <string name="preference_about_summary">Uygulama ve eksiklik bilgisi</string>
     <string name="preference_reset">Ayarları temizle</string>

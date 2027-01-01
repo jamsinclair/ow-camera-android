@@ -66,7 +66,6 @@
     <string name="metres_abbreviation">m</string>
     <string name="preference_category_camera_effects">Kamera Effektləri</string>
     <string name="preference_auto_stabilise">Avto-stabilləşdirmə</string>
-    <string name="preference_auto_stabilise_summary">Təsvirlər avtomatik səviyyədə fırlanacaqlar (yalnız şəkillər) (zəif yaddaşlı cihazlarda işləməyə bilər)</string>
     <string name="preference_color_effect">Rəng effektləri</string>
     <string name="preference_color_effect_summary">Seçilmiş effektin şəkilə tətbiq olunması</string>
     <string name="preference_scene_mode">Səhnə rejimi</string>
@@ -177,8 +176,6 @@
     <string name="preference_video_flash_summary">Əgər işə salınsa, video qeydi zamanı işıq yanıb sönəcək (məsafədən qeyd zamanı istifadə etmək olar)</string>
     <string name="preference_category_online">Müxtəlif</string>
     <string name="preference_online_help">Onlayn kömək</string>
-    <string name="preference_use_camera2">Camera2 API istifadəsi</string>
-    <string name="preference_use_camera2_summary">Camera2 API işə salınması - əlavə funksiyalar təqdim edir, amma hazırda bu ekperimentaldır (yenidənbaşlamalara səbəb ola bilər)</string>
     <string name="preference_about">Haqqında</string>
     <string name="preference_about_summary">Proqram məlumatları</string>
     <string name="preference_reset">Parametrləri sıfırla</string>

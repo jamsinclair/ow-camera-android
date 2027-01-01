@@ -313,7 +313,7 @@ class PebbleHelper(private val coroutineScope: CoroutineScope, private val conte
 
         // Pack into messages with headers and palette
         val packingStartTime = System.currentTimeMillis()
-        val timestamp = System.currentTimeMillis() / 1000L
+        val timestamp = PebbleWatchClocks.currentWatchTimestamp()
         val messages = messagePacker.packMessages(
             compressedChunks,
             PebbleImageConverter.FORMAT_COLOR_4BIT,
@@ -356,7 +356,7 @@ class PebbleHelper(private val coroutineScope: CoroutineScope, private val conte
     }
 
     private fun currentTimestampBytes(): ByteArray {
-        val ts = System.currentTimeMillis() / 1000L
+        val ts = PebbleWatchClocks.currentWatchTimestamp()
         return byteArrayOf(
             0x00,
             (ts and 0xFF).toByte(),

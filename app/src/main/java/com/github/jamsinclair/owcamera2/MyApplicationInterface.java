@@ -11,6 +11,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import com.github.jamsinclair.owcamera2.cameracontroller.CameraController;
 import com.github.jamsinclair.owcamera2.cameracontroller.RawImage;
@@ -1124,7 +1126,7 @@ public class MyApplicationInterface extends BasicApplicationInterface {
     @Override
     public String getLockOrientationPref() {
         if( getPhotoMode() == PhotoMode.Panorama )
-            return "portrait"; // for now panorama only supports portrait
+            return "portrait"; // for now panorama only supports portrait; update OnScreenIcons.showCycleLockOrientationIcon() if we ever change this
         return sharedPreferences.getString(PreferenceKeys.LockOrientationPreferenceKey, "none");
     }
 
@@ -1269,6 +1271,7 @@ public class MyApplicationInterface extends BasicApplicationInterface {
     public boolean getPreShotsPref(PhotoMode photo_mode) {
         if( main_activity.getPreview().isVideo() || photo_mode == PhotoMode.ExpoBracketing || photo_mode == PhotoMode.FocusBracketing || photo_mode == PhotoMode.Panorama ) {
             // pre-shots not supported for these modes
+            // update OnScreenIcons.showPreviewShotsIcon() if we ever change this
             return false;
         }
         String pre_shots_pref = sharedPreferences.getString(PreferenceKeys.PreShotsPreferenceKey, "preference_save_preshots_off");
@@ -1457,6 +1460,16 @@ public class MyApplicationInterface extends BasicApplicationInterface {
                     Log.d(TAG, "canTakeNewPhoto: no, as too many for raw");
                 return false;
             }
+        }
+        if( getPausePreviewPref() && n_images_to_save > 0 ) {
+            // With pause preview mode, allowing multiple to save at once is not worthwhile since the whole point is to
+            // pause the preview after every shot; also we want to avoid the problem where the user unpauses when a photo
+            // is still being saved in background: if we allow another photo to be taken, we then have trouble not knowing
+            // which of the photos being saved are the ones that should be shared/trashed (we can't just say it's the last
+            // image, as some modes e.g. RAW or expo will have a set of photo).
+            if( MyDebug.LOG )
+                Log.d(TAG, "canTakeNewPhoto: no, as too many for pause preview");
+            return false;
         }
         // otherwise, still have a max limit of 5 photos
         if( n_images_to_save >= 5*photo_cost ) {
@@ -2438,6 +2451,8 @@ public class MyApplicationInterface extends BasicApplicationInterface {
         if( dategeo_subtitles && video_method != ApplicationInterface.VideoMethod.URI ) {
             startVideoSubtitlesTask(video_method);
         }
+
+        main_activity.setZoomSticky(false); // don't want the zoom to be sticky while recording video
     }
 
     @Override
@@ -2449,6 +2464,8 @@ public class MyApplicationInterface extends BasicApplicationInterface {
         view.setImageResource(R.drawable.take_video_selector);
         view.setContentDescription( getContext().getResources().getString(R.string.start_video) );
         view.setTag(R.drawable.take_video_selector); // for testing
+
+        main_activity.setZoomSticky(true); // reenable the zoom sticky available (for Camera2 API)
     }
 
     @Override
@@ -2505,72 +2522,99 @@ public class MyApplicationInterface extends BasicApplicationInterface {
                 main_activity.finish();
             }
         }
-        else if( done ) {
+        else if( done && !main_activity.isAppPaused() ) {
             // create thumbnail
-            long debug_time = System.currentTimeMillis();
-            Bitmap thumbnail = null;
-            ParcelFileDescriptor pfd_saf = null; // keep a reference to this as long as retriever, to avoid risk of pfd_saf being garbage collected
-            MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+            // no need to do this if we are stopping video due to pausing
+            // run on background thread, as we've had ANRs from retriever.getFrameAtTime()
+            // ignore warning to use try with resources - as that would mean it calls close() which blocks until thread completes
+            // use shutdown() instead
+            //noinspection resource
+            ExecutorService executor = Executors.newSingleThreadExecutor();
             try {
-                if( video_method == VideoMethod.FILE ) {
-                    File file = new File(filename);
-                    retriever.setDataSource(file.getPath());
-                }
-                else {
-                    pfd_saf = getContext().getContentResolver().openFileDescriptor(uri, "r");
-                    retriever.setDataSource(pfd_saf.getFileDescriptor());
-                }
-                thumbnail = retriever.getFrameAtTime(-1);
-            }
-            catch(FileNotFoundException | /*IllegalArgumentException |*/ RuntimeException e) {
-                // video file wasn't saved or corrupt video file?
-                MyDebug.logStackTrace(TAG, "failed to find thumbnail", e);
-            }
-            finally {
-                try {
-                    retriever.release();
-                }
-                catch(RuntimeException | IOException ex) {
-                    // ignore
-                }
-                try {
-                    if( pfd_saf != null ) {
-                        pfd_saf.close();
-                    }
-                }
-                catch(IOException e) {
-                    MyDebug.logStackTrace(TAG, "failed to close pfd_saf", e);
-                }
-            }
-            if( thumbnail != null ) {
-                ImageButton galleryButton = main_activity.findViewById(R.id.gallery);
-                int width = thumbnail.getWidth();
-                int height = thumbnail.getHeight();
-                if( MyDebug.LOG )
-                    Log.d(TAG, "    video thumbnail size " + width + " x " + height);
-                if( width > galleryButton.getWidth() ) {
-                    float scale = (float) galleryButton.getWidth() / width;
-                    int new_width = Math.round(scale * width);
-                    int new_height = Math.round(scale * height);
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "    scale video thumbnail to " + new_width + " x " + new_height);
-                    Bitmap scaled_thumbnail = Bitmap.createScaledBitmap(thumbnail, new_width, new_height, true);
-                    // careful, as scaled_thumbnail is sometimes not a copy!
-                    if( scaled_thumbnail != thumbnail ) {
-                        thumbnail.recycle();
-                        thumbnail = scaled_thumbnail;
-                    }
-                }
-                final Bitmap thumbnail_f = thumbnail;
-                main_activity.runOnUiThread(new Runnable() {
+                executor.execute(new Runnable() {
+                    @Override
                     public void run() {
-                        updateThumbnail(thumbnail_f, true);
+                        createVideoThumbnail(video_method, uri, filename);
                     }
                 });
             }
-            if( MyDebug.LOG )
-                Log.d(TAG, "    time to create thumbnail: " + (System.currentTimeMillis() - debug_time));
+            finally {
+                if( executor != null )
+                    executor.shutdown();
+            }
         }
+    }
+
+    private void createVideoThumbnail(final VideoMethod video_method, final Uri uri, final String filename) {
+        if( MyDebug.LOG )
+            Log.d(TAG, "createVideoThumbnail");
+        long debug_time = System.currentTimeMillis();
+        Bitmap thumbnail = null;
+        ParcelFileDescriptor pfd_saf = null; // keep a reference to this as long as retriever, to avoid risk of pfd_saf being garbage collected
+        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+        try {
+            if( video_method == VideoMethod.FILE ) {
+                File file = new File(filename);
+                retriever.setDataSource(file.getPath());
+            }
+            else {
+                pfd_saf = getContext().getContentResolver().openFileDescriptor(uri, "r");
+                retriever.setDataSource(pfd_saf.getFileDescriptor());
+            }
+            if( MyDebug.LOG )
+                Log.d(TAG, "    time to before retriever.getFrameAtTime: " + (System.currentTimeMillis() - debug_time));
+            thumbnail = retriever.getFrameAtTime(-1);
+            if( MyDebug.LOG )
+                Log.d(TAG, "    time to after retriever.getFrameAtTime: " + (System.currentTimeMillis() - debug_time));
+        }
+        catch(FileNotFoundException | /*IllegalArgumentException |*/ RuntimeException e) {
+            // video file wasn't saved or corrupt video file?
+            MyDebug.logStackTrace(TAG, "failed to find thumbnail", e);
+        }
+        finally {
+            try {
+                retriever.release();
+            }
+            catch(RuntimeException | IOException ex) {
+                // ignore
+            }
+            try {
+                if( pfd_saf != null ) {
+                    pfd_saf.close();
+                }
+            }
+            catch(IOException e) {
+                MyDebug.logStackTrace(TAG, "failed to close pfd_saf", e);
+            }
+        }
+        if( thumbnail != null ) {
+            ImageButton galleryButton = main_activity.findViewById(R.id.gallery);
+            int width = thumbnail.getWidth();
+            int height = thumbnail.getHeight();
+            if( MyDebug.LOG )
+                Log.d(TAG, "    video thumbnail size " + width + " x " + height);
+            if( width > galleryButton.getWidth() ) {
+                float scale = (float) galleryButton.getWidth() / width;
+                int new_width = Math.round(scale * width);
+                int new_height = Math.round(scale * height);
+                if( MyDebug.LOG )
+                    Log.d(TAG, "    scale video thumbnail to " + new_width + " x " + new_height);
+                Bitmap scaled_thumbnail = Bitmap.createScaledBitmap(thumbnail, new_width, new_height, true);
+                // careful, as scaled_thumbnail is sometimes not a copy!
+                if( scaled_thumbnail != thumbnail ) {
+                    thumbnail.recycle();
+                    thumbnail = scaled_thumbnail;
+                }
+            }
+            final Bitmap thumbnail_f = thumbnail;
+            main_activity.runOnUiThread(new Runnable() {
+                public void run() {
+                    updateThumbnail(thumbnail_f, true);
+                }
+            });
+        }
+        if( MyDebug.LOG )
+            Log.d(TAG, "    time to create thumbnail: " + (System.currentTimeMillis() - debug_time));
     }
 
     @Override
@@ -2799,8 +2843,10 @@ public class MyApplicationInterface extends BasicApplicationInterface {
         View shareButton = main_activity.findViewById(R.id.share);
         View trashButton = main_activity.findViewById(R.id.trash);
         if( paused ) {
-            shareButton.setVisibility(View.VISIBLE);
-            trashButton.setVisibility(View.VISIBLE);
+            // we don't show the share/trash buttons here, as image is saved on background thread, and need to wait until it's saved -
+            // so instead we show them from MainActivity.imageQueueChanged() once saved
+            //shareButton.setVisibility(View.VISIBLE);
+            //trashButton.setVisibility(View.VISIBLE);
             main_activity.enablePausePreviewOnBackPressedCallback(true); // so that pressing back button instead unpauses the preview
         }
         else {
@@ -2921,7 +2967,7 @@ public class MyApplicationInterface extends BasicApplicationInterface {
             Log.d(TAG, "updateThumbnail");
         main_activity.updateGalleryIcon(thumbnail);
         drawPreview.updateThumbnail(thumbnail, is_video, true);
-        if( !is_video && this.getPausePreviewPref() ) {
+        if( !is_video && this.getPausePreviewPref() && main_activity.getPreview().isPreviewPaused() ) {
             drawPreview.showLastImage();
         }
     }
@@ -3308,10 +3354,8 @@ public class MyApplicationInterface extends BasicApplicationInterface {
         boolean do_in_background = true;
 		/*if( !sharedPreferences.getBoolean(PreferenceKeys.BackgroundPhotoSavingPreferenceKey, true) )
 			do_in_background = false;
-		else*/ if( image_capture_intent )
-            do_in_background = false;
-        else if( getPausePreviewPref() )
-            do_in_background = false;
+		else*/ /*if( image_capture_intent )
+            do_in_background = false;*/
         return do_in_background;
     }
 
@@ -3354,9 +3398,10 @@ public class MyApplicationInterface extends BasicApplicationInterface {
      *                  as separate images.
      * @param images The set of images.
      * @param current_date The current date/time stamp for the images.
+     * @param location The location for the image.
      * @return Whether saving was successful.
      */
-    private boolean saveImage(boolean save_expo, List<byte []> images, Date current_date) {
+    private boolean saveImage(boolean save_expo, List<byte []> images, Date current_date, Location location) {
         if( MyDebug.LOG )
             Log.d(TAG, "saveImage");
 
@@ -3413,8 +3458,10 @@ public class MyApplicationInterface extends BasicApplicationInterface {
         String preference_units_distance = this.getUnitsDistancePref();
         boolean panorama_crop = sharedPreferences.getString(PreferenceKeys.PanoramaCropPreferenceKey, "preference_panorama_crop_on").equals("preference_panorama_crop_on");
         ImageSaver.Request.RemoveDeviceExif remove_device_exif = getRemoveDeviceExifPref();
-        boolean store_location = getGeotaggingPref() && getLocation() != null;
-        Location location = store_location ? getLocation() : null;
+        // check getGeotaggingPref() again to be safe, just in case
+        boolean store_location = getGeotaggingPref() && location != null;
+        if( !store_location )
+            location = null;
         boolean store_geo_direction = main_activity.getPreview().hasGeoDirection() && getGeodirectionPref();
         double geo_direction = main_activity.getPreview().hasGeoDirection() ? main_activity.getPreview().getGeoDirection() : 0.0;
         String custom_tag_artist = sharedPreferences.getString(PreferenceKeys.ExifArtistPreferenceKey, "");
@@ -3634,7 +3681,7 @@ public class MyApplicationInterface extends BasicApplicationInterface {
     }
 
     @Override
-    public boolean onPictureTaken(byte [] data, Date current_date) {
+    public boolean onPictureTaken(byte [] data, Date current_date, Location location) {
         if( MyDebug.LOG )
             Log.d(TAG, "onPictureTaken");
 
@@ -3645,7 +3692,7 @@ public class MyApplicationInterface extends BasicApplicationInterface {
         List<byte []> images = new ArrayList<>();
         images.add(data);
 
-        boolean success = saveImage(false, images, current_date);
+        boolean success = saveImage(false, images, current_date, location);
 
         // Pebble Changes Start
         // Check to see if picture capture was in progress from pebble, call handler function
@@ -3660,7 +3707,7 @@ public class MyApplicationInterface extends BasicApplicationInterface {
     }
 
     @Override
-    public boolean onBurstPictureTaken(List<byte []> images, Date current_date) {
+    public boolean onBurstPictureTaken(List<byte []> images, Date current_date, Location location) {
         if( MyDebug.LOG )
             Log.d(TAG, "onBurstPictureTaken: received " + images.size() + " images");
 
@@ -3679,7 +3726,7 @@ public class MyApplicationInterface extends BasicApplicationInterface {
             if( MyDebug.LOG )
                 Log.d(TAG, "save_expo: " + save_expo);
 
-            success = saveImage(save_expo, images, current_date);
+            success = saveImage(save_expo, images, current_date, location);
         }
         else {
             if( MyDebug.LOG ) {
@@ -3688,7 +3735,7 @@ public class MyApplicationInterface extends BasicApplicationInterface {
                     Log.e(TAG, "onBurstPictureTaken called with unexpected photo mode?!: " + photo_mode);
             }
 
-            success = saveImage(true, images, current_date);
+            success = saveImage(true, images, current_date, location);
         }
         return success;
     }
@@ -3806,7 +3853,8 @@ public class MyApplicationInterface extends BasicApplicationInterface {
                     done = false;
                 }
                 else {
-                    Intent intent = new Intent(Intent.ACTION_SEND);
+                    // FLAG_GRANT_READ_URI_PERMISSION will be needed for ACTION_SEND from Android 18+ (Android 17 gives warning)
+                    Intent intent = new Intent(Intent.ACTION_SEND).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     intent.setType("image/jpeg");
                     intent.putExtra(Intent.EXTRA_STREAM, last_image_uri);
                     main_activity.startActivity(Intent.createChooser(intent, "Photo"));

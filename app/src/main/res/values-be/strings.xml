@@ -73,7 +73,6 @@
 
     <string name="preference_category_camera_effects">Эфекты камеры</string>
     <string name="preference_auto_stabilise">Аўтастабілізацыя</string>
-    <string name="preference_auto_stabilise_summary">Малююнкі будуць чаргавацца аўтаматычна(толькі фотаздымкі) (можа фатаграфаваць павольней, і можа не працаваць на прыладах з малым памерам памяці )</string>
     <string name="preference_color_effect">Ужыць каляровы эфект</string>
     <string name="preference_color_effect_summary">Ужывае абраны каляровы эфект да фота</string>
     <string name="preference_scene_mode">Ужыць сюжэтны рэжым</string>
@@ -204,8 +203,6 @@
 
     <string name="preference_category_online">Рознае</string>
     <string name="preference_online_help"> Дапамога ў інтэрнэце</string>
-    <string name="preference_use_camera2">Выкарыстоўваць Camera2 API</string>
-    <string name="preference_use_camera2_summary">Дазваляе выкарыстоўваць Camera2 API</string>
     <string name="preference_about">Інфармацыя</string>
     <string name="preference_about_summary">Інфармацыя </string>
     <string name="preference_reset">Скід налад</string>

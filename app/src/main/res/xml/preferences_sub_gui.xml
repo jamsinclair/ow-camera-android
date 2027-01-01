@@ -108,6 +108,34 @@
         android:defaultValue="true"
         />
 
+    <!-- Pebble Changes Start -->
+    <CheckBoxPreference
+        android:key="preference_show_pebble_watch"
+        android:title="@string/preference_show_pebble_watch"
+        android:summary="@string/preference_show_pebble_watch_summary"
+        android:icon="@drawable/pebble_watch"
+        android:defaultValue="true"
+        />
+    <!-- Pebble Changes End -->
+
+    <!--  if we move this to another PreferenceGroup, we should update code to remove this Preference -->
+    <CheckBoxPreference
+        android:key="preference_show_cycle_lock_orientation"
+        android:title="@string/preference_show_cycle_lock_orientation"
+        android:summary="@string/preference_show_cycle_lock_orientation_summary"
+        android:icon="@drawable/mobile_unlock_48px"
+        android:defaultValue="false"
+        />
+
+    <!--  if we move this to another PreferenceGroup, we should update code to remove this Preference -->
+    <CheckBoxPreference
+        android:key="preference_show_preview_shots"
+        android:title="@string/preference_show_preview_shots"
+        android:summary="@string/preference_show_preview_shots_summary"
+        android:icon="@drawable/motion_photos_on_48px"
+        android:defaultValue="false"
+        />
+
     <CheckBoxPreference
         android:key="preference_show_zoom_slider_controls"
         android:title="@string/preference_show_zoom_slider_controls"

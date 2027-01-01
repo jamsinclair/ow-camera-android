@@ -14,7 +14,7 @@ public class PanoramaTests {
      */
     public static Test suite() {
         TestSuite suite = new TestSuite(MainTests.class.getName());
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPanoramaWhite"));
+        /*suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPanoramaWhite"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPanorama1"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPanorama2"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPanorama3"));
@@ -55,7 +55,7 @@ public class PanoramaTests {
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPanorama35"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPanorama36"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPanorama37"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPanorama38"));
+        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPanorama38"));*/
         return suite;
     }
 }

@@ -37,7 +37,6 @@ import android.hardware.camera2.CaptureResult;
 import android.hardware.camera2.DngCreator;
 import android.hardware.camera2.TotalCaptureResult;
 import android.hardware.camera2.params.Capability;
-import android.hardware.camera2.params.ColorSpaceTransform;
 import android.hardware.camera2.params.DynamicRangeProfiles;
 import android.hardware.camera2.params.ExtensionSessionConfiguration;
 import android.hardware.camera2.params.MeteringRectangle;
@@ -50,7 +49,6 @@ import android.location.Location;
 import android.media.AudioManager;
 
 import androidx.annotation.IntRange;
-import androidx.exifinterface.media.ExifInterface;
 import android.media.Image;
 import android.media.ImageReader;
 import android.media.MediaActionSound;
@@ -76,16 +74,29 @@ import android.view.WindowMetrics;
 public class CameraController2 extends CameraController {
     private static final String TAG = "CameraController2";
 
+    //public static boolean use_autoframing = false;
+
     private final Context context;
+    // Whether activity is paused - although the camera should be released when the app is paused,
+    // will be a short period before that happens (especially if closing camera on background thread).
+    // Note that this shouldn't block any camera access, as we clearly need to call the camera API to
+    // e.g. close the capture session and release the camera. In practice it isn't necessary to check
+    // this flag most the time (as in theory the application shouldn't be trying to call CameraController
+    // methods after onPause()), but this flag is useful to check for things that might run on a
+    // background thread (e.g., if starting the preview in createCaptureSession() is done on a
+    // background thread, there's a risk the app will pause in the meantime - we don't want to try
+    // creating the camera session or starting the preview at that point, even if the camera hasn't
+    // yet been released.
+    private boolean app_is_paused = false;
     private final Map<String, CameraFeaturesCache> camera_features_caches; // used to improve performance for subsequent CameraController2 objects; key is the cameraIdS string, value is a CameraFeaturesCache object
     private CameraDevice camera;
     private final String cameraIdS; // ID string of logical camera
     private final String cameraIdSPhysical; // if non-null, ID string of underlying physical camera
 
     private final boolean is_samsung;
-    private final boolean is_samsung_s7; // Galaxy S7 or Galaxy S7 Edge
     private final boolean is_samsung_galaxy_s;
     private final boolean is_samsung_galaxy_f; // Galaxy fold or flip series
+    private final boolean block_vendor_extensions; // block specific devices that take ages or cause ANR in CameraExtensionCharacteristics.getSupportedExtensions()
 
     // characteristics of camera - if a specific physical camera is being used, these are characteristics for the physical camera
     private CameraCharacteristics characteristics;
@@ -97,6 +108,7 @@ public class CameraController2 extends CameraController {
 
     // camera features that we save (either to avoid repeatedly accessing, or we do our own modification)
     private List<Integer> zoom_ratios;
+    private List<Integer> full_zoom_ratios; // full_zoom_ratios is a saved version of zoom ratios, including repeated values so that the zoom seekbar is "sticky"
     private int current_zoom_value;
     private int zoom_value_1x; // index into zoom_ratios list that is for zoom 1x
     private List<Integer> supported_extensions_zoom; // if non-null, list of camera vendor extensions that support zoom
@@ -113,7 +125,7 @@ public class CameraController2 extends CameraController {
     //private boolean supports_low_light_boost;
 
     private boolean supports_tonemap_preset_curve;
-    private final static int tonemap_log_max_curve_points_c = 64;
+    final static int tonemap_log_max_curve_points_c = 64;
     private final static float [] jtvideo_values_base = new float[] {
             0.00f,    0.00f,
             0.01f,    0.055f,
@@ -133,7 +145,7 @@ public class CameraController2 extends CameraController {
             0.97f,    0.99f,
             1.00f,    1.00f
     };
-    private final float [] jtvideo_values;
+    final float [] jtvideo_values;
     private final static float [] jtlog_values_base = new float[] {
             0.00f,    0.00f,
             0.01f,    0.07f,
@@ -153,7 +165,7 @@ public class CameraController2 extends CameraController {
             0.99f,    0.99f,
             1.00f,    1.00f
     };
-    private final float [] jtlog_values;
+    final float [] jtlog_values;
     private final static float [] jtlog2_values_base = new float[] {
             0.00f,    0.00f,
             0.01f,    0.09f,
@@ -174,7 +186,7 @@ public class CameraController2 extends CameraController {
             0.99f,    0.98f,
             1.00f,    1.00f
     };
-    private final float [] jtlog2_values;
+    final float [] jtlog2_values;
 
     private final ErrorCallback preview_error_cb;
     private final ErrorCallback camera_error_cb;
@@ -185,12 +197,20 @@ public class CameraController2 extends CameraController {
     }
     private SessionType sessionType = SessionType.SESSIONTYPE_NORMAL;
     //private SessionType sessionType = SessionType.SESSIONTYPE_EXTENSION; // test
+    private volatile boolean has_session;
+        // Whether a captureSession or extensionSession is non-null; used for https://en.wikipedia.org/wiki/Double-checked_locking
+        // Code should typically use hasCaptureSession(), but this is a flag that can be used outside of a
+        // synchronized block - and then call hasCaptureSession() within the synchronized block
+        // to make sure we still have the capture session (the idea is that we don't have a capture session, we can
+        // check that without synchronized to avoid risk of deadlock if preview is starting on background thread; but
+        // we still need to check again within the synchronized to guard against a case where we have the capture
+        // session but then it's lost on another thread.
     private CameraCaptureSession captureSession; // used if sessionType == SESSIONTYPE_NORMAL
     private CameraExtensionSession extensionSession; // used if sessionType == SESSIONTYPE_EXTENSION
     private int camera_extension = 0; // used if sessionType == SESSIONTYPE_EXTENSION
 
     private CaptureRequest.Builder previewBuilder;
-    private boolean previewIsVideoMode;
+    private boolean previewIsVideoMode; // whether currently recording video
     private AutoFocusCallback autofocus_cb;
     private long autofocus_time_ms = -1; // time we set autofocus_cb to non-null
     private static final long autofocus_timeout_c = 1000; // timeout for calling autofocus_cb (applies for both auto and continuous focus)
@@ -324,7 +344,7 @@ public class CameraController2 extends CameraController {
      *  it reduces the impact of the Samsung Galaxy Android 11 bug where manual exposure is ignored if
      *  different to the preview.
      */
-    private final static long max_preview_exposure_time_c = 1000000000L/5;
+    final static long max_preview_exposure_time_c = 1000000000L/5;
 
     private void resetCaptureResultInfo() {
         capture_result_is_ae_scanning = false;
@@ -375,984 +395,9 @@ public class CameraController2 extends CameraController {
     private final static int min_white_balance_temperature_c = 1000;
     private final static int max_white_balance_temperature_c = 15000;
 
-    private class CameraSettings {
-        // keys that we need to store, to pass to the stillBuilder, but doesn't need to be passed to previewBuilder (should set sensible defaults)
-        private int rotation;
-        private Location location;
-        private byte jpeg_quality = 90;
-
-        // keys that we have passed to the previewBuilder, that we need to store to also pass to the stillBuilder (should set sensible defaults, or use a has_ boolean if we don't want to set a default)
-        private int scene_mode = CameraMetadata.CONTROL_SCENE_MODE_DISABLED;
-        private int color_effect = CameraMetadata.CONTROL_EFFECT_MODE_OFF;
-        private int white_balance = CameraMetadata.CONTROL_AWB_MODE_AUTO;
-        private boolean has_default_color_correction;
-        private Integer default_color_correction;
-        private boolean has_antibanding;
-        private int antibanding = CameraMetadata.CONTROL_AE_ANTIBANDING_MODE_AUTO;
-        private boolean has_edge_mode;
-        private int edge_mode = CameraMetadata.EDGE_MODE_FAST;
-        private boolean has_default_edge_mode;
-        private Integer default_edge_mode;
-        private boolean has_noise_reduction_mode;
-        private int noise_reduction_mode = CameraMetadata.NOISE_REDUCTION_MODE_FAST;
-        private boolean has_default_noise_reduction_mode;
-        private Integer default_noise_reduction_mode;
-        private int white_balance_temperature = 5000; // used for white_balance == CONTROL_AWB_MODE_OFF
-        private String flash_value = "flash_off";
-        private boolean has_iso;
-        //private int ae_mode = CameraMetadata.CONTROL_AE_MODE_ON;
-        //private int flash_mode = CameraMetadata.FLASH_MODE_OFF;
-        private int iso;
-        private long exposure_time = EXPOSURE_TIME_DEFAULT;
-        private boolean has_aperture;
-        private float aperture;
-        private boolean has_control_zoom_ratio; // zoom for Android 11+
-        private float control_zoom_ratio; // zoom for Android 11+
-        private Rect scalar_crop_region; // zoom for older Android versions; no need for has_scalar_crop_region, as we can set to null instead
-        private boolean has_ae_exposure_compensation;
-        private int ae_exposure_compensation;
-        private boolean has_af_mode;
-        private int af_mode = CaptureRequest.CONTROL_AF_MODE_AUTO;
-        private float focus_distance; // actual value passed to camera device (set to 0.0 if in infinity mode)
-        private float focus_distance_manual; // saved setting when in manual mode (so if user switches to infinity mode and back, we'll still remember the manual focus distance)
-        private boolean ae_lock;
-        private boolean wb_lock;
-        private MeteringRectangle [] af_regions; // no need for has_af_regions, as we can set to null instead
-        private MeteringRectangle [] ae_regions; // no need for has_ae_regions, as we can set to null instead
-        private boolean has_face_detect_mode;
-        private int face_detect_mode = CaptureRequest.STATISTICS_FACE_DETECT_MODE_OFF;
-        private Integer default_optical_stabilization;
-        private boolean video_stabilization;
-        private TonemapProfile tonemap_profile = TonemapProfile.TONEMAPPROFILE_OFF;
-        private float log_profile_strength; // for TONEMAPPROFILE_LOG
-        private float gamma_profile; // for TONEMAPPROFILE_GAMMA
-        private Integer default_tonemap_mode; // since we don't know what a device's tonemap mode is, we save it so we can switch back to it
-        private Range<Integer> ae_target_fps_range;
-        private long sensor_frame_duration;
-
-        private int getExifOrientation() {
-            int exif_orientation = ExifInterface.ORIENTATION_NORMAL;
-            switch( (rotation + 360) % 360 ) {
-                case 0:
-                    exif_orientation = ExifInterface.ORIENTATION_NORMAL;
-                    break;
-                case 90:
-                    exif_orientation = (getFacing() == Facing.FACING_FRONT) ?
-                            ExifInterface.ORIENTATION_ROTATE_270 :
-                            ExifInterface.ORIENTATION_ROTATE_90;
-                    break;
-                case 180:
-                    exif_orientation = ExifInterface.ORIENTATION_ROTATE_180;
-                    break;
-                case 270:
-                    exif_orientation = (getFacing() == Facing.FACING_FRONT) ?
-                            ExifInterface.ORIENTATION_ROTATE_90 :
-                            ExifInterface.ORIENTATION_ROTATE_270;
-                    break;
-                default:
-                    // leave exif_orientation unchanged
-                    if( MyDebug.LOG )
-                        Log.e(TAG, "unexpected rotation: " + rotation);
-                    break;
-            }
-            if( MyDebug.LOG ) {
-                Log.d(TAG, "rotation: " + rotation);
-                Log.d(TAG, "exif_orientation: " + exif_orientation);
-            }
-            return exif_orientation;
-        }
-
-        private void setupBuilder(CaptureRequest.Builder builder, boolean is_still) {
-            //builder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON);
-            //builder.set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE);
-            //builder.set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_AUTO);
-            //builder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON_AUTO_FLASH);
-            //builder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON_ALWAYS_FLASH);
-
-            if( sessionType != SessionType.SESSIONTYPE_EXTENSION ) {
-                builder.set(CaptureRequest.CONTROL_AF_TRIGGER, CameraMetadata.CONTROL_AF_TRIGGER_IDLE);
-            }
-
-            setSceneMode(builder);
-            setColorEffect(builder);
-            setWhiteBalance(builder);
-            setAntiBanding(builder);
-            setAEMode(builder, is_still);
-            setControlZoomRatio(builder);
-            setCropRegion(builder);
-            setExposureCompensation(builder);
-            setFocusMode(builder);
-            setFocusDistance(builder);
-            setAutoExposureLock(builder);
-            setAutoWhiteBalanceLock(builder);
-            setAFRegions(builder);
-            setAERegions(builder);
-            setFaceDetectMode(builder);
-            setRawMode(builder);
-            setStabilization(builder);
-            setTonemapProfile(builder);
-
-            if( is_still ) {
-                if( location != null && sessionType != SessionType.SESSIONTYPE_EXTENSION ) {
-                    // JPEG_GPS_LOCATION not supported for camera extensions, so instead this must
-                    // be set by the caller when receiving the image data (see ImageSaver.modifyExif(),
-                    // where we do this using ExifInterface.setGpsInfo()).
-                    builder.set(CaptureRequest.JPEG_GPS_LOCATION, location);
-                }
-                builder.set(CaptureRequest.JPEG_ORIENTATION, rotation);
-                builder.set(CaptureRequest.JPEG_QUALITY, jpeg_quality);
-            }
-
-            setEdgeMode(builder);
-            setNoiseReductionMode(builder);
-
-            /*builder.set(CaptureRequest.COLOR_CORRECTION_ABERRATION_MODE, CaptureRequest.COLOR_CORRECTION_ABERRATION_MODE_OFF);
-            builder.set(CaptureRequest.SHADING_MODE, CaptureRequest.SHADING_MODE_OFF);
-            builder.set(CaptureRequest.STATISTICS_LENS_SHADING_MAP_MODE, CaptureRequest.STATISTICS_LENS_SHADING_MAP_MODE_OFF);
-            builder.set(CaptureRequest.HOT_PIXEL_MODE, CaptureRequest.HOT_PIXEL_MODE_OFF);*/
-
-            /*builder.set(CaptureRequest.NOISE_REDUCTION_MODE, CaptureRequest.NOISE_REDUCTION_MODE_OFF);
-            builder.set(CaptureRequest.COLOR_CORRECTION_ABERRATION_MODE, CaptureRequest.COLOR_CORRECTION_ABERRATION_MODE_OFF);
-            builder.set(CaptureRequest.EDGE_MODE, CaptureRequest.EDGE_MODE_OFF);
-            if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
-                builder.set(CaptureRequest.TONEMAP_MODE, CaptureRequest.TONEMAP_MODE_GAMMA_VALUE);
-                builder.set(CaptureRequest.TONEMAP_GAMMA, 5.0f);
-            }*/
-            /*if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.N ) {
-                builder.set(CaptureRequest.CONTROL_POST_RAW_SENSITIVITY_BOOST, 0);
-            }*/
-            /*builder.set(CaptureRequest.CONTROL_EFFECT_MODE, CaptureRequest.CONTROL_EFFECT_MODE_OFF);
-            builder.set(CaptureRequest.NOISE_REDUCTION_MODE, CaptureRequest.NOISE_REDUCTION_MODE_OFF);
-            builder.set(CaptureRequest.HOT_PIXEL_MODE, CaptureRequest.HOT_PIXEL_MODE_OFF);
-            builder.set(CaptureRequest.CONTROL_SCENE_MODE, CaptureRequest.CONTROL_SCENE_MODE_DISABLED);
-            builder.set(CaptureRequest.COLOR_CORRECTION_MODE, CaptureRequest.COLOR_CORRECTION_MODE_HIGH_QUALITY);
-            builder.set(CaptureRequest.COLOR_CORRECTION_ABERRATION_MODE, CaptureRequest.COLOR_CORRECTION_ABERRATION_MODE_HIGH_QUALITY);
-            builder.set(CaptureRequest.EDGE_MODE, CaptureRequest.EDGE_MODE_OFF);
-            builder.set(CaptureRequest.SHADING_MODE, CaptureRequest.SHADING_MODE_OFF);
-            builder.set(CaptureRequest.STATISTICS_LENS_SHADING_MAP_MODE, CaptureRequest.STATISTICS_LENS_SHADING_MAP_MODE_OFF);*/
-            /*if( MyDebug.LOG ) {
-                builder.set(CaptureRequest.TONEMAP_MODE, CaptureRequest.TONEMAP_MODE_HIGH_QUALITY);
-                TonemapCurve original_curve = builder.get(CaptureRequest.TONEMAP_CURVE);
-                for(int c=0;c<3;c++) {
-                    Log.d(TAG, "color c = " + c);
-                    for(int i=0;i<original_curve.getPointCount(c);i++) {
-                        PointF point = original_curve.getPoint(c, i);
-                        Log.d(TAG, "    i = " + i);
-                        Log.d(TAG, "        in: " + point.x);
-                        Log.d(TAG, "        out: " + point.y);
-                    }
-                }
-            }*/
-            /*if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
-                builder.set(CaptureRequest.TONEMAP_MODE, CaptureRequest.TONEMAP_MODE_PRESET_CURVE);
-                builder.set(CaptureRequest.TONEMAP_PRESET_CURVE, CaptureRequest.TONEMAP_PRESET_CURVE_SRGB);
-            }*/
-
-            if( MyDebug.LOG ) {
-                if( is_still ) {
-                    Integer nr_mode = builder.get(CaptureRequest.NOISE_REDUCTION_MODE);
-                    Log.d(TAG, "nr_mode: " + (nr_mode==null ? "null" : nr_mode));
-                    Integer edge_mode = builder.get(CaptureRequest.EDGE_MODE);
-                    Log.d(TAG, "edge_mode: " + (edge_mode==null ? "null" : edge_mode));
-                    Integer control_mode = builder.get(CaptureRequest.CONTROL_MODE);
-                    Log.d(TAG, "control_mode: " + (control_mode==null ? "null" : control_mode));
-                    Integer scene_mode = builder.get(CaptureRequest.CONTROL_SCENE_MODE);
-                    Log.d(TAG, "scene_mode: " + (scene_mode==null ? "null" : scene_mode));
-                    Integer cc_mode = builder.get(CaptureRequest.COLOR_CORRECTION_MODE);
-                    Log.d(TAG, "cc_mode: " + (cc_mode==null ? "null" : cc_mode));
-                    Integer cca_mode = builder.get(CaptureRequest.COLOR_CORRECTION_ABERRATION_MODE);
-                    Log.d(TAG, "cca_mode: " + (cc_mode==null ? "null" : cca_mode));
-                    /*if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.N ) {
-                        Integer raw_sensitivity_boost = builder.get(CaptureRequest.CONTROL_POST_RAW_SENSITIVITY_BOOST);
-                        Log.d(TAG, "raw_sensitivity_boost: " + (raw_sensitivity_boost==null ? "null" : raw_sensitivity_boost));
-                    }*/
-                }
-                //Integer ois_mode = builder.get(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE);
-                //Log.d(TAG, "ois_mode: " + (ois_mode==null ? "null" : ois_mode));
-            }
-        }
-
-        private boolean setSceneMode(CaptureRequest.Builder builder) {
-            if( MyDebug.LOG ) {
-                Log.d(TAG, "setSceneMode");
-                Log.d(TAG, "builder: " + builder);
-                Log.d(TAG, "has_face_detect_mode: " + has_face_detect_mode);
-            }
-
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-                return false;
-            }
-
-            Integer current_mode = builder.get(CaptureRequest.CONTROL_MODE);
-            Integer current_scene_mode = builder.get(CaptureRequest.CONTROL_SCENE_MODE);
-            if( MyDebug.LOG )
-                Log.d(TAG, "current_scene_mode: " + current_scene_mode);
-            if( has_face_detect_mode ) {
-                // face detection mode overrides scene mode
-                if( MyDebug.LOG )
-                    Log.d(TAG, "setting scene mode for face detection");
-                builder.set(CaptureRequest.CONTROL_MODE, CameraMetadata.CONTROL_MODE_USE_SCENE_MODE);
-                builder.set(CaptureRequest.CONTROL_SCENE_MODE, CameraMetadata.CONTROL_SCENE_MODE_FACE_PRIORITY);
-                if( current_mode == null || current_mode != CameraMetadata.CONTROL_MODE_USE_SCENE_MODE || current_scene_mode == null || current_scene_mode != CameraMetadata.CONTROL_SCENE_MODE_FACE_PRIORITY )
-                    return true;
-            }
-            else {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "setting scene mode: " + scene_mode);
-                int new_mode;
-                if( scene_mode == CameraMetadata.CONTROL_SCENE_MODE_DISABLED ) {
-                    // note we set CONTROL_MODE_AUTO even if using manual exposure, focus or awb, as we set that separately via
-                    // CONTROL_AE_MODE_OFF etc
-                    new_mode = CameraMetadata.CONTROL_MODE_AUTO;
-                }
-                else {
-                    new_mode = CameraMetadata.CONTROL_MODE_USE_SCENE_MODE;
-                }
-                builder.set(CaptureRequest.CONTROL_MODE, new_mode);
-                builder.set(CaptureRequest.CONTROL_SCENE_MODE, scene_mode);
-                if( current_mode == null || current_mode != new_mode || current_scene_mode == null || current_scene_mode != scene_mode )
-                    return true;
-            }
-            return false;
-        }
-
-        private boolean setColorEffect(CaptureRequest.Builder builder) {
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-            }
-            /*else if( builder.get(CaptureRequest.CONTROL_EFFECT_MODE) == null && color_effect == CameraMetadata.CONTROL_EFFECT_MODE_OFF ) {
-                // can leave off
-            }*/
-            else if( builder.get(CaptureRequest.CONTROL_EFFECT_MODE) == null || builder.get(CaptureRequest.CONTROL_EFFECT_MODE) != color_effect ) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "setting color effect: " + color_effect);
-                builder.set(CaptureRequest.CONTROL_EFFECT_MODE, color_effect);
-                return true;
-            }
-            return false;
-        }
-
-        private boolean setWhiteBalance(CaptureRequest.Builder builder) {
-            boolean changed = false;
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-            }
-            /*else if( builder.get(CaptureRequest.CONTROL_AWB_MODE) == null && white_balance == CameraMetadata.CONTROL_AWB_MODE_AUTO ) {
-                // can leave off
-            }*/
-            else if( builder.get(CaptureRequest.CONTROL_AWB_MODE) == null || builder.get(CaptureRequest.CONTROL_AWB_MODE) != white_balance ) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "setting white balance: " + white_balance);
-
-                // if we'd set COLOR_CORRECTION_MODE to non-default, now put it back to default
-                if( has_default_color_correction ) {
-                    if( builder.get(CaptureRequest.COLOR_CORRECTION_MODE) != null && !builder.get(CaptureRequest.COLOR_CORRECTION_MODE).equals(default_color_correction) ) {
-                        builder.set(CaptureRequest.COLOR_CORRECTION_MODE, default_color_correction);
-                    }
-                    has_default_color_correction = false; // set to false, as only need to set COLOR_CORRECTION_MODE back to default when changing from manual back to non-manual white balance
-                }
-
-                builder.set(CaptureRequest.CONTROL_AWB_MODE, white_balance);
-                changed = true;
-            }
-            if( white_balance == CameraMetadata.CONTROL_AWB_MODE_OFF ) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "setting white balance temperature: " + white_balance_temperature);
-                // manual white balance
-
-                if( !has_default_color_correction ) {
-                    // save the default COLOR_CORRECTION_MODE
-                    has_default_color_correction = true;
-                    default_color_correction = builder.get(CaptureRequest.COLOR_CORRECTION_MODE);
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "default_color_correction: " + default_color_correction);
-                }
-
-                RggbChannelVector rggbChannelVector = convertTemperatureToRggbVector(white_balance_temperature);
-                builder.set(CaptureRequest.COLOR_CORRECTION_MODE, CameraMetadata.COLOR_CORRECTION_MODE_TRANSFORM_MATRIX);
-                builder.set(CaptureRequest.COLOR_CORRECTION_GAINS, rggbChannelVector);
-                if( MyDebug.LOG ) {
-                    Log.d(TAG, "original color_correction_transform: " + builder.get(CaptureRequest.COLOR_CORRECTION_TRANSFORM));
-                }
-                // need to set COLOR_CORRECTION_TRANSFORM on some devices (e.g. Pixel 6 Pro) as they don't have it set by default
-                ColorSpaceTransform color_space_transform = new ColorSpaceTransform(new int[]
-                        {
-                                1, 1, 0, 1, 0, 1,
-                                0, 1, 1, 1, 0, 1,
-                                0, 1, 0, 1, 1, 1
-                        });
-                builder.set(CaptureRequest.COLOR_CORRECTION_TRANSFORM, color_space_transform);
-                changed = true;
-            }
-            return changed;
-        }
-
-        private boolean setAntiBanding(CaptureRequest.Builder builder) {
-            boolean changed = false;
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-            }
-            else if( has_antibanding ) {
-                if( builder.get(CaptureRequest.CONTROL_AE_ANTIBANDING_MODE) == null || builder.get(CaptureRequest.CONTROL_AE_ANTIBANDING_MODE) != antibanding ) {
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "setting antibanding: " + antibanding);
-                    builder.set(CaptureRequest.CONTROL_AE_ANTIBANDING_MODE, antibanding);
-                    changed = true;
-                }
-            }
-            return changed;
-        }
-
-        private boolean setEdgeMode(CaptureRequest.Builder builder) {
-            if( MyDebug.LOG ) {
-                Log.d(TAG, "setEdgeMode");
-                Log.d(TAG, "has_default_edge_mode: " + has_default_edge_mode);
-                Log.d(TAG, "default_edge_mode: " + default_edge_mode);
-            }
-            boolean changed = false;
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-            }
-            else if( has_edge_mode ) {
-                if( !has_default_edge_mode ) {
-                    // save the default_edge_mode edge_mode
-                    has_default_edge_mode = true;
-                    default_edge_mode = builder.get(CaptureRequest.EDGE_MODE);
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "default_edge_mode: " + default_edge_mode);
-                }
-                if( builder.get(CaptureRequest.EDGE_MODE) == null || builder.get(CaptureRequest.EDGE_MODE) != edge_mode ) {
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "setting edge_mode: " + edge_mode);
-                    builder.set(CaptureRequest.EDGE_MODE, edge_mode);
-                    changed = true;
-                }
-                else {
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "edge_mode was already set: " + edge_mode);
-                }
-            }
-            else if( is_samsung_s7 ) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "set EDGE_MODE_OFF");
-                // see https://sourceforge.net/p/opencamera/discussion/general/thread/48bd836b/ ,
-                // https://stackoverflow.com/questions/36028273/android-camera-api-glossy-effect-on-galaxy-s7
-                // need EDGE_MODE_OFF to avoid a "glow" effect
-                builder.set(CaptureRequest.EDGE_MODE, CaptureRequest.EDGE_MODE_OFF);
-            }
-            else if( has_default_edge_mode ) {
-                if( builder.get(CaptureRequest.EDGE_MODE) != null && !builder.get(CaptureRequest.EDGE_MODE).equals(default_edge_mode) ) {
-                    builder.set(CaptureRequest.EDGE_MODE, default_edge_mode);
-                    changed = true;
-                }
-            }
-            return changed;
-        }
-
-        private boolean setNoiseReductionMode(CaptureRequest.Builder builder) {
-            if( MyDebug.LOG ) {
-                Log.d(TAG, "setNoiseReductionMode");
-                Log.d(TAG, "has_default_noise_reduction_mode: " + has_default_noise_reduction_mode);
-                Log.d(TAG, "default_noise_reduction_mode: " + default_noise_reduction_mode);
-            }
-            boolean changed = false;
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-            }
-            else if( has_noise_reduction_mode ) {
-                if( !has_default_noise_reduction_mode ) {
-                    // save the default_noise_reduction_mode noise_reduction_mode
-                    has_default_noise_reduction_mode = true;
-                    default_noise_reduction_mode = builder.get(CaptureRequest.NOISE_REDUCTION_MODE);
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "default_noise_reduction_mode: " + default_noise_reduction_mode);
-                }
-                if( builder.get(CaptureRequest.NOISE_REDUCTION_MODE) == null || builder.get(CaptureRequest.NOISE_REDUCTION_MODE) != noise_reduction_mode ) {
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "setting noise_reduction_mode: " + noise_reduction_mode);
-                    builder.set(CaptureRequest.NOISE_REDUCTION_MODE, noise_reduction_mode);
-                    changed = true;
-                }
-                else {
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "noise_reduction_mode was already set: " + noise_reduction_mode);
-                }
-            }
-            else if( is_samsung_s7 ) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "set NOISE_REDUCTION_MODE_OFF");
-                // see https://sourceforge.net/p/opencamera/discussion/general/thread/48bd836b/ ,
-                // https://stackoverflow.com/questions/36028273/android-camera-api-glossy-effect-on-galaxy-s7
-                // need NOISE_REDUCTION_MODE_OFF to avoid excessive blurring
-                builder.set(CaptureRequest.NOISE_REDUCTION_MODE, CaptureRequest.NOISE_REDUCTION_MODE_OFF);
-            }
-            else if( has_default_noise_reduction_mode ) {
-                if( builder.get(CaptureRequest.NOISE_REDUCTION_MODE) != null && !builder.get(CaptureRequest.NOISE_REDUCTION_MODE).equals(default_noise_reduction_mode)) {
-                    builder.set(CaptureRequest.NOISE_REDUCTION_MODE, default_noise_reduction_mode);
-                    changed = true;
-                }
-            }
-            return changed;
-        }
-
-        private boolean setAperture(CaptureRequest.Builder builder) {
-            if( MyDebug.LOG )
-                Log.d(TAG, "setAperture");
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-            }
-            else if( has_aperture ) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "    aperture: " + aperture);
-                builder.set(CaptureRequest.LENS_APERTURE, aperture);
-                return true;
-            }
-            // don't set at all if has_aperture==false
-            return false;
-        }
-
-        @SuppressWarnings("SameReturnValue")
-        private boolean setAEMode(CaptureRequest.Builder builder, boolean is_still) {
-            if( MyDebug.LOG )
-                Log.d(TAG, "setAEMode");
-
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-                /*
-                // except for low light boost for night mode, if supported
-                if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && camera_extension == CameraExtensionCharacteristics.EXTENSION_NIGHT && supports_low_light_boost && !is_still ) {
-                    builder.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_ON_LOW_LIGHT_BOOST_BRIGHTNESS_PRIORITY);
-                    return true;
-                }*/
-                return false;
-            }
-
-            if( has_iso ) {
-                if( MyDebug.LOG ) {
-                    Log.d(TAG, "manual mode");
-                    Log.d(TAG, "iso: " + iso);
-                    Log.d(TAG, "exposure_time: " + exposure_time);
-                }
-                builder.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_OFF);
-                builder.set(CaptureRequest.SENSOR_SENSITIVITY, iso);
-                long actual_exposure_time = exposure_time;
-                if( !is_still ) {
-                    // if this isn't for still capture, have a max exposure time of 1/12s
-                    actual_exposure_time = Math.min(exposure_time, max_preview_exposure_time_c);
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "actually using exposure_time of: " + actual_exposure_time);
-                }
-                builder.set(CaptureRequest.SENSOR_EXPOSURE_TIME, actual_exposure_time);
-                if (sensor_frame_duration > 0) {
-                    builder.set(CaptureRequest.SENSOR_FRAME_DURATION, sensor_frame_duration);
-                }
-                //builder.set(CaptureRequest.SENSOR_FRAME_DURATION, 1000000000L);
-                //builder.set(CaptureRequest.SENSOR_FRAME_DURATION, 0L);
-                // only need to account for FLASH_MODE_TORCH, otherwise we use fake flash mode for manual ISO
-                if( flash_value.equals("flash_torch") ) {
-                    builder.set(CaptureRequest.FLASH_MODE, CameraMetadata.FLASH_MODE_TORCH);
-                }
-                else {
-                    builder.set(CaptureRequest.FLASH_MODE, CameraMetadata.FLASH_MODE_OFF);
-                }
-            }
-            else {
-                if( MyDebug.LOG ) {
-                    Log.d(TAG, "auto mode");
-                    Log.d(TAG, "flash_value: " + flash_value);
-                }
-                if( ae_target_fps_range != null ) {
-                    Log.d(TAG, "set ae_target_fps_range: " + ae_target_fps_range);
-                    builder.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, ae_target_fps_range);
-                }
-
-                // prefer to set flash via the ae mode (otherwise get even worse results), except for torch which we can't
-                switch(flash_value) {
-                    case "flash_off":
-                        builder.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_ON);
-                        builder.set(CaptureRequest.FLASH_MODE, CameraMetadata.FLASH_MODE_OFF);
-                        break;
-                    case "flash_auto":
-                        // note we set this even in fake flash mode (where we manually turn torch on and off to simulate flash) so we
-                        // can read the FLASH_REQUIRED state to determine if flash is required
-                    /*if( use_fake_precapture || CameraController2.this.want_expo_bracketing )
-                        builder.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_ON);
-                    else*/
-                        builder.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_ON_AUTO_FLASH);
-                        builder.set(CaptureRequest.FLASH_MODE, CameraMetadata.FLASH_MODE_OFF);
-                        break;
-                    case "flash_on":
-                        // see note above for "flash_auto" for why we set this even fake flash mode - arguably we don't need to know
-                        // about FLASH_REQUIRED in flash_on mode, but we set it for consistency...
-                    /*if( use_fake_precapture || CameraController2.this.want_expo_bracketing )
-                        builder.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_ON);
-                    else*/
-                        builder.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_ON_ALWAYS_FLASH);
-                        builder.set(CaptureRequest.FLASH_MODE, CameraMetadata.FLASH_MODE_OFF);
-                        break;
-                    case "flash_torch":
-                        builder.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_ON);
-                        builder.set(CaptureRequest.FLASH_MODE, CameraMetadata.FLASH_MODE_TORCH);
-                        break;
-                    case "flash_red_eye":
-                        // not supported for expo bracketing or burst
-                        if( CameraController2.this.burst_type != BurstType.BURSTTYPE_NONE )
-                            builder.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_ON);
-                        else
-                            builder.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_ON_AUTO_FLASH_REDEYE);
-                        builder.set(CaptureRequest.FLASH_MODE, CameraMetadata.FLASH_MODE_OFF);
-                        break;
-                    case "flash_frontscreen_auto":
-                    case "flash_frontscreen_on":
-                    case "flash_frontscreen_torch":
-                        //noinspection DuplicateBranchesInSwitch
-                        builder.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_ON);
-                        builder.set(CaptureRequest.FLASH_MODE, CameraMetadata.FLASH_MODE_OFF);
-                        break;
-                }
-            }
-            return true;
-        }
-
-        private void setControlZoomRatio(CaptureRequest.Builder builder) {
-            if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && has_control_zoom_ratio ) {
-                builder.set(CaptureRequest.CONTROL_ZOOM_RATIO, control_zoom_ratio);
-            }
-        }
-
-        private void setCropRegion(CaptureRequest.Builder builder) {
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-            }
-            else if( scalar_crop_region != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.R ) {
-                builder.set(CaptureRequest.SCALER_CROP_REGION, scalar_crop_region);
-            }
-        }
-
-        private boolean setExposureCompensation(CaptureRequest.Builder builder) {
-            if( !has_ae_exposure_compensation )
-                return false;
-            if( has_iso ) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "don't set exposure compensation in manual iso mode");
-                return false;
-            }
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-                return false;
-            }
-            if( builder.get(CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION) == null || ae_exposure_compensation != builder.get(CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION) ) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "change exposure to " + ae_exposure_compensation);
-                builder.set(CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION, ae_exposure_compensation);
-                return true;
-            }
-            return false;
-        }
-
-        private void setFocusMode(CaptureRequest.Builder builder) {
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-            }
-            else if( has_af_mode ) {
-                if( MyDebug.LOG )
-                    Log.d(TAG, "change af mode to " + af_mode);
-                builder.set(CaptureRequest.CONTROL_AF_MODE, af_mode);
-            }
-            else {
-                if( MyDebug.LOG ) {
-                    Log.d(TAG, "af mode left at " + builder.get(CaptureRequest.CONTROL_AF_MODE));
-                }
-            }
-        }
-        
-        private void setFocusDistance(CaptureRequest.Builder builder) {
-            if( MyDebug.LOG )
-                Log.d(TAG, "change focus distance to " + focus_distance);
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-            }
-            else {
-                builder.set(CaptureRequest.LENS_FOCUS_DISTANCE, focus_distance);
-            }
-        }
-
-        private void setAutoExposureLock(CaptureRequest.Builder builder) {
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-            }
-            else {
-                builder.set(CaptureRequest.CONTROL_AE_LOCK, ae_lock);
-            }
-        }
-
-        private void setAutoWhiteBalanceLock(CaptureRequest.Builder builder) {
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-            }
-            else {
-                builder.set(CaptureRequest.CONTROL_AWB_LOCK, wb_lock);
-            }
-        }
-
-        private void setAFRegions(CaptureRequest.Builder builder) {
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-            }
-            else if( af_regions != null && characteristics.get(CameraCharacteristics.CONTROL_MAX_REGIONS_AF) > 0 ) {
-                builder.set(CaptureRequest.CONTROL_AF_REGIONS, af_regions);
-            }
-        }
-
-        private void setAERegions(CaptureRequest.Builder builder) {
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-            }
-            else if( ae_regions != null && characteristics.get(CameraCharacteristics.CONTROL_MAX_REGIONS_AE) > 0 ) {
-                builder.set(CaptureRequest.CONTROL_AE_REGIONS, ae_regions);
-            }
-        }
-
-        private void setFaceDetectMode(CaptureRequest.Builder builder) {
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-            }
-            else if( has_face_detect_mode )
-                builder.set(CaptureRequest.STATISTICS_FACE_DETECT_MODE, face_detect_mode);
-            else
-                builder.set(CaptureRequest.STATISTICS_FACE_DETECT_MODE, CaptureRequest.STATISTICS_FACE_DETECT_MODE_OFF);
-        }
-        
-        private void setRawMode(CaptureRequest.Builder builder) {
-            // DngCreator says "For best quality DNG files, it is strongly recommended that lens shading map output is enabled if supported"
-            // docs also say "ON is always supported on devices with the RAW capability", so we don't check for STATISTICS_LENS_SHADING_MAP_MODE_ON being available
-            if( want_raw && !previewIsVideoMode ) {
-                builder.set(CaptureRequest.STATISTICS_LENS_SHADING_MAP_MODE, CaptureRequest.STATISTICS_LENS_SHADING_MAP_MODE_ON);
-            }
-        }
-        
-        private void setStabilization(CaptureRequest.Builder builder) {
-            if( MyDebug.LOG )
-                Log.d(TAG, "setStabilization: " + video_stabilization);
-
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-                return;
-            }
-
-            builder.set(CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE, video_stabilization ? CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE_ON : CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE_OFF);
-            if( supports_optical_stabilization ) {
-                if( video_stabilization ) {
-                    // should also disable OIS
-                    if( default_optical_stabilization == null ) {
-                        // save the default optical_stabilization
-                        default_optical_stabilization = builder.get(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE);
-                        if( MyDebug.LOG )
-                            Log.d(TAG, "default_optical_stabilization: " + default_optical_stabilization);
-                    }
-                    builder.set(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE, CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE_OFF);
-                }
-                else if( default_optical_stabilization != null ) {
-                    if( builder.get(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE) != null && !builder.get(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE).equals(default_optical_stabilization) ) {
-                        if( MyDebug.LOG )
-                            Log.d(TAG, "set optical stabilization back to: " + default_optical_stabilization);
-                        builder.set(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE, default_optical_stabilization);
-                    }
-                }
-            }
-        }
-
-        private float getLogProfile(float in) {
-            //final float black_level = 4.0f/255.0f;
-            //final float power = 1.0f/2.2f;
-            final float log_A = log_profile_strength;
-            /*float out;
-            if( in <= black_level ) {
-                out = in;
-            }
-            else {
-                float in_m = (in - black_level) / (1.0f - black_level);
-                out = (float) (Math.log1p(log_A * in_m) / Math.log1p(log_A));
-                out = black_level + (1.0f - black_level)*out;
-            }*/
-            float out = (float) (Math.log1p(log_A * in) / Math.log1p(log_A));
-
-            // apply gamma
-            // update: no longer need to do this with improvements made in 1.48 onwards
-            //out = (float)Math.pow(out, power);
-            //out = Math.max(out, 0.5f);
-
-            return out;
-        }
-
-        private float getGammaProfile(float in) {
-            return (float)Math.pow(in, 1.0f/gamma_profile);
-        }
-
-        private void setTonemapProfile(CaptureRequest.Builder builder) {
-            if( MyDebug.LOG ) {
-                Log.d(TAG, "setTonemapProfile");
-                Log.d(TAG, "tonemap_profile: " + tonemap_profile);
-                Log.d(TAG, "log_profile_strength: " + log_profile_strength);
-                Log.d(TAG, "gamma_profile: " + gamma_profile);
-                Log.d(TAG, "default_tonemap_mode: " + default_tonemap_mode);
-            }
-            boolean have_tonemap_profile = tonemap_profile != TonemapProfile.TONEMAPPROFILE_OFF;
-            if( tonemap_profile == TonemapProfile.TONEMAPPROFILE_LOG && log_profile_strength == 0.0f )
-                have_tonemap_profile = false;
-            else if( tonemap_profile == TonemapProfile.TONEMAPPROFILE_GAMMA && gamma_profile == 0.0f )
-                have_tonemap_profile = false;
-
-            // to use test_new, also need to uncomment the test code in setFocusValue() to call setTonemapProfile()
-            //boolean test_new = this.af_mode == CaptureRequest.CONTROL_AF_MODE_AUTO; // testing
-
-            //if( test_new )
-            //    have_tonemap_profile = false;
-
-            if( sessionType == SessionType.SESSIONTYPE_EXTENSION ) {
-                // don't set for extensions
-            }
-            else if( have_tonemap_profile ) {
-                if( default_tonemap_mode == null ) {
-                    // save the default tonemap_mode
-                    default_tonemap_mode = builder.get(CaptureRequest.TONEMAP_MODE);
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "default_tonemap_mode: " + default_tonemap_mode);
-                }
-
-                final boolean use_preset_curve = supports_tonemap_preset_curve;
-                //final boolean use_preset_curve = false; // test
-                if( use_preset_curve && tonemap_profile == TonemapProfile.TONEMAPPROFILE_REC709 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "set TONEMAP_PRESET_CURVE_REC709");
-                    builder.set(CaptureRequest.TONEMAP_MODE, CaptureRequest.TONEMAP_MODE_PRESET_CURVE);
-                    builder.set(CaptureRequest.TONEMAP_PRESET_CURVE, CaptureRequest.TONEMAP_PRESET_CURVE_REC709);
-                }
-                else if( use_preset_curve && tonemap_profile == TonemapProfile.TONEMAPPROFILE_SRGB && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "set TONEMAP_PRESET_CURVE_SRGB");
-                    builder.set(CaptureRequest.TONEMAP_MODE, CaptureRequest.TONEMAP_MODE_PRESET_CURVE);
-                    builder.set(CaptureRequest.TONEMAP_PRESET_CURVE, CaptureRequest.TONEMAP_PRESET_CURVE_SRGB);
-                }
-                else {
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "handle via TONEMAP_MODE_CONTRAST_CURVE / TONEMAP_CURVE");
-                    float [] values = null;
-                    switch( tonemap_profile ) {
-                        case TONEMAPPROFILE_REC709:
-                            // y = 4.5x if x < 0.018, else y = 1.099*x^0.45 - 0.099
-                            float [] x_values = new float[] {
-                                    0.0000f, 0.0667f, 0.1333f, 0.2000f,
-                                    0.2667f, 0.3333f, 0.4000f, 0.4667f,
-                                    0.5333f, 0.6000f, 0.6667f, 0.7333f,
-                                    0.8000f, 0.8667f, 0.9333f, 1.0000f
-                            };
-                            values = new float[2*x_values.length];
-                            int c = 0;
-                            for(float x_value : x_values) {
-                                float out;
-                                if( x_value < 0.018f ) {
-                                    out = 4.5f * x_value;
-                                }
-                                else {
-                                    out = (float)(1.099*Math.pow(x_value, 0.45) - 0.099);
-                                }
-                                values[c++] = x_value;
-                                values[c++] = out;
-                            }
-                            break;
-                        case TONEMAPPROFILE_SRGB:
-                            values = new float [] {
-                                    0.0000f, 0.0000f, 0.0667f, 0.2864f, 0.1333f, 0.4007f, 0.2000f, 0.4845f,
-                                    0.2667f, 0.5532f, 0.3333f, 0.6125f, 0.4000f, 0.6652f, 0.4667f, 0.7130f,
-                                    0.5333f, 0.7569f, 0.6000f, 0.7977f, 0.6667f, 0.8360f, 0.7333f, 0.8721f,
-                                    0.8000f, 0.9063f, 0.8667f, 0.9389f, 0.9333f, 0.9701f, 1.0000f, 1.0000f
-                            };
-                            break;
-                        case TONEMAPPROFILE_LOG:
-                        case TONEMAPPROFILE_GAMMA:
-                        {
-                            // better to use uniformly spaced values, otherwise we get a weird looking effect - this can be
-                            // seen most prominently when using gamma 1.0f, which should look linear (and hence be independent
-                            // of the x values we use)
-                            // can be reproduced on at least OnePlus 3T and Galaxy S10e (although the exact behaviour of the
-                            // poor results is different on those devices)
-                            int n_values = tonemap_log_max_curve_points_c;
-                            if( is_samsung ) {
-                                // unfortunately odd bug on Samsung devices (at least S7 and S10e) where if more than 32 control points,
-                                // the maximum brightness value is reduced (can best be seen with 64 points, and using gamma==1.0)
-                                // note that Samsung devices also need at least 16 control points - or in some cases 32, see comments for
-                                // enforceMinTonemapCurvePoints().
-                                // 32 is better than 16 anyway, as better to have more points for finer curve where possible.
-                                n_values = 32;
-                            }
-                            //int n_values = test_new ? 32 : 128;
-                            //int n_values = 32;
-                            if( MyDebug.LOG )
-                                Log.d(TAG, "n_values: " + n_values);
-                            values = new float [2*n_values];
-                            for(int i=0;i<n_values;i++) {
-                                float in = ((float)i) / (n_values-1.0f);
-                                float out = (tonemap_profile==TonemapProfile.TONEMAPPROFILE_LOG) ? getLogProfile(in) : getGammaProfile(in);
-                                values[2*i] = in;
-                                values[2*i+1] = out;
-                            }
-                        }
-
-                        /*if( test_new ) {
-                            // if changing this, make sure we don't exceed tonemap_log_max_curve_points_c
-                            // we want:
-                            // 0-15: step 1 (16 values)
-                            // 16-47: step 2 (16 values)
-                            // 48-111: step 4 (16 values)
-                            // 112-231 : step 8 (15 values)
-                            // 232-255: step 24 (1 value)
-                            int step = 1, c = 0;
-                            //int step = 4, c = 0;
-                            //int step = test_new ? 4 : 1, c = 0;
-                            values = new float[2*tonemap_log_max_curve_points_c];
-                            for(int i=0;i<232;i+=step) {
-                                float in = ((float)i) / 255.0f;
-                                float out = (tonemap_profile==TonemapProfile.TONEMAPPROFILE_LOG) ? getLogProfile(in) : getGammaProfile(in);
-                                if( tonemap_profile==TonemapProfile.TONEMAPPROFILE_LOG )
-                                    out = (float)Math.pow(out, 1.0f/2.2f);
-                                values[c++] = in;
-                                values[c++] = out;
-                                if( (c/2) % 16 == 0 ) {
-                                    step *= 2;
-                                }
-                            }
-                            values[c++] = 1.0f;
-                            float last_out = (tonemap_profile==TonemapProfile.TONEMAPPROFILE_LOG) ? getLogProfile(1.0f) : getGammaProfile(1.0f);
-                            if( tonemap_profile==TonemapProfile.TONEMAPPROFILE_LOG )
-                                last_out = (float)Math.pow(last_out, 1.0f/2.2f);
-                            values[c++] = last_out;
-                            values = Arrays.copyOfRange(values,0,c);
-                        }*/
-                        /*if( test_new )
-                        {
-                            // x values are ranged 0 to 255
-                            float [] x_values = new float[] {
-                                    0.0f, 4.0f, 8.0f, 12.0f, 16.0f, 20.0f, 24.0f, 28.0f,
-                                    //0.0f, 8.0f, 16.0f, 24.0f,
-                                    32.0f, 40.0f, 48.0f, 56.0f,
-                                    64.0f, 72.0f, 80.0f, 88.0f,
-                                    96.0f, 104.0f, 112.0f, 120.0f,
-                                    128.0f, 136.0f, 144.0f, 152.0f,
-                                    160.0f, 168.0f, 176.0f, 184.0f,
-                                    192.0f, 200.0f, 208.0f, 216.0f,
-                                    224.0f, 232.0f, 240.0f, 248.0f,
-                                    255.0f
-                            };
-                            values = new float[2*x_values.length];
-                            c = 0;
-                            for(float x_value : x_values) {
-                                float in = x_value / 255.0f;
-                                float out = (tonemap_profile==TonemapProfile.TONEMAPPROFILE_LOG) ? getLogProfile(in) : getGammaProfile(in);
-                                values[c++] = in;
-                                values[c++] = out;
-                            }
-                        }*/
-                        /*if( test_new )
-                        {
-                            values = new float [2*256];
-                            step = 8;
-                            c = 0;
-                            for(int i=0;i<254;i+=step) {
-                                float in = ((float)i) / 255.0f;
-                                float out = (tonemap_profile==TonemapProfile.TONEMAPPROFILE_LOG) ? getLogProfile(in) : getGammaProfile(in);
-                                values[c++] = in;
-                                values[c++] = out;
-                            }
-                            values[c++] = 1.0f;
-                            values[c++] = (tonemap_profile==TonemapProfile.TONEMAPPROFILE_LOG) ? getLogProfile(1.0f) : getGammaProfile(1.0f);
-                            values = Arrays.copyOfRange(values,0,c);
-                        }*/
-                        if( MyDebug.LOG ) {
-                            int n_values = values.length/2;
-                            for(int i=0;i<n_values;i++) {
-                                float in = values[2*i];
-                                float out = values[2*i+1];
-                                Log.d(TAG, "i = " + i);
-                                //Log.d(TAG, "    in: " + (int)(in*255.0f+0.5f));
-                                //Log.d(TAG, "    out: " + (int)(out*255.0f+0.5f));
-                                Log.d(TAG, "    in: " + (in*255.0f));
-                                Log.d(TAG, "    out: " + (out*255.0f));
-                            }
-                        }
-                        break;
-                        case TONEMAPPROFILE_JTVIDEO:
-                            values = jtvideo_values;
-                            if( MyDebug.LOG )
-                                Log.d(TAG, "setting JTVideo profile");
-                            break;
-                        case TONEMAPPROFILE_JTLOG:
-                            values = jtlog_values;
-                            if( MyDebug.LOG )
-                                Log.d(TAG, "setting JTLog profile");
-                            break;
-                        case TONEMAPPROFILE_JTLOG2:
-                            values = jtlog2_values;
-                            if( MyDebug.LOG )
-                                Log.d(TAG, "setting JTLog2 profile");
-                            break;
-                    }
-
-                    // sRGB:
-                    /*values = new float []{0.0000f, 0.0000f, 0.0667f, 0.2864f, 0.1333f, 0.4007f, 0.2000f, 0.4845f,
-                            0.2667f, 0.5532f, 0.3333f, 0.6125f, 0.4000f, 0.6652f, 0.4667f, 0.7130f,
-                            0.5333f, 0.7569f, 0.6000f, 0.7977f, 0.6667f, 0.8360f, 0.7333f, 0.8721f,
-                            0.8000f, 0.9063f, 0.8667f, 0.9389f, 0.9333f, 0.9701f, 1.0000f, 1.0000f};*/
-                    /*values = new float []{0.0000f, 0.0000f, 0.05f, 0.3f, 0.1f, 0.4f, 0.2000f, 0.4845f,
-                            0.2667f, 0.5532f, 0.3333f, 0.6125f, 0.4000f, 0.6652f,
-                            0.5f, 0.78f, 1.0000f, 1.0000f};*/
-                    /*values = new float []{0.0f, 0.0f, 0.05f, 0.4f, 0.1f, 0.54f, 0.2f, 0.6f, 0.3f, 0.65f, 0.4f, 0.7f,
-                            0.5f, 0.78f, 1.0f, 1.0f};*/
-                    /*values = new float[]{0.0f, 0.0f, 0.0667f, 0.2864f, 0.1333f, 0.4007f, 0.2000f, 0.4845f,
-                            1.0f, 1.0f};*/
-                    //values = new float []{0.0f, 0.5f, 0.05f, 0.6f, 0.1f, 0.7f, 0.2f, 0.8f, 0.5f, 0.9f, 1.0f, 1.0f};
-                    /*values = new float []{0.0f, 0.0f,
-                            0.05f, 0.05f,
-                            0.1f, 0.1f,
-                            0.15f, 0.15f,
-                            0.2f, 0.2f,
-                            0.25f, 0.25f,
-                            0.3f, 0.3f,
-                            0.35f, 0.35f,
-                            0.4f, 0.4f,
-                            0.5f, 0.5f,
-                            0.6f, 0.6f,
-                            0.7f, 0.7f,
-                            0.8f, 0.8f,
-                            0.9f, 0.9f,
-                            0.95f, 0.95f,
-                            1.0f, 1.0f};*/
-                    //values = enforceMinTonemapCurvePoints(new float[]{0.0f, 0.0f, 1.0f, 1.0f});
-                    //values = enforceMinTonemapCurvePoints(values);
-
-                    if( MyDebug.LOG  )
-                        Log.d(TAG, "values: " + Arrays.toString(values));
-                    if( values != null ) {
-                        builder.set(CaptureRequest.TONEMAP_MODE, CaptureRequest.TONEMAP_MODE_CONTRAST_CURVE);
-                        TonemapCurve tonemap_curve = new TonemapCurve(values, values, values);
-                        builder.set(CaptureRequest.TONEMAP_CURVE, tonemap_curve);
-                        test_used_tonemap_curve = true;
-                    }
-                    else {
-                        Log.e(TAG, "unknown log type: " + tonemap_profile);
-                    }
-                }
-            }
-            else if( default_tonemap_mode != null ) {
-                builder.set(CaptureRequest.TONEMAP_MODE, default_tonemap_mode);
-            }
-        }
-        
-        // n.b., if we add more methods, remember to update setupBuilder() above!
-    }
-
     private boolean hasCaptureSession() {
+        if( camera == null ) // capture session shouldn't be started if camera not opened, but check just in case
+            return false;
         if( sessionType == SessionType.SESSIONTYPE_EXTENSION )
             return extensionSession != null;
         return captureSession != null;
@@ -1364,7 +409,13 @@ public class CameraController2 extends CameraController {
         }
     }
 
-    private static RggbChannelVector convertTemperatureToRggbVector(int temperature_kelvin) {
+    /** Returns whether the current session type is for extension session.
+     */
+    boolean isExtensionSession() {
+        return ( sessionType == SessionType.SESSIONTYPE_EXTENSION );
+    }
+
+    static RggbChannelVector convertTemperatureToRggbVector(int temperature_kelvin) {
         float [] rggb = convertTemperatureToRggb(temperature_kelvin);
         return new RggbChannelVector(rggb[0], rggb[1], rggb[2], rggb[3]);
     }
@@ -1536,7 +587,7 @@ public class CameraController2 extends CameraController {
             public void run() {
                 if( MyDebug.LOG )
                     Log.d(TAG, "take picture after delay for next slow burst");
-                if( camera != null && hasCaptureSession() ) { // make sure camera wasn't released in the meantime
+                if( hasCaptureSession() ) { // make sure camera wasn't released in the meantime
                     // check for imageQueueWouldBlock needed for focus bracketing
                     if( picture_cb.imageQueueWouldBlock(imageReaderRaw != null ? 1 : 0, 1) ) {
                         if( MyDebug.LOG ) {
@@ -1713,7 +764,7 @@ public class CameraController2 extends CameraController {
                     }
                     if( burst_type != BurstType.BURSTTYPE_FOCUS ) {
                         /*try {
-                            if( camera != null && hasCaptureSession() ) { // make sure camera wasn't released in the meantime
+                            if( hasCaptureSession() ) { // make sure camera wasn't released in the meantime
                                 captureSession.capture(slow_burst_capture_requests.get(n_burst_taken), previewCaptureCallback, handler);
                             }
                         }
@@ -2022,7 +1073,7 @@ public class CameraController2 extends CameraController {
         }
     }
     
-    private final CameraSettings camera_settings = new CameraSettings();
+    private final Camera2Settings camera_settings = new Camera2Settings(this);
     private boolean push_repeating_request_when_torch_off = false;
     private CaptureRequest push_repeating_request_when_torch_off_id = null;
     /*private boolean push_set_ae_lock = false;
@@ -2099,12 +1150,15 @@ public class CameraController2 extends CameraController {
 
         //this.is_oneplus = Build.MANUFACTURER.toLowerCase(Locale.US).contains("oneplus");
         this.is_samsung = Build.MANUFACTURER.toLowerCase(Locale.US).contains("samsung");
-        this.is_samsung_s7 = Build.MODEL.toLowerCase(Locale.US).contains("sm-g93");
-        this.is_samsung_galaxy_s = is_samsung && ( Build.MODEL.toLowerCase(Locale.US).contains("sm-g") || Build.MODEL.toLowerCase(Locale.US).contains("sm-s") );
-        this.is_samsung_galaxy_f = is_samsung && Build.MODEL.toLowerCase(Locale.US).contains("sm-f");
+        String build_model = Build.MODEL.toLowerCase(Locale.US);
+        this.is_samsung_galaxy_s = is_samsung && ( build_model.contains("sm-g") || build_model.contains("sm-s") );
+        this.is_samsung_galaxy_f = is_samsung && build_model.contains("sm-f");
+        this.block_vendor_extensions = build_model.contains("nokia g42 5g") ||
+                build_model.contains("hmd fusion") ||
+                build_model.contains("hmd skyline") ||
+                build_model.contains("pixel 5a");
         if( MyDebug.LOG ) {
             Log.d(TAG, "is_samsung: " + is_samsung);
-            Log.d(TAG, "is_samsung_s7: " + is_samsung_s7);
             Log.d(TAG, "is_samsung_galaxy_s: " + is_samsung_galaxy_s);
             Log.d(TAG, "is_samsung_galaxy_f: " + is_samsung_galaxy_f);
         }
@@ -2164,7 +1218,7 @@ public class CameraController2 extends CameraController {
                             Log.d(TAG, "characteristics_facing: " + characteristics_facing);
                         }
 
-                        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && cameraIdSPhysical == null ) {
+                        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !block_vendor_extensions && cameraIdSPhysical == null ) {
                             // n.b., getCameraExtensionCharacteristics is documented as saying this must be the standalone cameraID that can be directly opened with openCamera()
                             // however on Pixel 6 Pro at least, night mode extension only ever uses the wide camera, even if telephoto or ultrawide is set as a physical camera,
                             // so don't support for now
@@ -2383,6 +1437,7 @@ public class CameraController2 extends CameraController {
      */
     private void closeCaptureSession() {
         synchronized( background_camera_lock ) {
+            has_session = false;
             if( captureSession != null ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "close capture session");
@@ -2447,6 +1502,13 @@ public class CameraController2 extends CameraController {
         }
         if( MyDebug.LOG )
             Log.d(TAG, "release exit: " + this);
+    }
+
+    @Override
+    public void appIsPaused() {
+        synchronized( background_camera_lock ) {
+            this.app_is_paused = true;
+        }
     }
 
     /** Enforce a minimum number of points in tonemap curves - needed due to Galaxy S10e having wrong behaviour if fewer
@@ -2734,7 +1796,7 @@ public class CameraController2 extends CameraController {
 
             if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ) {
                 Capability [] capabilities = characteristics.get(CameraCharacteristics.CONTROL_AVAILABLE_EXTENDED_SCENE_MODE_CAPABILITIES);
-                Log.d(TAG, "capabilities:");
+                Log.d(TAG, "extended scene mode capabilities:");
                 if( capabilities == null ) {
                     Log.d(TAG, "    none");
                 }
@@ -2789,12 +1851,14 @@ public class CameraController2 extends CameraController {
             camera_features.zoom_ratios = ratios;
             camera_features.max_zoom = camera_features.zoom_ratios.size()-1;
             this.zoom_ratios = camera_features.zoom_ratios;
+            this.full_zoom_ratios = this.zoom_ratios;
             if( MyDebug.LOG ) {
                 Log.d(TAG, "zoom_ratios: " + zoom_ratios);
             }
         }
         else {
             this.zoom_ratios = null;
+            this.full_zoom_ratios = null;
         }
 
         int [] face_modes = characteristics.get(CameraCharacteristics.STATISTICS_INFO_AVAILABLE_FACE_DETECT_MODES);
@@ -2903,7 +1967,7 @@ public class CameraController2 extends CameraController {
                 // see note below
                 camera_features.supports_burst = true;
             }*/
-            else if( capability == CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_CONSTRAINED_HIGH_SPEED_VIDEO && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
+            else if( capability == CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_CONSTRAINED_HIGH_SPEED_VIDEO /*&& Build.VERSION.SDK_INT >= Build.VERSION_CODES.M*/ ) {
                 // we test for at least Android M just to be safe (this is needed for createConstrainedHighSpeedCaptureSession())
                 capabilities_high_speed_video = true;
             }
@@ -2913,6 +1977,23 @@ public class CameraController2 extends CameraController {
             else if( capability == CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_ULTRA_HIGH_RESOLUTION_SENSOR && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "camera supports ultra high resolution");
+            }
+            else if( capability == CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_STREAM_USE_CASE && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ) {
+                if( MyDebug.LOG )
+                    Log.d(TAG, "camera supports stream use cases");
+                if( MyDebug.LOG ) {
+                    long [] stream_use_cases = characteristics.get(CameraCharacteristics.SCALER_AVAILABLE_STREAM_USE_CASES);
+                    if( stream_use_cases != null ) {
+                        for(long stream_use_case : stream_use_cases) {
+                            if( MyDebug.LOG )
+                                Log.d(TAG, "stream use case: " + stream_use_case);
+                            if( stream_use_case == CameraCharacteristics.SCALER_AVAILABLE_STREAM_USE_CASES_CROPPED_RAW && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ) {
+                                if( MyDebug.LOG )
+                                    Log.d(TAG, "camera supports SCALER_AVAILABLE_STREAM_USE_CASES_CROPPED_RAW");
+                            }
+                        }
+                    }
+                }
             }
         }
         boolean capabilities_logical_multi_camera = false;
@@ -2942,14 +2023,14 @@ public class CameraController2 extends CameraController {
             Log.d(TAG, "capabilities_10bit?: " + capabilities_10bit);
         }
 
-        /*if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ) {
-            boolean supports_autoframing = false;
+        /*camera_features.supports_autoframing = false;
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ) {
             Boolean bool = characteristics.get(CameraCharacteristics.CONTROL_AUTOFRAMING_AVAILABLE);
             if( bool != null && bool) {
-                supports_autoframing = true;
+                camera_features.supports_autoframing = true;
             }
             if( MyDebug.LOG )
-                Log.d(TAG, "supports_autoframing?: " + supports_autoframing);
+                Log.d(TAG, "supports_autoframing?: " + camera_features.supports_autoframing);
         }*/
 
         StreamConfigurationMap configs;
@@ -3015,7 +2096,8 @@ public class CameraController2 extends CameraController {
         }
 
         camera_features.picture_sizes = new ArrayList<>();
-        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
+        //if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M )
+        {
             android.util.Size [] camera_picture_sizes_hires = configs.getHighResolutionOutputSizes(ImageFormat.JPEG);
             if( camera_picture_sizes_hires != null ) {
                 for(android.util.Size camera_size : camera_picture_sizes_hires) {
@@ -3492,6 +2574,17 @@ public class CameraController2 extends CameraController {
                     camera_features.supports_white_balance_temperature = true;
                     camera_features.min_temperature = min_white_balance_temperature_c;
                     camera_features.max_temperature = max_white_balance_temperature_c;
+                    if( MyDebug.LOG ) {
+                        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA ) {
+                            int [] color_correction_modes = characteristics.get(CameraCharacteristics.COLOR_CORRECTION_AVAILABLE_MODES);
+                            if( color_correction_modes != null ) {
+                                for(int color_correction_mode : color_correction_modes) {
+                                    if( MyDebug.LOG )
+                                        Log.d(TAG, "color_correction_mode: " + color_correction_mode);
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -3522,8 +2615,21 @@ public class CameraController2 extends CameraController {
                         // update: as of 1.54, we now can go above the max_preview_exposure_time_c, by using RequestTagType.RUN_POST_CAPTURE
                         // (see adjustPreviewToStill())
                         if( MyDebug.LOG )
-                            Log.d(TAG, "boost max_exposure_time, was: " + max_exposure_time);
+                            Log.d(TAG, "boost max_exposure_time, was: " + camera_features.max_exposure_time);
                         camera_features.max_exposure_time = Math.max(camera_features.max_exposure_time, 1000000000L/2);
+                    }
+
+                    if( MyDebug.LOG ) {
+                        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA ) {
+                            // check for mixed manual/auto ISO and exposure:
+                            int [] priority_modes = characteristics.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_PRIORITY_MODES);
+                            if( priority_modes != null ) {
+                                for(int priority_mode : priority_modes) {
+                                    if( MyDebug.LOG )
+                                        Log.d(TAG, "priority_mode: " + priority_mode);
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -3619,6 +2725,39 @@ public class CameraController2 extends CameraController {
         }
 
         return camera_features;
+    }
+
+    @Override
+    public List<Integer> setZoomSticky(boolean sticky) {
+        if( this.zoom_ratios != null ) {
+            int current_zoom_ratio = this.zoom_ratios.get(current_zoom_value);
+
+            if( sticky ) {
+                // reset
+                this.zoom_ratios = this.full_zoom_ratios;
+            }
+            else {
+                List<Integer> new_zoom_ratios = new ArrayList<>();
+                int old_ratio = -1;
+                for(int ratio : full_zoom_ratios) {
+                    if( ratio != old_ratio ) {
+                        new_zoom_ratios.add(ratio);
+                        old_ratio = ratio;
+                    }
+                }
+                this.zoom_ratios = new_zoom_ratios;
+            }
+
+            // adjust current_zoom_value to new value
+            current_zoom_value = 0;
+            for(int i=0;i<zoom_ratios.size();i++) {
+                if( current_zoom_ratio == zoom_ratios.get(i) ) {
+                    current_zoom_value = i;
+                }
+            }
+        }
+
+        return this.zoom_ratios;
     }
 
     /** Returns true iff every entry in camera_sizes is also a member of alt_camera_sizes (order
@@ -4427,17 +3566,17 @@ public class CameraController2 extends CameraController {
                             selected_value2 = CameraMetadata.NOISE_REDUCTION_MODE_HIGH_QUALITY;
                             break;
                         case "minimal":
-                            if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
+                            /*if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M )*/ {
                                 has_noise_reduction_mode = true;
                                 selected_value2 = CameraMetadata.NOISE_REDUCTION_MODE_MINIMAL;
                             }
-                            else {
+                            /*else {
                                 // shouldn't ever be here, as NOISE_REDUCTION_MODE_MINIMAL shouldn't be a supported value!
                                 // treat as fast instead
                                 Log.e(TAG, "noise reduction minimal, but pre-Android M!");
                                 has_noise_reduction_mode = true;
                                 selected_value2 = CameraMetadata.NOISE_REDUCTION_MODE_FAST;
-                            }
+                            }*/
                             break;
                         case "off":
                             has_noise_reduction_mode = true;
@@ -4683,6 +3822,10 @@ public class CameraController2 extends CameraController {
         }
         this.want_raw = want_raw;
         this.max_raw_images = max_raw_images;
+    }
+
+    boolean isWantRaw() {
+        return this.want_raw;
     }
 
     @Override
@@ -5093,6 +4236,10 @@ public class CameraController2 extends CameraController {
         }
     }
 
+    boolean supportsOpticalStabilization() {
+        return this.supports_optical_stabilization;
+    }
+
     @Override
     public boolean getOpticalStabilization() {
         Integer ois_mode = previewBuilder.get(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE);
@@ -5137,6 +4284,10 @@ public class CameraController2 extends CameraController {
         catch(CameraAccessException e) {
             MyDebug.logStackTrace(TAG, "failed to set log profile", e);
         }
+    }
+
+    boolean supportsTonemapPresetCurve() {
+        return this.supports_tonemap_preset_curve;
     }
 
     @Override
@@ -5199,7 +4350,7 @@ public class CameraController2 extends CameraController {
         if( value < 0 || value > zoom_ratios.size() ) {
             if( MyDebug.LOG )
                 Log.e(TAG, "invalid zoom value" + value);
-            throw new RuntimeException(); // throw as RuntimeException, as this is a programming error
+            throw new RuntimeException("invalid zoom value: " + value + " zoom ratios size:" + zoom_ratios.size()); // throw as RuntimeException, as this is a programming error
         }
         if( smooth_zoom > 0.0f ) {
             if( smooth_zoom < zoom_ratios.get(0)/100.0f ) {
@@ -5894,6 +5045,10 @@ public class CameraController2 extends CameraController {
         return false;
     }
 
+    boolean supportsFocusRegions() {
+        return characteristics.get(CameraCharacteristics.CONTROL_MAX_REGIONS_AF) > 0;
+    }
+
     @Override
     public boolean supportsMetering() {
         return characteristics.get(CameraCharacteristics.CONTROL_MAX_REGIONS_AE) > 0;
@@ -5960,7 +5115,7 @@ public class CameraController2 extends CameraController {
         if( MyDebug.LOG )
             Log.d(TAG, "setRepeatingRequest");
         synchronized( background_camera_lock ) {
-            if( camera == null || !hasCaptureSession() ) {
+            if( !hasCaptureSession() ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "no camera or capture session");
                 return;
@@ -5971,7 +5126,7 @@ public class CameraController2 extends CameraController {
                         extensionSession.setRepeatingRequest(request, executor, previewExtensionCaptureCallback);
                     }
                 }
-                else if( is_video_high_speed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
+                else if( is_video_high_speed /*&& Build.VERSION.SDK_INT >= Build.VERSION_CODES.M*/ ) {
                     CameraConstrainedHighSpeedCaptureSession captureSessionHighSpeed = (CameraConstrainedHighSpeedCaptureSession) captureSession;
                     List<CaptureRequest> mPreviewBuilderBurst = captureSessionHighSpeed.createHighSpeedRequestList(request);
                     captureSessionHighSpeed.setRepeatingBurst(mPreviewBuilderBurst, previewCaptureCallback, handler);
@@ -5985,6 +5140,12 @@ public class CameraController2 extends CameraController {
             catch(IllegalStateException e) {
                 MyDebug.logStackTrace(TAG, "captureSession already closed!", e);
                 // got this as a Google Play exception (from onCaptureCompleted->processCompleted) - this means the capture session is already closed
+            }
+            catch(IllegalArgumentException e) {
+                MyDebug.logStackTrace(TAG, "failed to set repeating request!", e);
+                // got this as a Google Play exception due to "Each request must have at least one Surface target"
+                // possibly related to starting preview on background thread (due to it only occurring on Android 14+)
+                // in theory this should already be caught by the check for !hasCaptureSession(), but apparently not...
             }
         }
     }
@@ -6000,7 +5161,7 @@ public class CameraController2 extends CameraController {
         if( MyDebug.LOG )
             Log.d(TAG, "capture: " + request);
         synchronized( background_camera_lock ) {
-            if( camera == null || !hasCaptureSession() ) {
+            if( !hasCaptureSession() ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "no camera or capture session");
                 return;
@@ -6086,8 +5247,7 @@ public class CameraController2 extends CameraController {
         if( wait_until_started ) {
             if( test_force_slow_preview_start ) {
                 try {
-                    Thread.sleep(6000); // test slow to start preview
-                    //Thread.sleep(25000); // test slow to start preview
+                    Thread.sleep(test_force_slow_preview_start_ms); // test slow to start preview
                 }
                 catch(InterruptedException e) {
                     throw new RuntimeException(e);
@@ -6102,8 +5262,7 @@ public class CameraController2 extends CameraController {
                     try {
                         if( test_force_slow_preview_start ) {
                             try {
-                                Thread.sleep(6000); // test slow to start preview
-                                //Thread.sleep(25000); // test slow to start preview
+                                Thread.sleep(test_force_slow_preview_start_ms); // test slow to start preview
                             }
                             catch(InterruptedException e) {
                                 throw new RuntimeException(e);
@@ -6286,6 +5445,14 @@ public class CameraController2 extends CameraController {
                             // whilst preview was starting)
                             return;
                         }
+                        else if( app_is_paused ) {
+                            if( MyDebug.LOG )
+                                Log.d(TAG, "app is pausing");
+                            callback_done = true;
+                            background_camera_lock.notifyAll();
+                            // don't call onFailure() - if app is pausing, no need to report to user
+                            return;
+                        }
 
                         if( MyDebug.LOG ) {
                             Log.d(TAG, "camera: " + camera);
@@ -6293,6 +5460,7 @@ public class CameraController2 extends CameraController {
                         }
                         captureSession = session;
                         extensionSession = eSession;
+                        has_session = true;
                         previewBuilder.addTarget(surface_texture);
                         if( video_recorder != null ) {
                             if( MyDebug.LOG ) {
@@ -6309,6 +5477,7 @@ public class CameraController2 extends CameraController {
                             // we indicate that we failed to start the preview by setting captureSession back to null
                             // this will cause a CameraControllerException to be thrown below (if wait_until_started==true),
                             // or via the on_failed callback (if wait_until_started==false)
+                            has_session = false;
                             captureSession = null;
                             extensionSession = null;
                         }
@@ -6486,20 +5655,28 @@ public class CameraController2 extends CameraController {
                     launchCameraSession(wait_until_started, new CreateCaptureSessionFunction() {
                         @Override
                         public void call() throws CameraAccessException {
-                            if( camera == null ) {
-                                // just in case - don't throw exception as we don't want to show error toast, as it may be that another request to start preview is already active
-                                Log.e(TAG, "camera is no longer open");
-                                return;
+                            synchronized( background_camera_lock ) {
+                                if( camera == null ) {
+                                    // don't throw exception as we don't want to show error toast, as it may be that another request to start preview is already active
+                                    if( MyDebug.LOG )
+                                        Log.d(TAG, "camera is no longer open");
+                                    return;
+                                }
+                                else if( app_is_paused ) {
+                                    if( MyDebug.LOG )
+                                        Log.d(TAG, "don't start session as app is pausing");
+                                    return;
+                                }
+                                /*if( true )
+                                    throw new UnsupportedOperationException(); // test*/
+                                camera.createExtensionSession(extensionConfiguration);
                             }
-                            /*if( true )
-                                throw new UnsupportedOperationException(); // test*/
-                            camera.createExtensionSession(extensionConfiguration);
                         }
                     }, on_failed);
                 }
                 is_video_high_speed = false;
             }
-            else if( video_recorder != null && want_video_high_speed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
+            else if( video_recorder != null && want_video_high_speed /*&& Build.VERSION.SDK_INT >= Build.VERSION_CODES.M*/ ) {
             //if( want_video_high_speed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "create high speed capture session");
@@ -6509,12 +5686,20 @@ public class CameraController2 extends CameraController {
                     launchCameraSession(wait_until_started, new CreateCaptureSessionFunction() {
                         @Override
                         public void call() throws CameraAccessException {
-                            if( camera == null ) {
-                                // just in case - don't throw exception as we don't want to show error toast, as it may be that another request to start preview is already active
-                                Log.e(TAG, "camera is no longer open");
-                                return;
+                            synchronized( background_camera_lock ) {
+                                if( camera == null ) {
+                                    // don't throw exception as we don't want to show error toast, as it may be that another request to start preview is already active
+                                    if( MyDebug.LOG )
+                                        Log.d(TAG, "camera is no longer open");
+                                    return;
+                                }
+                                else if( app_is_paused ) {
+                                    if( MyDebug.LOG )
+                                        Log.d(TAG, "don't start session as app is pausing");
+                                    return;
+                                }
+                                camera.createCaptureSession(sessionConfiguration);
                             }
-                            camera.createCaptureSession(sessionConfiguration);
                         }
                     }, on_failed);
                 }
@@ -6522,14 +5707,22 @@ public class CameraController2 extends CameraController {
                     launchCameraSession(wait_until_started, new CreateCaptureSessionFunction() {
                         @Override
                         public void call() throws CameraAccessException {
-                            if( camera == null ) {
-                                // just in case - don't throw exception as we don't want to show error toast, as it may be that another request to start preview is already active
-                                Log.e(TAG, "camera is no longer open");
-                                return;
+                            synchronized( background_camera_lock ) {
+                                if( camera == null ) {
+                                    // don't throw exception as we don't want to show error toast, as it may be that another request to start preview is already active
+                                    if( MyDebug.LOG )
+                                        Log.d(TAG, "camera is no longer open");
+                                    return;
+                                }
+                                else if( app_is_paused ) {
+                                    if( MyDebug.LOG )
+                                        Log.d(TAG, "don't start session as app is pausing");
+                                    return;
+                                }
+                                camera.createConstrainedHighSpeedCaptureSession(surfaces,
+                                        myStateCallback,
+                                        handler);
                             }
-                            camera.createConstrainedHighSpeedCaptureSession(surfaces,
-                                    myStateCallback,
-                                    handler);
                         }
                     }, on_failed);
                 }
@@ -6548,12 +5741,20 @@ public class CameraController2 extends CameraController {
                         launchCameraSession(wait_until_started, new CreateCaptureSessionFunction() {
                             @Override
                             public void call() throws CameraAccessException {
-                                if( camera == null ) {
-                                    // just in case - don't throw exception as we don't want to show error toast, as it may be that another request to start preview is already active
-                                    Log.e(TAG, "camera is no longer open");
-                                    return;
+                                synchronized( background_camera_lock ) {
+                                    if( camera == null ) {
+                                        // don't throw exception as we don't want to show error toast, as it may be that another request to start preview is already active
+                                        if( MyDebug.LOG )
+                                            Log.d(TAG, "camera is no longer open");
+                                        return;
+                                    }
+                                    else if( app_is_paused ) {
+                                        if( MyDebug.LOG )
+                                            Log.d(TAG, "don't start session as app is pausing");
+                                        return;
+                                    }
+                                    camera.createCaptureSession(sessionConfiguration);
                                 }
-                                camera.createCaptureSession(sessionConfiguration);
                             }
                         }, on_failed);
                     }
@@ -6561,16 +5762,33 @@ public class CameraController2 extends CameraController {
                         launchCameraSession(wait_until_started, new CreateCaptureSessionFunction() {
                             @Override
                             public void call() throws CameraAccessException {
-                                /*if( true )
-                                    throw new CameraAccessException(CameraAccessException.CAMERA_ERROR); // test*/
-                                if( camera == null ) {
-                                    // just in case - don't throw exception as we don't want to show error toast, as it may be that another request to start preview is already active
-                                    Log.e(TAG, "camera is no longer open");
-                                    return;
+                                synchronized( background_camera_lock ) {
+                                    /*if( true )
+                                        throw new CameraAccessException(CameraAccessException.CAMERA_ERROR); // test*/
+                                    if( camera == null ) {
+                                        // don't throw exception as we don't want to show error toast, as it may be that another request to start preview is already active
+                                        if( MyDebug.LOG )
+                                            Log.d(TAG, "camera is no longer open");
+                                        return;
+                                    }
+                                    else if( app_is_paused ) {
+                                        if( MyDebug.LOG )
+                                            Log.d(TAG, "don't start session as app is pausing");
+                                        return;
+                                    }
+                                    /*{
+                                        // test
+                                        try {
+                                            Thread.sleep(test_force_slow_preview_start_ms); // test slow to start preview
+                                        }
+                                        catch(InterruptedException e) {
+                                            throw new RuntimeException(e);
+                                        }
+                                    }*/
+                                    camera.createCaptureSession(surfaces,
+                                            myStateCallback,
+                                            handler);
                                 }
-                                camera.createCaptureSession(surfaces,
-                                        myStateCallback,
-                                        handler);
                             }
                         }, on_failed);
                     }
@@ -6697,7 +5915,7 @@ public class CameraController2 extends CameraController {
 
     public void stopPreview(boolean close_capture_session) {
         synchronized( background_camera_lock ) {
-            if( camera == null || !hasCaptureSession() ) {
+            if( !hasCaptureSession() ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "no camera or capture session");
                 return;
@@ -6822,7 +6040,7 @@ public class CameraController2 extends CameraController {
         AutoFocusCallback push_autofocus_cb = null;
         synchronized( background_camera_lock ) {
             fake_precapture_torch_focus_performed = false;
-            if( camera == null || !hasCaptureSession() ) {
+            if( !hasCaptureSession() ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "no camera or capture session");
                 // should call the callback, so the application isn't left waiting (e.g., when we autofocus before trying to take a photo)
@@ -6919,7 +6137,7 @@ public class CameraController2 extends CameraController {
                         // Note that on other devices such as Nexus 6, this problem doesn't occur even if we don't have a separate
                         // setRepeatingRequest.
                         // Update for 1.37: now we do need this for Nexus 6 too, after switching to setting CONTROL_AE_MODE_ON_AUTO_FLASH
-                        // or CONTROL_AE_MODE_ON_ALWAYS_FLASH even for fake flash (see note in CameraSettings.setAEMode()) - and we
+                        // or CONTROL_AE_MODE_ON_ALWAYS_FLASH even for fake flash (see note in Camera2Settings.setAEMode()) - and we
                         // needed to increase to 200ms! Otherwise photos come out too dark for flash on if doing touch to focus then
                         // quickly taking a photo. (It also work to previously switch to CONTROL_AE_MODE_ON/FLASH_MODE_OFF first,
                         // but then the same problem shows up on OnePlus 3T again!)
@@ -6974,8 +6192,15 @@ public class CameraController2 extends CameraController {
     public void cancelAutoFocus() {
         if( MyDebug.LOG )
             Log.d(TAG, "cancelAutoFocus");
+        if( !has_session ) {
+            // quick check on whether we have the session using volatile has_session, to avoid locking -
+            // otherwise we can get an ANR due to lock being held on background thread while preview is starting
+            if( MyDebug.LOG )
+                Log.d(TAG, "no camera or capture session");
+            return;
+        }
         synchronized( background_camera_lock ) {
-            if( camera == null || !hasCaptureSession() ) {
+            if( !hasCaptureSession() ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "no camera or capture session");
                 return;
@@ -7106,7 +6331,7 @@ public class CameraController2 extends CameraController {
         ErrorCallback push_take_picture_error_cb = null;
 
         synchronized( background_camera_lock ) {
-            if( camera == null || !hasCaptureSession() ) {
+            if( !hasCaptureSession() ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "no camera or capture session");
                 return;
@@ -7198,7 +6423,7 @@ public class CameraController2 extends CameraController {
 
         if( ok ) {
             synchronized( background_camera_lock ) {
-                if( camera == null || !hasCaptureSession() ) {
+                if( !hasCaptureSession() ) {
                     if( MyDebug.LOG )
                         Log.d(TAG, "no camera or capture session");
                     return;
@@ -7356,7 +6581,7 @@ public class CameraController2 extends CameraController {
         ErrorCallback push_take_picture_error_cb = null;
 
         synchronized( background_camera_lock ) {
-            if( camera == null || !hasCaptureSession() ) {
+            if( !hasCaptureSession() ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "no camera or capture session");
                 return;
@@ -7654,7 +6879,7 @@ public class CameraController2 extends CameraController {
 
         if( ok ) {
             synchronized( background_camera_lock ) {
-                if( camera == null || !hasCaptureSession() ) {
+                if( !hasCaptureSession() ) {
                     if( MyDebug.LOG )
                         Log.d(TAG, "no camera or capture session");
                     return;
@@ -7762,9 +6987,13 @@ public class CameraController2 extends CameraController {
                             Log.d(TAG, "continuous_burst_in_progress: " + continuous_burst_in_progress);
                             Log.d(TAG, "n_burst: " + n_burst);
                         }
-                        if( n_burst >= 10 || n_burst_raw >= 10 ) {
-                            // Nokia 8 in std mode without post-processing options doesn't hit this limit (we only hit this
+                        if( n_burst >= 5 || n_burst_raw >= 5 ) {
+                            // Nokia 8 in std mode without post-processing options doesn't a limit of 10 (we only hit this
                             // if it's set to "n_burst >= 5")
+                            // But Galaxy S24+ is slower, so need to set this limit not too high (otherwise we have a long
+                            // lag of taking photos after releasing continuous burst). Also with the limit set to 10 or more,
+                            // on Galaxy S24+ the preview can end up pausing during continuous burst, or in some cases
+                            // taking a photo hangs.
                             if( MyDebug.LOG ) {
                                 Log.d(TAG, "...but wait for continuous burst, as waiting for too many photos");
                             }
@@ -7813,7 +7042,7 @@ public class CameraController2 extends CameraController {
         ErrorCallback push_take_picture_error_cb = null;
 
         synchronized( background_camera_lock ) {
-            if( camera == null || !hasCaptureSession() ) {
+            if( !hasCaptureSession() ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "no camera or capture session");
                 return;
@@ -7963,7 +7192,7 @@ public class CameraController2 extends CameraController {
 
         if( ok ) {
             synchronized( background_camera_lock ) {
-                if( camera == null || !hasCaptureSession() ) {
+                if( !hasCaptureSession() ) {
                     if( MyDebug.LOG )
                         Log.d(TAG, "no camera or capture session");
                     return;
@@ -8027,7 +7256,7 @@ public class CameraController2 extends CameraController {
         ErrorCallback push_take_picture_error_cb = null;
 
         synchronized( background_camera_lock ) {
-            if( camera == null || !hasCaptureSession() ) {
+            if( !hasCaptureSession() ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "no camera or capture session");
                 return;
@@ -8237,7 +7466,7 @@ public class CameraController2 extends CameraController {
         boolean call_runPrecapture = false;
 
         synchronized( background_camera_lock ) {
-            if( camera == null || !hasCaptureSession() ) {
+            if( !hasCaptureSession() ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "no camera or capture session");
                 error.onError();
@@ -8402,7 +7631,7 @@ public class CameraController2 extends CameraController {
             previewIsVideoMode = true;
             previewBuilder.set(CaptureRequest.CONTROL_CAPTURE_INTENT, CaptureRequest.CONTROL_CAPTURE_INTENT_VIDEO_RECORD);
             camera_settings.setupBuilder(previewBuilder, false);
-            /*if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ) {
+            /*if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && use_autoframing ) {
                 previewBuilder.set(CaptureRequest.CONTROL_AUTOFRAMING, CaptureRequest.CONTROL_AUTOFRAMING_ON); // test
             }*/
             createCaptureSession(true, null, null, video_recorder, want_photo_video_recording);
@@ -8413,19 +7642,27 @@ public class CameraController2 extends CameraController {
         }
     }
 
+    boolean getPreviewIsVideoMode() {
+        return this.previewIsVideoMode;
+    }
+
     @Override
-    public void reconnect() throws CameraControllerException {
+    public void reconnect(boolean restart_preview) throws CameraControllerException {
         if( MyDebug.LOG )
             Log.d(TAG, "reconnect");
         // if we change where we play the STOP_VIDEO_RECORDING sound, make sure it can't be heard in resultant video
         playSound(MediaActionSound.STOP_VIDEO_RECORDING);
-        createPreviewRequest();
-        createCaptureSession(true, null, null, null, false);
-        /*if( MyDebug.LOG )
-            Log.d(TAG, "add preview surface to previewBuilder");
-        Surface surface = getPreviewSurface();
-        previewBuilder.addTarget(surface);*/
-        //setRepeatingRequest();
+        if( restart_preview ) {
+            // important to only call createPreviewRequest() it we're also going to close and reopen the capture session -
+            // otherwise we end up in a state where the capture session is still running, but previewBuilder has no target surfaces
+            createPreviewRequest();
+            createCaptureSession(true, null, null, null, false);
+            /*if( MyDebug.LOG )
+                Log.d(TAG, "add preview surface to previewBuilder");
+            Surface surface = getPreviewSurface();
+            previewBuilder.addTarget(surface);*/
+            //setRepeatingRequest();
+        }
     }
 
     @Override
@@ -8609,6 +7846,19 @@ public class CameraController2 extends CameraController {
 
         @Override
         public void onCaptureResultAvailable(@NonNull CameraExtensionSession session, @NonNull CaptureRequest request, @NonNull TotalCaptureResult result) {
+            /*if( MyDebug.LOG ) {
+                if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ) {
+                    Integer strength = request.get(CaptureRequest.EXTENSION_STRENGTH);
+                    if( strength != null ) {
+                        if( MyDebug.LOG )
+                            Log.d(TAG, "EXTENSION_STRENGTH: " + strength);
+                    }
+                    else {
+                        if( MyDebug.LOG )
+                            Log.d(TAG, "EXTENSION_STRENGTH is null ");
+                    }
+                }
+            }*/
             previewCaptureCallback.updateCachedCaptureResult(result);
         }
 
@@ -9542,7 +8792,7 @@ public class CameraController2 extends CameraController {
                 if( CameraController2.this.run_post_capture != null ) {
                     if( MyDebug.LOG )
                         Log.d(TAG, "take picture after delay for long manual exposure");
-                    if( camera != null && hasCaptureSession() ) { // make sure camera wasn't released in the meantime
+                    if( hasCaptureSession() ) { // make sure camera wasn't released in the meantime
                         // need to wait a further ~500ms for Galaxy S10e at least (although on Galaxy S24+, it's fine if we don't do via a postDelayed at all)
                         handler.postDelayed(new Runnable() {
                             @Override

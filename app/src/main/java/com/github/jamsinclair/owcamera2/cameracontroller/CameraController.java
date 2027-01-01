@@ -60,7 +60,8 @@ public abstract class CameraController {
     public volatile int test_texture_view_buffer_w; // for TextureView, keep track of buffer size
     public volatile int test_texture_view_buffer_h;
     public volatile boolean test_force_run_post_capture; // for Camera2 API, test using adjustPreview() / RequestTagType.RUN_POST_CAPTURE
-    public static volatile boolean test_force_slow_preview_start; // for Camera2 API, test waiting for 6s when starting preview
+    public static volatile boolean test_force_slow_preview_start; // for Camera2 API, test waiting for test_force_slow_preview_start_ms when starting preview
+    protected static final long test_force_slow_preview_start_ms = 6000;
 
     /** Class for caching a subset of CameraFeatures, that are slow to read.
      *  For now only used for vendor extensions which are slow to read.
@@ -125,6 +126,7 @@ public abstract class CameraController {
         public boolean supports_burst; // whether setBurstTye(BURSTTYPE_NORMAL) can be used
         public boolean supports_jpeg_r; // whether supports JPEG_R (Ultra HDR)
         public boolean supports_raw;
+        //public boolean supports_autoframing; // whether supports CONTROL_AUTOFRAMING_AVAILABLE
         public float view_angle_x; // horizontal angle of view in degrees (when unzoomed)
         public float view_angle_y; // vertical angle of view in degrees (when unzoomed)
 
@@ -379,6 +381,11 @@ public abstract class CameraController {
     }
 
     public abstract void release();
+    /** Can be called from activity onPause(), before release(), as a hint that the activity is pausing and
+     *  that the camera will be closing. Used to avoid e.g. starting preview if that's running on a background
+     *  thread.
+     */
+    public abstract void appIsPaused();
     public abstract void onError(); // triggers error mechanism - should only be called externally for testing purposes
 
     CameraController(int cameraId) {
@@ -386,6 +393,13 @@ public abstract class CameraController {
     }
     public abstract String getAPI();
     public abstract CameraFeatures getCameraFeatures() throws CameraControllerException;
+
+    /** For CameraController2 only. Normally the returned CameraFeatures.zoom_ratios for Camera2
+     *  contains repeated values, so that the zoom seekbar is sticky at e.g. powers of 2. Call this
+     *  method to set whether the zoom_ratios should contain these repeated values or not.
+     * @return The updated zoom_ratios.
+     */
+    public abstract List<Integer> setZoomSticky(boolean sticky);
     public int getCameraId() {
         return cameraId;
     }
@@ -652,7 +666,12 @@ public abstract class CameraController {
     public abstract boolean supportsMetering();
     public abstract boolean focusIsContinuous();
     public abstract boolean focusIsVideo();
-    public abstract void reconnect() throws CameraControllerException;
+    /** Reconnect to the camera after recording video is completed.
+     * @param restart_preview If false, then there is no need to restart the camera preview.
+     *                        Only relevant for CameraController2 (for CameraController1, the
+     *                        preview will always be started).
+     */
+    public abstract void reconnect(boolean restart_preview) throws CameraControllerException;
     public abstract void setPreviewDisplay(SurfaceHolder holder) throws CameraControllerException;
     public abstract void setPreviewTexture(TextureView texture) throws CameraControllerException;
     /** This should be called when using a TextureView, and the texture view has reported a change
