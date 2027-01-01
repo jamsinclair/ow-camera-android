@@ -1,0 +1,6 @@
+- Preview and shutter now work when the watch and phone clocks don't match
+- Pressing back in settings returns to the camera instead of closing the app
+- New setting to hide the on-screen Pebble Watch icon
+- New filename formats: date with a daily number, or Unix time
+- Updated to Open Camera 1.57.1
+- Privacy policy now explains that preview images are sent to your watch

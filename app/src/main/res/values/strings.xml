@@ -1098,10 +1098,10 @@
     <string name="whats_new_text" translatable="false">
         <small>[This dialog is shown when Open Camera is updated. You can disable it under
             Settings/On screen GUI/Show What\'s New dialog.]</small>
-        \n\n<b>v2.0:</b>\n
+        \n\n<b>v2.1.0:</b>\n
         <ul>
-            <li>Initial release of OW Camera 2 for Pebble on Google Play Store, based on OpenCamera 1.55.</li>
-            <li>Adds support for Pebble smartwatches remote shutter control.</li>
+            <li>Preview and shutter now work when your watch and phone clocks don\'t match.\n</li>
+            <li>Now based on OpenCamera 1.57.1.\n</li>
         </ul>
     </string>
     <!-- Pebble Changes End -->
