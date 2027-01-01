@@ -18,7 +18,7 @@ class PebbleMessagePacker {
      * @param compressedChunks List of compressed pixel data chunks
      * @param format Format type (FORMAT_BW_1BIT, FORMAT_COLOR_4BIT)
      * @param palette Pebble color palette indices (16 entries for 4-bit, null for B&W)
-     * @param timestamp Unix timestamp in seconds for staleness validation
+     * @param timestamp Unix timestamp in seconds on the watch's clock, for staleness validation
      * @return List of complete message ByteArrays, each ready to send
      * @throws IllegalArgumentException if palette doesn't match format
      */
@@ -26,7 +26,7 @@ class PebbleMessagePacker {
         compressedChunks: List<ByteArray>,
         format: Int,
         palette: IntArray? = null,
-        timestamp: Long = System.currentTimeMillis() / 1000L
+        timestamp: Long
     ): List<ByteArray> {
         if (compressedChunks.isEmpty()) {
             Log.w(TAG, "No chunks to pack")
