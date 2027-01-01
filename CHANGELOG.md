@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Preview and shutter now work when the watch and phone clocks don't match.
 - Pressing back in settings now returns to the camera instead of closing the app.
 - The licences screen now credits OpenCamera and Mark Harman.
 
